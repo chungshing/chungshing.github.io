@@ -2,7 +2,7 @@ export const PROJECTS = [
     {
         title: 'F1 Race Intelligence Dashboard',
         description:
-            'Started as a way to combine my interest in Formula 1 with learning full-stack development. It now ingests race data, processes it, and surfaces strategy insights through an interactive dashboard.',
+            'Started as a way to combine my interest in Formula 1 with learning full-stack development. It has since grown into an interactive analytics dashboard for exploring race strategies, comparing drivers, replaying races, and even asking an AI analyst questions about race data.',
         note: '✦ Running live with automated race data updates.',
         stack: ['Spring Boot', 'Next.js', 'PostgreSQL', 'REST API'],
         links: [
