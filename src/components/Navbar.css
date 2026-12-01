@@ -8,7 +8,7 @@
 .navbar-link {
   position: relative;
   font-size: 0.82rem;
-  color: var(--text-faint);
+  color: var(--text-dim);
   background: none;
   border: none;
   border-left: 2px solid var(--border);
