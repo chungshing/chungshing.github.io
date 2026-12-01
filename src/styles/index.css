@@ -1,6 +1,6 @@
 :root {
     /* color */
-    --bg: #1b1915;
+    --bg: #171512;
     --bg-soft: #2a2620;
     --surface: #3d352b;
     --surface-hover: #5a4f3f;
@@ -139,6 +139,12 @@ p {
     font-size: 1rem;
     line-height: 1.75;
     margin: 0 0 16px;
+}
+
+p strong,
+p b {
+    color: var(--accent-amber);
+    font-weight: 700;
 }
 
 .card {
