@@ -69,13 +69,12 @@ export default function Home() {
                             <p className='eyebrow'>behind the keyboard</p>
                             <h2>About Me</h2>
                             <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
-                            <div className='card'>
+                            <div className='card about-card'>
                                 <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
                                     I've always enjoyed figuring out how things work, especially the
                                     bits happening behind the screen. That curiosity turned into an
-                                    interest in <strong>backend development</strong>,{' '}
-                                    <strong>full-stack applications</strong>, and building things
-                                    that solve everyday problems.
+                                    interest in <strong>turning ideas into working software</strong>
+                                    , and building things that solve everyday problems.
                                 </p>
                                 <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
                                     Most of my projects start with a random idea, something I want

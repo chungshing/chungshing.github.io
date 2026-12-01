@@ -1,7 +1,7 @@
 import { Pin } from 'lucide-react';
 
 const CURRENTLY = [
-    '→ job hunting: backend / full-stack',
+    '→ job hunting: software engineer',
     '→ exploring AI agents',
     '→ building: SportsQuant (Python)',
     '→ tinkering: F1 dashboard',
