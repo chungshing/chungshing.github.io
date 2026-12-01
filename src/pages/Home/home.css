@@ -767,8 +767,20 @@ section h2 {
     font-size: 1.15rem;
     color: var(--accent-amber);
     transform: rotate(-1.5deg);
-    display: inline-block;
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
 }
+
+.margin-note-placeholder,
+.margin-note-typed {
+    grid-area: 1 / 1;
+}
+
+.margin-note-placeholder {
+    visibility: hidden;
+}
+
 .notebook-tabs {
     display: inline-flex;
     gap: 2px;

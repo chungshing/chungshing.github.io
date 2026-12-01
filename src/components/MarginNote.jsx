@@ -34,9 +34,11 @@ export default function MarginNote({ children, speed = 35 }) {
 
     return (
         <p className='margin-note' ref={ref} role='note' aria-label={full}>
-            <span aria-hidden='true'>{full.slice(0, shown)}</span>
-            <span aria-hidden='true' style={{ visibility: 'hidden' }}>
-                {full.slice(shown)}
+            <span className='margin-note-placeholder' aria-hidden='true'>
+                {full}
+            </span>
+            <span className='margin-note-typed' aria-hidden='true'>
+                {full.slice(0, shown)}
             </span>
         </p>
     );
