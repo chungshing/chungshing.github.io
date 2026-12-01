@@ -69,7 +69,7 @@ export default function Home() {
                             <p className='eyebrow'>behind the keyboard</p>
                             <h2>About Me</h2>
                             <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
-                            <div className='card'>
+                            <div className='card about-card'>
                                 <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
                                     I've always enjoyed figuring out how things work, especially the
                                     bits happening behind the screen. That curiosity turned into an

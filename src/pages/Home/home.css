@@ -582,6 +582,7 @@ section h2 {
     color: var(--accent-amber-strong);
     margin-top: -6px;
     margin-bottom: 14px;
+    font-weight: 500;
 }
 
 .video-modal-backdrop {
@@ -719,10 +720,12 @@ section h2 {
     color: var(--bg);
 }
 
-.project-card p {
+.project-card p:not(.project-note) {
     margin-bottom: 14px;
     font-size: 1rem;
     line-height: 1.7;
+    color: var(--text-dim);
+    font-weight: 400;
 }
 
 .project-tags {
