@@ -1,23 +1,23 @@
 :root {
-    /* color — desk / paper / clippings kept a step apart so the night notebook reads */
-    --bg: #110f0c;
-    --bg-soft: #1a1713;
-    --surface: #4e453a;
-    --card: #2a241d;
-    --border: #b59d74;
-    --border-strong: #c9b58a;
-    --text: #fff8e8;
-    --text-dim: #f3e4c2;
-    --text-faint: #e6d4a6;
+    /* color */
+    --bg: #1b1915;
+    --bg-soft: #2a2620;
+    --surface: #3d352b;
+    --surface-hover: #5a4f3f;
+    --border: #8a7d61;
+    --border-strong: #9c8f72;
+    --text: #fcf5df;
+    --text-dim: #eadcb8;
+    --text-faint: #d6c79f;
     --accent-rust: #ef8330;
-    --accent-amber: #ffcc4d;
-    --accent-amber-strong: #ffd978;
-    --accent-green: #c4c03a;
+    --accent-amber: #f8c24a;
+    --accent-amber-strong: #ffd166;
+    --accent-green: #a9a824;
 
     /* notebook accents */
-    --margin-red: #e06a6a;
-    --rule-line: rgba(249, 241, 216, 0.14);
-    --tape: rgba(244, 187, 61, 0.36);
+    --margin-red: #d35b5b;
+    --rule-line: rgba(249, 241, 216, 0.07);
+    --tape: rgba(244, 187, 61, 0.28);
     --font-hand: 'Caveat', cursive;
 
     /* type */
@@ -142,7 +142,7 @@ p {
 }
 
 .card {
-    background: var(--card);
+    background: var(--surface-hover);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 22px 24px;
@@ -159,7 +159,7 @@ p {
 .tag {
     font-family: var(--font-display);
     font-size: 0.78rem;
-    color: var(--text);
+    color: var(--text-dim);
     background: var(--bg-soft);
     border: 1px solid var(--border);
     padding: 5px 11px;
