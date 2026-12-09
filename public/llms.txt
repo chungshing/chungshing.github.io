@@ -1,0 +1,30 @@
+# Chung Shing — Software Engineer
+
+> Personal portfolio of Chung Shing, a software engineer based in Singapore.
+
+## About
+
+Chung Shing enjoys understanding how applications work and building practical software. His interests include application development, backend systems, APIs, automation, and exploring how AI can make software more useful.
+
+## Experience
+
+- MES Software Engineer Intern, STMicroelectronics (May 2025 – April 2026): developed Java and JavaScript features for a production manufacturing execution system; worked with process engineers from requirements through testing and deployment.
+- Software Developer / Tester Intern, NCS: worked on Java APIs, frontend features, and software testing.
+
+## Selected projects
+
+- [F1 Race Intelligence Dashboard](https://f1-race-intelligence-dashboard.vercel.app/): full-stack Formula 1 analytics application using Spring Boot, PostgreSQL, and Next.js, with race strategy analysis, replay, and an AI analyst. [Source](https://github.com/chungshing/f1-race-intelligence-dashboard)
+- Golf Swing AI Analysis: computer-vision project exploring frame-by-frame golf swing analysis and feedback. Source code is private under an NDA.
+- Hospitality Booking Platform: booking application exploring reservations, room availability, SQL, and NoSQL.
+- [Yelp Big Data Pipeline](https://github.com/chungshing/yelp-data-pipeline): data processing and analysis using Hadoop and Spark.
+
+## Other pages
+
+- [Outside the Screen](https://chungshing.github.io/life/): personal travel photos, music, and coffee.
+- [GitHub](https://github.com/chungshing)
+- [LinkedIn](https://www.linkedin.com/in/chungshinglai/)
+- [Email](mailto:chungshinglai@gmail.com)
+
+## Machine-readable information
+
+The homepage includes Schema.org Person and WebSite JSON-LD structured data. The site is a static portfolio hosted on GitHub Pages; it does not expose an MCP server or A2A agent endpoint.
