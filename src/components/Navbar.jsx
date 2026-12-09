@@ -38,7 +38,6 @@ export default function Navbar({ scrollRef }) {
 
         const onScroll = () => {
             const rootScrolls = root.scrollHeight > root.clientHeight + 4;
-            const scroller = rootScrolls ? root : window;
             const atBottom = rootScrolls
                 ? root.scrollHeight - root.scrollTop - root.clientHeight < 4
                 : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
@@ -71,7 +70,7 @@ export default function Navbar({ scrollRef }) {
     };
 
     return (
-        <nav className='navbar' ref={navRef}>
+        <nav className='navbar' ref={navRef} aria-label='Main navigation'>
             {LINKS.map((l) => (
                 <button
                     key={l.id}

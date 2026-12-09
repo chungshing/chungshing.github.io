@@ -5,25 +5,38 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <title>Chung Shing | Software Engineer</title>
-
         <meta
             name="description"
-            content="Software Engineer based in Singapore, passionate about building practical software."
+            content="Personal portfolio of Chung Shing, a software engineer based in Singapore."
         />
         <meta name="author" content="Chung Shing" />
+        <link rel="canonical" href="https://chungshing.github.io/" />
 
-        <!-- Open Graph -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "name": "Chung Shing",
+                "jobTitle": "Software Engineer",
+                "url": "https://chungshing.github.io/",
+                "sameAs": [
+                    "https://github.com/chungshing",
+                    "https://www.linkedin.com/in/chungshinglai/"
+                ]
+            }
+        </script>
+
         <meta property="og:title" content="Chung Shing | Software Engineer" />
         <meta
             property="og:description"
-            content="Software Engineer based in Singapore, passionate about building practical software."
+            content="Personal portfolio of Chung Shing, a software engineer based in Singapore."
         />
         <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://chungshing.github.io/" />
         <meta property="og:image" content="https://chungshing.github.io/og-image.png" />
         <meta name="theme-color" content="#1b1915" />
         <link rel="preconnect" href="https://wsrv.nl" />
 
-        <!-- Favicon -->
         <link
             rel="icon"
             href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b1915'/%3E%3Ctext x='50' y='68' font-size='56' font-family='monospace' text-anchor='middle' fill='%23f8c24a'%3ECS%3C/text%3E%3C/svg%3E"
@@ -44,7 +57,12 @@
     </head>
 
     <body>
-        <div id="root"></div>
+        <div id="root">
+            <main>
+                <h1>Chung Shing</h1>
+                <p>Software Engineer based in Singapore. Loading portfolio…</p>
+            </main>
+        </div>
         <script type="module" src="/src/main.jsx"></script>
     </body>
 </html>
