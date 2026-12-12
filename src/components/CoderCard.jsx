@@ -1,10 +1,10 @@
 import { Pin } from 'lucide-react';
 
 const CURRENTLY = [
-    '→ job hunting: software engineer',
+    '→ looking for my next SWE role',
     '→ exploring AI agents',
-    '→ building: SportsQuant (Python)',
-    '→ tinkering: F1 dashboard',
+    '→ chasing new ideas',
+    '→ thinking what to build next',
 ];
 
 export default function CoderCard() {

@@ -71,10 +71,13 @@ export default function Home() {
                             <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
                             <div className='card about-card'>
                                 <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
-                                    I've always enjoyed figuring out how things work, especially the
-                                    bits happening behind the screen. That curiosity turned into an
-                                    interest in <strong>turning ideas into working software</strong>
-                                    , and building things that solve everyday problems.
+                                    I've always been curious about how things work, especially the
+                                    bits happening behind the screen. Eventually, that curiosity led
+                                    me to programming and the joy of{' '}
+                                    <strong>
+                                        turning random ideas into something that actually works
+                                    </strong>
+                                    .
                                 </p>
                                 <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
                                     Most of my projects start with a random idea, something I want

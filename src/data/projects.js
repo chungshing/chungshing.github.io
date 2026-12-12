@@ -2,7 +2,7 @@ export const PROJECTS = [
     {
         title: 'F1 Race Intelligence Dashboard',
         description:
-            'Started as a way to combine my interest in Formula 1 with building applications. It has since grown into an interactive analytics dashboard for exploring race strategies, comparing drivers, replaying races, and even asking an AI analyst questions about race data.',
+            'A little project born out of my interest in Formula 1 and curiosity about race data. It lets me explore race strategies, compare drivers, replay sessions, and even chat with an AI analyst to uncover insights from the data.',
         note: '✦ Running live with automated race data updates.',
         stack: ['Spring Boot', 'Next.js', 'PostgreSQL', 'REST API'],
         links: [
@@ -44,7 +44,7 @@ export const PROJECTS = [
     {
         title: 'Hospitality Booking Platform',
         description:
-            'A project that got me exploring how all the pieces of a booking system fit together, from checking room availability to handling reservations and connecting everything through one application.',
+            'One of my explorations into building a booking system from scratch. I got to play around with room availability, reservations, and how different parts of an application work together, while experimenting with both SQL and NoSQL databases.',
         note: '✦ Exploring SQL and NoSQL in one booking platform.',
         stack: ['Node.js', 'EJS', 'MySQL', 'MongoDB'],
         links: [
@@ -83,7 +83,7 @@ export const PROJECTS = [
     {
         title: 'Yelp Big Data Pipeline',
         description:
-            'A chance to play around with big data and see what happens when datasets get too large for a regular application. I used Hadoop and Spark to process the Yelp Open Dataset and explore the insights hidden in it.',
+            'Wanted to see what happens when datasets get too big for a regular application. So I took the Yelp Open Dataset, played around with Hadoop and Spark, and explored what insights I could find.',
         note: '✦ From raw JSON to distributed processing and data-driven insights.',
         stack: ['Java', 'Hadoop', 'HDFS', 'Spark', 'Python', 'Data Visualization'],
         links: [
