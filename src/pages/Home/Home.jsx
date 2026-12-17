@@ -116,7 +116,7 @@ export default function Home() {
                             <div className='project-list'>
                                 {(journeyTab === 'experience' ? EXPERIENCE : EDUCATION).map((e) => (
                                     <div
-                                        className='card journey-card'
+                                        className='card project-card journey-card'
                                         key={e.role + (e.company || e.org)}
                                     >
                                         {journeyTab === 'experience' ? (
@@ -139,7 +139,7 @@ export default function Home() {
                                         >
                                             {e.period}
                                         </p>
-                                        <p style={{ marginBottom: 0 }}>{e.description}</p>
+                                        <p className='project-description'>{e.description}</p>
                                         {e.highlights && (
                                             <ul className='journey-highlights'>
                                                 {e.highlights.map((h, i) => (
@@ -148,10 +148,10 @@ export default function Home() {
                                             </ul>
                                         )}
                                         {e.link && (
-                                            <p className='journey-link mono'>
-                                                <span className='journey-link-title'>
-                                                    {e.link.title}
-                                                </span>
+                                            <p className='project-note mono'>{e.link.title}</p>
+                                        )}
+                                        {e.link && (
+                                            <div className='project-actions'>
                                                 <a
                                                     href={e.link.href}
                                                     target='_blank'
@@ -160,7 +160,7 @@ export default function Home() {
                                                 >
                                                     {e.link.label}
                                                 </a>
-                                            </p>
+                                            </div>
                                         )}
                                     </div>
                                 ))}
@@ -177,7 +177,7 @@ export default function Home() {
                                 {PROJECTS.map((p) => (
                                     <div className='card project-card' key={p.title}>
                                         <h3>{p.title}</h3>
-                                        <p>{p.description}</p>
+                                        <p className='project-description'>{p.description}</p>
                                         {p.note && <p className='project-note mono'>{p.note}</p>}
                                         <div className='project-tags'>
                                             {p.stack.map((s) => (
