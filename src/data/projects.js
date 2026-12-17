@@ -1,3 +1,5 @@
+import { ASSETS } from './site.js';
+
 export const PROJECTS = [
     {
         title: 'F1 Race Intelligence Dashboard',
@@ -37,7 +39,7 @@ export const PROJECTS = [
             {
                 type: 'video',
                 label: 'Watch Video',
-                url: 'https://chungshing.github.io/portfolio-assets/video/golf.mp4',
+                url: `${ASSETS}/video/golf.mp4`,
             },
         ],
     },
@@ -53,27 +55,27 @@ export const PROJECTS = [
                 label: 'View Screenshots',
                 images: [
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/archDiagram.png',
+                        url: `${ASSETS}/image/archDiagram.png`,
                         alt: 'System architecture diagram for the Hospitality Booking Platform',
                     },
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/webpage1.png',
+                        url: `${ASSETS}/image/webpage1.png`,
                         alt: 'Hostel landing page screenshot',
                     },
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/webpage2.png',
+                        url: `${ASSETS}/image/webpage2.png`,
                         alt: 'Hostel listing page screenshot',
                     },
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/webpage3.png',
+                        url: `${ASSETS}/image/webpage3.png`,
                         alt: 'Hostel detail page screenshot',
                     },
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/webpage4.png',
+                        url: `${ASSETS}/image/webpage4.png`,
                         alt: 'Hostel detail page screenshot, scrolled down',
                     },
                     {
-                        url: 'https://chungshing.github.io/portfolio-assets/image/webpage5.png',
+                        url: `${ASSETS}/image/webpage5.png`,
                         alt: 'Hostel detail page screenshot, scrolled down further',
                     },
                 ],

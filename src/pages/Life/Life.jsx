@@ -2,15 +2,24 @@ import { PiixPal } from 'piixpal/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { Link } from '../../lib/router.jsx';
-import { ASSETS_BASE, HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
+import { ASSETS, palScript } from '../../data/site.js';
+import { HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
 import './life.css';
 
-// a capybara reading the sign-off line (the portfolio has the kitty)
-const CAPY_SRC = 'https://cdn.jsdelivr.net/npm/piixpal@0.4/dist/c/capy.min.js';
-// reading-progress bar with a runner (works here because /life scrolls the window)
-const SCROLLY_SRC = 'https://cdn.jsdelivr.net/npm/piixpal@0.4/dist/c/scrolly.min.js';
-
 const WIDTHS = [240, 360, 480, 640, 800];
+
+function webpSources(url) {
+    const source = encodeURIComponent(url);
+    return WIDTHS.map(
+        (w) => `https://wsrv.nl/?url=${source}&w=${w}&we&output=webp&q=75 ${w}w`
+    ).join(', ');
+}
+
+// Removing the failed candidates lets the browser use the original src.
+function fallbackToOriginal(event) {
+    event.currentTarget.removeAttribute('srcset');
+}
+
 const GRID_SIZES = '(max-width: 760px) 46vw, (max-width: 1080px) 30vw, 330px';
 
 const TONES = [
@@ -41,12 +50,9 @@ const heightOf = (t) => {
     return b / a + 0.3;
 };
 
-const urlFor = (src, width) => {
+const urlFor = (src) => {
     if (!src) return null;
-    const full = /^https?:/.test(src) ? src : ASSETS_BASE + src;
-    return width
-        ? `https://wsrv.nl/?url=${encodeURIComponent(full)}&w=${width}&we&output=webp&q=75`
-        : full;
+    return /^https?:/.test(src) ? src : `${ASSETS}/life/${src}`;
 };
 const tone = (i) => TONES[i % TONES.length];
 const label = (t) => (t.place ? `${t.place}, ${t.date} — ${t.cap}` : t.cap);
@@ -95,8 +101,8 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
         >
             {url && (
                 <img
-                    src={urlFor(item.src, 480)}
-                    srcSet={WIDTHS.map((w) => `${urlFor(item.src, w)} ${w}w`).join(', ')}
+                    src={url}
+                    srcSet={webpSources(url)}
                     sizes={sizes}
                     alt={item.alt || item.cap}
                     loading={eager ? 'eager' : 'lazy'}
@@ -106,12 +112,7 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
                             `${e.currentTarget.naturalWidth}/${e.currentTarget.naturalHeight}`
                         )
                     }
-                    onError={(e) => {
-                        if (e.currentTarget.dataset.fb) return;
-                        e.currentTarget.dataset.fb = 1;
-                        e.currentTarget.removeAttribute('srcset');
-                        e.currentTarget.src = urlFor(item.src);
-                    }}
+                    onError={fallbackToOriginal}
                 />
             )}
         </button>
@@ -479,7 +480,7 @@ export default function Life() {
                     <Reveal>
                         <p className='lf-bye'>
                             that’s the tour.
-                            <PiixPal pal='capy' src={CAPY_SRC} at={0.06} />
+                            <PiixPal pal='capy' src={palScript('capy')} at={0.06} />
                         </p>
                         <div className='lf-doodles'>
                             <svg
@@ -523,7 +524,7 @@ export default function Life() {
             <div id='lf-progress' className='lf-progress' aria-hidden='true' />
             <PiixPal
                 pal='scrolly'
-                src={SCROLLY_SRC}
+                src={palScript('scrolly')}
                 side='top'
                 color='#4F8F8B'
                 box='#lf-progress'

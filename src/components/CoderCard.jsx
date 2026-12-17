@@ -15,10 +15,11 @@ export default function CoderCard() {
             </span>
 
             <img
-                src='https://chungshing.github.io/portfolio-assets/image/coder.png'
+                src='/coder.webp'
+                fetchpriority='high'
                 alt='Illustration of a developer coding at a desk'
                 className='coder-card-img'
-                loading='lazy'
+                decoding='async'
             />
 
             <p className='coder-card-label mono'>currently</p>

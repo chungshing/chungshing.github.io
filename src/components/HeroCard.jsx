@@ -1,8 +1,7 @@
 import { ArrowRight, Github, Linkedin, Mail } from 'lucide-react';
 import { PiixPal } from 'piixpal/react';
 import { useEffect, useState } from 'react';
-
-const KITTY_SRC = 'https://cdn.jsdelivr.net/npm/piixpal@0.4/dist/c/kitty.min.js';
+import { EMAIL, palScript } from '../data/site.js';
 
 const PHRASES = ['coffee brewing...', 'late night debugging...', 'ideas becoming reality...'];
 
@@ -35,6 +34,7 @@ function useTypewriter(phrases, speed = 55, pause = 1400) {
 
     return text;
 }
+
 const LINKS = [
     {
         icon: Linkedin,
@@ -43,15 +43,23 @@ const LINKS = [
         external: true,
     },
     { icon: Github, label: 'github', href: 'https://github.com/chungshing', external: true },
-    { icon: Mail, label: 'email', href: 'mailto:chungshinglai@gmail.com', external: false },
+    { icon: Mail, label: 'email', href: `mailto:${EMAIL}`, external: false },
 ];
 
-export default function HeroCard() {
+function HeroStatus() {
     const typed = useTypewriter(PHRASES);
+    return (
+        <p className='hero-status mono'>
+            {typed}
+            <span className='cursor'>|</span>
+        </p>
+    );
+}
 
+export default function HeroCard() {
     return (
         <div className='hero-card'>
-            <PiixPal pal='kitty' src={KITTY_SRC} edge='box' at={0.85} />
+            <PiixPal pal='kitty' src={palScript('kitty')} edge='box' at={0.85} />
             <p className='eyebrow'>developer's corner</p>
             <h1 className='hero-name'>Chung Shing</h1>
             <p className='hero-role mono'>Software Engineer, Singapore</p>
@@ -62,10 +70,7 @@ export default function HeroCard() {
                 <br />
                 enjoying the ride.
             </p>
-            <p className='hero-status mono'>
-                {typed}
-                <span className='cursor'>|</span>
-            </p>
+            <HeroStatus />
             <div className='hero-links'>
                 {LINKS.map(({ icon: Icon, label, href, external }) => (
                     <a

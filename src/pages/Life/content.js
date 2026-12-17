@@ -3,7 +3,6 @@
 //
 // PHOTOS: put images in the portfolio-assets repo under  life/
 // ─────────────────────────────────────────────────────────────
-export const ASSETS_BASE = 'https://chungshing.github.io/portfolio-assets/life/';
 
 // The three polaroids next to the intro.
 export const HERO = [

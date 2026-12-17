@@ -12,12 +12,10 @@
     --accent-rust: #ef8330;
     --accent-amber: #f8c24a;
     --accent-amber-strong: #ffd166;
-    --accent-green: #a9a824;
 
     /* notebook accents */
     --margin-red: #d35b5b;
     --rule-line: rgba(249, 241, 216, 0.07);
-    --tape: rgba(244, 187, 61, 0.28);
     --font-hand: 'Caveat', cursive;
 
     /* type */
@@ -173,18 +171,4 @@ p b {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-}
-
-.link-underline {
-    text-decoration: none;
-    border-bottom: 1px solid var(--text-faint);
-    padding-bottom: 1px;
-    transition:
-        border-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.link-underline:hover {
-    border-color: var(--accent-amber);
-    color: var(--accent-amber);
 }
