@@ -10,15 +10,31 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.05;
+    opacity: 0.15;
+    background: url('./walnut.svg');
+    mix-blend-mode: soft-light;
+}
 
-    background-image: repeating-linear-gradient(
-        -20deg,
-        transparent 0,
-        transparent 120px,
-        rgba(255, 255, 255, 0.02) 121px,
-        transparent 122px
-    );
+.page.cafe {
+    background:
+        radial-gradient(ellipse 60% 78% at 7% 0%, #ffc27338, transparent 78%),
+        radial-gradient(ellipse 50% 70% at 97% 34%, #ba61251c, transparent),
+        linear-gradient(160deg, #302115, #211910 46%, #130f0d 95%);
+}
+
+.cafe .content-col {
+    box-shadow:
+        2px 4px 5px #0c06045c,
+        12px 20px 38px #0c060485,
+        inset 1px 1px 0 #ffe3ae24;
+}
+
+.cafe .hero-col {
+    filter: drop-shadow(7px 12px 12px #0c06045c);
+}
+
+.cafe .site-footer {
+    background: #120e0b66;
 }
 
 .layout {
@@ -1030,5 +1046,118 @@ html:has(dialog[open]) {
     .coder-card-img {
         flex: none;
         aspect-ratio: 4 / 3;
+    }
+}
+
+.cafe-table {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-image:
+        radial-gradient(ellipse 26% 65% at 100% 8%, #ffac5436, transparent),
+        radial-gradient(ellipse 44% 68% at 0% 20%, #ffab4a27, transparent);
+}
+.cafe-table::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background:
+        linear-gradient(
+            118deg,
+            transparent 9%,
+            #12090288 9% 11%,
+            transparent 11% 23%,
+            #12090280 23% 25%,
+            transparent 25%
+        ),
+        linear-gradient(15deg, transparent 58%, #12090288 58% 63%, transparent 63%);
+    mask-image: radial-gradient(ellipse 68% 90% at top left, black 20%, transparent 85%);
+    filter: blur(10px);
+}
+@media (min-width: 901px) {
+    .page.cafe {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        position: relative;
+    }
+    .cafe .cafe-table {
+        position: absolute;
+        grid-row: 1 / 2;
+    }
+}
+.leaf-shadow {
+    position: absolute;
+    top: -2%;
+    right: -1%;
+    width: clamp(140px, calc(50vw - 595px), 420px);
+    height: auto;
+    filter: blur(4px);
+    opacity: 0.66;
+}
+.cafe-table {
+    --cup: clamp(150px, 12vw, 245px);
+    --edge: clamp(6px, 2vw, 60px);
+    /* Align the visible rim with the cards, allowing for the SVG's lower inset. */
+    --base: calc(52px - var(--cup) * 0.082);
+}
+.cafe-table::after {
+    content: '';
+    position: absolute;
+    aspect-ratio: 1;
+    background: url('./latte.svg') center/contain no-repeat;
+    width: var(--cup);
+    inset: auto var(--edge) var(--base) auto;
+    filter: brightness(0.84) drop-shadow(9px 12px 12px #0d06039c);
+}
+.steam {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--base) + var(--cup) * 0.52);
+    width: var(--cup);
+    height: calc(var(--cup) * 0.65);
+    z-index: 1;
+    fill: none;
+    stroke: #ffeacc;
+    stroke-width: 5;
+    filter: blur(3px);
+    mask-image: linear-gradient(transparent, black 38%, black 82%, transparent);
+}
+.steam path {
+    animation: drift 5.6s ease-in-out infinite;
+}
+.steam path + path {
+    animation-delay: -2.8s;
+    stroke-width: 3.5;
+}
+@keyframes drift {
+    0% {
+        opacity: 0;
+        transform: translate(0, 25px);
+    }
+    40% {
+        opacity: 0.3;
+        transform: translate(-4px, 0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(6px, -32px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .steam {
+        display: none;
+    }
+}
+@media (max-width: 1200px) {
+    .cafe-table {
+        --edge: 0px;
+        --cup: 130px;
+    }
+}
+@media (max-width: 900px) {
+    .cafe-table {
+        --cup: 96px;
+        --base: 84px;
     }
 }
