@@ -8,6 +8,7 @@ import SiteFooter from '../../components/SiteFooter.jsx';
 import { EDUCATION, EXPERIENCE } from '../../data/journey.js';
 import { PROJECTS } from '../../data/projects.js';
 import { STACK } from '../../data/stack.js';
+import leaves from './leaves.svg';
 import './home.css';
 
 export default function Home() {
@@ -34,7 +35,14 @@ export default function Home() {
     };
 
     return (
-        <div className='page'>
+        <div className='page cafe'>
+            <div className='cafe-table' aria-hidden='true'>
+                <img className='leaf-shadow' src={leaves} alt='' />
+                <svg className='steam' viewBox='0 0 100 100'>
+                    <path d='M43 96 C62 71 17 64 44 34 Q56 18 43 3' />
+                    <path d='M58 98 C75 76 43 60 61 41 Q83 21 65 7' />
+                </svg>
+            </div>
             <div className='layout'>
                 <aside className='hero-col' aria-label='About me'>
                     <HeroCard />
