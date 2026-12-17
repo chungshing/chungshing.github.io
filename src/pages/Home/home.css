@@ -838,6 +838,14 @@ html:has(dialog[open]) {
     margin: 0 0 6px;
 }
 
+[data-journey='education'] .project-note {
+    color: var(--accent-amber);
+}
+
+[data-journey='education'] .project-description {
+    color: var(--text);
+}
+
 .journey-org {
     font-size: 0.8rem;
     color: var(--text-dim);
