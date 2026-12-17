@@ -314,7 +314,6 @@ export default function Home() {
                             src={imageGallery[currentImage].url}
                             alt={imageGallery[currentImage].alt}
                             className='viewer-image'
-                            loading='lazy'
                         />
 
                         <div className='viewer-controls'>

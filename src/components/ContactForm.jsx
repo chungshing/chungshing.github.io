@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EMAIL } from '../data/site.js';
 
 export default function ContactForm() {
     const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -10,7 +11,7 @@ export default function ContactForm() {
         e.preventDefault();
         const subject = encodeURIComponent(`Portfolio contact — ${form.name || 'no name'}`);
         const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
-        window.location.href = `mailto:chungshinglai@gmail.com?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
         setSent(true);
     };
 
