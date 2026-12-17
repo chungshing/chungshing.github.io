@@ -14,9 +14,19 @@ React 18 · Vite · CSS · lucide-react · piixpal
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+
+## Quality checks
+
+Use Node.js 22.13+ on the 22.x line, or Node.js 24.
+
+- `npm run check` runs ESLint, checks formatting and builds both pages. Deployment runs the same checks.
+- `npm run format` applies Prettier to the source and JavaScript config files.
+- `npm run preview` serves the last production build locally.
+
+Before deploying, check both routes on desktop and mobile. Open the video and screenshot viewer with the keyboard, use the arrow keys in the gallery, and press Escape to return to the trigger.
 
 ## Edit content
 

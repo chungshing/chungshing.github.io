@@ -569,11 +569,25 @@ section h2 {
     font-weight: 500;
 }
 
-.video-modal-backdrop {
+html:has(dialog[open]) {
+    overflow: hidden !important;
+}
+
+.video-modal-backdrop::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.video-modal-backdrop[open] {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    color: inherit;
+    background: transparent;
     position: fixed;
     inset: 0;
-    z-index: 100;
-    background: rgba(0, 0, 0, 0.7);
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -591,6 +605,7 @@ section h2 {
 }
 
 .video-modal video {
+    max-height: calc(100dvh - 110px);
     width: 100%;
     display: block;
     border-radius: 6px;
@@ -614,6 +629,7 @@ section h2 {
 }
 
 .image-title {
+    padding-right: 40px;
     margin-bottom: 1.5rem;
 }
 
@@ -643,29 +659,32 @@ section h2 {
 
 .viewer-dots {
     display: flex;
-
-    gap: 0.6rem;
-
-    margin-top: 1.25rem;
+    margin-top: 1rem;
 }
 
 .viewer-dot {
-    width: 10px;
-
-    height: 10px;
-
-    border-radius: 50%;
-
-    border: none;
-
-    background: #cfcfcf;
-
+    width: 28px;
+    height: 28px;
+    border: 0;
+    padding: 0;
+    background: transparent;
     cursor: pointer;
 }
 
-.viewer-dot.active {
+.viewer-dot::before {
+    content: '';
+    display: block;
+    margin: auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #cfcfcf;
+}
+
+.viewer-dot.active::before {
     background: var(--accent-amber);
 }
+
 .image-viewer {
     position: relative;
     background: var(--surface);
@@ -918,8 +937,16 @@ section h2 {
         display: none;
     }
 
+    .video-modal-backdrop[open] {
+        padding: 20px;
+    }
+
+    .viewer-controls .project-btn {
+        padding: 8px;
+    }
+
     .viewer-image {
-        height: 60vh;
+        height: min(55dvh, 560px);
     }
 
     .nav-col {
@@ -989,6 +1016,7 @@ section h2 {
         left: 14px;
     }
     .content-col section {
+        scroll-margin-top: 64px;
         padding: 32px 0 0;
     }
     .content-col section:first-of-type {

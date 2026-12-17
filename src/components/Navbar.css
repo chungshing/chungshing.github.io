@@ -1,67 +1,69 @@
 .navbar {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
 }
 
 .navbar-link {
-  position: relative;
-  font-size: 0.82rem;
-  color: var(--text-faint);
-  background: none;
-  border: none;
-  border-left: 2px solid var(--border);
-  text-align: left;
-  font-family: var(--font-display);
-  cursor: pointer;
-  padding-left: 14px;
-  transition: color 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    background: none;
+    border: none;
+    border-left: 2px solid var(--border);
+    text-align: left;
+    font-family: var(--font-display);
+    cursor: pointer;
+    padding-left: 14px;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .navbar-link::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 0;
-  bottom: -2px;
-  height: 1.5px;
-  background: var(--accent-rust);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background: var(--accent-rust);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
 }
 
 .navbar-link:hover {
-  color: var(--text-dim);
+    color: var(--text-dim);
 }
 
 .navbar-link:hover::after {
-  transform: scaleX(1);
+    transform: scaleX(1);
 }
 
 .navbar-link.is-active {
-  color: var(--accent-amber);
-  border-left-color: var(--accent-amber);
-  padding-left: 18px;
+    color: var(--accent-amber);
+    border-left-color: var(--accent-amber);
+    padding-left: 18px;
 }
 
 /* link to the other page (a real route, not a scroll target) */
 .navbar-link--out {
-  display: block;
-  margin-top: 10px;
-  text-decoration: none;
-  color: var(--accent-rust);
-  border-left-style: dashed;
+    display: block;
+    margin-top: 10px;
+    text-decoration: none;
+    color: var(--accent-rust);
+    border-left-style: dashed;
 }
 
 .navbar-link--out:hover {
-  color: var(--accent-amber);
+    color: var(--accent-amber);
 }
 
 @media (max-width: 900px) {
-  .navbar-link--out {
-    margin-top: 0;
-    white-space: nowrap;
-  }
+    .navbar-link--out {
+        margin-top: 0;
+        white-space: nowrap;
+    }
 }
