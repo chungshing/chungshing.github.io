@@ -142,7 +142,7 @@
 
 .hero-tagline {
     margin: 12px 0 16px;
-    color: var(--text-faint);
+    color: #ddcba6;
     font-size: 0.75rem;
     line-height: 1.7;
 }
@@ -415,7 +415,7 @@
 
 .form-row label {
     font-size: 0.72rem;
-    color: var(--text-faint);
+    color: var(--text-dim);
 }
 
 .form-row input,
@@ -848,13 +848,12 @@ html:has(dialog[open]) {
 .journey-role {
     font-size: 1rem;
     font-weight: 600;
-    color: var(--accent-amber);
     margin: 0 0 6px;
 }
 
 .journey-org {
     font-size: 0.8rem;
-    color: var(--text-faint);
+    color: var(--text-dim);
     margin-bottom: 8px;
 }
 
@@ -901,8 +900,12 @@ html:has(dialog[open]) {
 }
 
 .card strong,
-.journey-highlights strong {
-    color: var(--accent-amber);
+.journey-role,
+.journey-card .hero-status {
+    color: #ffda80;
+}
+
+.card strong {
     font-weight: 700;
 }
 
