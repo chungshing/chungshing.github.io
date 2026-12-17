@@ -3,7 +3,7 @@ import { EMAIL } from '../data/site.js';
 
 export default function ContactForm() {
     const [form, setForm] = useState({ name: '', email: '', message: '' });
-    const [sent, setSent] = useState(false);
+    const [draftRequested, setDraftRequested] = useState(false);
 
     const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
@@ -12,16 +12,26 @@ export default function ContactForm() {
         const subject = encodeURIComponent(`Portfolio contact — ${form.name || 'no name'}`);
         const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
         window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-        setSent(true);
+        setDraftRequested(true);
     };
 
     return (
-        <form className='contact-form' onSubmit={handleSubmit}>
+        <form
+            className='contact-form'
+            onSubmit={handleSubmit}
+            onChange={() => setDraftRequested(false)}
+        >
             <div className='form-row'>
                 <label className='mono' htmlFor='name'>
                     name
                 </label>
-                <input id='name' required value={form.name} onChange={update('name')} />
+                <input
+                    id='name'
+                    autoComplete='name'
+                    required
+                    value={form.name}
+                    onChange={update('name')}
+                />
             </div>
             <div className='form-row'>
                 <label className='mono' htmlFor='email'>
@@ -30,6 +40,7 @@ export default function ContactForm() {
                 <input
                     id='email'
                     type='email'
+                    autoComplete='email'
                     required
                     value={form.email}
                     onChange={update('email')}
@@ -48,9 +59,16 @@ export default function ContactForm() {
                 />
             </div>
             <button type='submit' className='mono form-submit'>
-                send →
+                open email app →
             </button>
-            {sent && <p className='form-sent mono'>opening your email client...</p>}
+            <div role='status'>
+                {draftRequested && (
+                    <p className='form-sent mono'>
+                        Send the draft in your email app. If it didn’t open, email{' '}
+                        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                    </p>
+                )}
+            </div>
         </form>
     );
 }

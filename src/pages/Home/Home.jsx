@@ -13,8 +13,9 @@ import './home.css';
 export default function Home() {
     const contentRef = useRef(null);
     const [journeyTab, setJourneyTab] = useState('experience');
-    const [videoModal, setVideoModal] = useState(null);
-    const [imageGallery, setImageGallery] = useState(null);
+    const dialog = useRef(null);
+    const [media, setMedia] = useState(null);
+    const imageGallery = media?.images;
     const [currentImage, setCurrentImage] = useState(0);
 
     // **text** in the data files becomes <strong>
@@ -22,29 +23,15 @@ export default function Home() {
         s.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
     useEffect(() => {
+        if (media) dialog.current.showModal();
+    }, [media]);
+
+    const navigateGallery = (event) => {
         if (!imageGallery) return;
-
-        const onKeyDown = (e) => {
-            if (e.key === 'Escape') setImageGallery(null);
-            if (e.key === 'ArrowLeft') setCurrentImage((i) => Math.max(0, i - 1));
-            if (e.key === 'ArrowRight')
-                setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
-        };
-
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [imageGallery]);
-
-    useEffect(() => {
-        if (!videoModal) return;
-
-        const onKeyDown = (e) => {
-            if (e.key === 'Escape') setVideoModal(null);
-        };
-
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [videoModal]);
+        if (event.key === 'ArrowLeft') setCurrentImage((i) => Math.max(0, i - 1));
+        if (event.key === 'ArrowRight')
+            setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
+    };
 
     return (
         <div className='page'>
@@ -104,12 +91,14 @@ export default function Home() {
                             <div className='notebook-tabs mono'>
                                 <button
                                     className={`notebook-tab ${journeyTab === 'experience' ? 'active' : ''}`}
+                                    aria-pressed={journeyTab === 'experience'}
                                     onClick={() => setJourneyTab('experience')}
                                 >
                                     work
                                 </button>
                                 <button
                                     className={`notebook-tab ${journeyTab === 'education' ? 'active' : ''}`}
+                                    aria-pressed={journeyTab === 'education'}
                                     onClick={() => setJourneyTab('education')}
                                 >
                                     studies
@@ -191,33 +180,28 @@ export default function Home() {
                                         </div>
                                         <div className='project-actions'>
                                             {p.links.map((link, i) => {
-                                                if (link.type === 'screenshots') {
+                                                if (
+                                                    link.type === 'screenshots' ||
+                                                    link.type === 'video'
+                                                ) {
                                                     return (
                                                         <button
                                                             key={i}
                                                             className='project-btn project-btn-primary'
+                                                            aria-haspopup='dialog'
+                                                            aria-label={`${link.label} for ${p.title}`}
                                                             onClick={() => {
-                                                                setImageGallery(link.images);
                                                                 setCurrentImage(0);
+                                                                setMedia({
+                                                                    ...link,
+                                                                    title: p.title,
+                                                                });
                                                             }}
                                                         >
                                                             {link.label} →
                                                         </button>
                                                     );
                                                 }
-
-                                                if (link.type === 'video') {
-                                                    return (
-                                                        <button
-                                                            key={i}
-                                                            className='project-btn project-btn-primary'
-                                                            onClick={() => setVideoModal(link.url)}
-                                                        >
-                                                            {link.label} →
-                                                        </button>
-                                                    );
-                                                }
-
                                                 return (
                                                     <a
                                                         key={i}
@@ -283,32 +267,39 @@ export default function Home() {
 
             <SiteFooter motto='build · break · learn · repeat' />
 
-            {videoModal && (
-                <div className='video-modal-backdrop' onClick={() => setVideoModal(null)}>
-                    <div className='video-modal' onClick={(e) => e.stopPropagation()}>
+            <dialog
+                ref={dialog}
+                className='video-modal-backdrop'
+                aria-label={media?.title}
+                onKeyDown={navigateGallery}
+                onClose={() => setMedia(null)}
+                onClick={(event) => {
+                    if (event.target === event.currentTarget) dialog.current.close();
+                }}
+            >
+                {media?.type === 'video' && (
+                    <div className='video-modal'>
                         <button
                             className='video-modal-close'
-                            onClick={() => setVideoModal(null)}
+                            onClick={() => dialog.current.close()}
                             aria-label='Close video'
                         >
                             ✕
                         </button>
-                        <video src={videoModal} controls autoPlay muted />
+                        <video src={media.url} aria-label={media.title} controls autoPlay muted />
                     </div>
-                </div>
-            )}
-            {imageGallery && (
-                <div className='video-modal-backdrop' onClick={() => setImageGallery(null)}>
-                    <div className='image-viewer' onClick={(e) => e.stopPropagation()}>
+                )}
+                {imageGallery && (
+                    <div className='image-viewer'>
                         <button
                             className='image-viewer-close'
-                            onClick={() => setImageGallery(null)}
+                            onClick={() => dialog.current.close()}
                             aria-label='Close'
                         >
                             ×
                         </button>
 
-                        <h3 className='image-title'>Hospitality Booking Platform</h3>
+                        <h3 className='image-title'>{media.title}</h3>
 
                         <img
                             src={imageGallery[currentImage].url}
@@ -325,7 +316,7 @@ export default function Home() {
                                 ← Previous
                             </button>
 
-                            <span className='mono'>
+                            <span className='mono' role='status' aria-atomic='true'>
                                 {currentImage + 1} / {imageGallery.length}
                             </span>
 
@@ -339,19 +330,21 @@ export default function Home() {
                         </div>
 
                         <div className='viewer-dots'>
-                            {imageGallery.map((_, i) => (
+                            {imageGallery.map((image, i) => (
                                 <button
                                     key={i}
                                     className={
                                         i === currentImage ? 'viewer-dot active' : 'viewer-dot'
                                     }
+                                    aria-label={`Show image ${i + 1}: ${image.alt}`}
+                                    aria-current={i === currentImage ? 'true' : undefined}
                                     onClick={() => setCurrentImage(i)}
                                 />
                             ))}
                         </div>
                     </div>
-                </div>
-            )}
+                )}
+            </dialog>
         </div>
     );
 }

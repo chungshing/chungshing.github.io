@@ -66,7 +66,7 @@ export default function Navbar({ scrollRef }) {
     }, [scrollRef]);
 
     const goTo = (id) => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
     };
 
     return (
@@ -75,6 +75,7 @@ export default function Navbar({ scrollRef }) {
                 <button
                     key={l.id}
                     type='button'
+                    aria-current={active === l.id ? 'location' : undefined}
                     onClick={() => goTo(l.id)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >

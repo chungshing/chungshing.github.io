@@ -36,8 +36,9 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
+    html,
+    .content-col {
+        scroll-behavior: auto !important;
     }
     *,
     *::before,

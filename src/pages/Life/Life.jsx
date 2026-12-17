@@ -97,14 +97,14 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
             className='lf-ph'
             style={{ aspectRatio: item.crop || natural || item.ratio || '3/4', '--a': a, '--b': b }}
             onClick={onOpen}
-            aria-label={`Enlarge: ${label(item)}`}
+            aria-label={`Enlarge: ${item.alt || label(item)}`}
         >
             {url && (
                 <img
                     src={url}
                     srcSet={webpSources(url)}
                     sizes={sizes}
-                    alt={item.alt || item.cap}
+                    alt={item.alt || label(item)}
                     loading={eager ? 'eager' : 'lazy'}
                     decoding='async'
                     onLoad={(e) =>
@@ -152,7 +152,7 @@ function Lightbox({ view, onClose, onNav }) {
                 <>
                     <div className='lf-lb-stage'>
                         {url ? (
-                            <img src={url} alt={item.alt || item.cap} />
+                            <img src={url} alt={item.alt || label(item)} />
                         ) : (
                             <div
                                 className='lf-lb-ph'
@@ -164,7 +164,9 @@ function Lightbox({ view, onClose, onNav }) {
                             />
                         )}
                     </div>
-                    <p className='lf-lb-cap'>{label(item)}</p>
+                    <p className='lf-lb-cap' role='status'>
+                        {label(item)}
+                    </p>
                     {view.list.length > 1 && (
                         <div className='lf-lb-nav'>
                             <button
