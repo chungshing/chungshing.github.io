@@ -16,10 +16,24 @@
 }
 
 .page.cafe {
+    --paper-grain: url('./paper-grain.svg');
     background:
         radial-gradient(ellipse 60% 78% at 7% 0%, #ffc27338, transparent 78%),
         radial-gradient(ellipse 50% 70% at 97% 34%, #ba61251c, transparent),
         linear-gradient(160deg, #302115, #211910 46%, #130f0d 95%);
+}
+
+.cafe :is(.hero-card, .content-col) {
+    background-image:
+        var(--paper-grain), linear-gradient(125deg, #fff0bc20, transparent 50%, #5828030d),
+        repeating-linear-gradient(transparent 0 30px, var(--rule-line) 31px, transparent 32px);
+}
+
+.cafe .card {
+    background-image: var(--paper-grain);
+    box-shadow:
+        inset 0 1px #fff5cb40,
+        0 3px 8px #34160012;
 }
 
 .cafe .content-col {
@@ -71,13 +85,6 @@
     position: relative;
     transform: rotate(-0.4deg);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
-    background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 30px,
-        var(--rule-line) 31px,
-        transparent 32px
-    );
 }
 
 .hero-card::before {
@@ -215,7 +222,7 @@
 
 /* second sidebar card: "currently" sticky note */
 .coder-card {
-    background: var(--surface-hover);
+    background: var(--paper-grain), linear-gradient(135deg, #45362c, #30261f);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 16px;
@@ -363,13 +370,6 @@
     scrollbar-width: none;
     position: relative;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
-    background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 30px,
-        var(--rule-line) 31px,
-        transparent 32px
-    );
 }
 
 .content-col::before {
@@ -1077,6 +1077,7 @@ html:has(dialog[open]) {
 }
 @media (min-width: 901px) {
     .page.cafe {
+        --paper-grain: url('./paper-grain.svg');
         display: grid;
         grid-template-rows: minmax(0, 1fr) auto;
         position: relative;
