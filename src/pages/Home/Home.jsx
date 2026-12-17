@@ -113,7 +113,7 @@ export default function Home() {
                                 </button>
                             </div>
 
-                            <div className='project-list'>
+                            <div className='project-list' data-journey={journeyTab}>
                                 {(journeyTab === 'experience' ? EXPERIENCE : EDUCATION).map((e) => (
                                     <div
                                         className='card project-card journey-card'
