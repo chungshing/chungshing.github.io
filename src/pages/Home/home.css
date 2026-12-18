@@ -1238,3 +1238,68 @@ html:has(dialog[open]) {
         animation: none;
     }
 }
+
+/* Turn only the notebook sheet. Keep the desk, player and tabs stationary. */
+html:has(.page.cafe) {
+    view-transition-name: none;
+}
+
+::view-transition-group(page-next),
+::view-transition-group(page-back) {
+    animation: none;
+    overflow: clip;
+    border-radius: 16px;
+    pointer-events: none;
+}
+
+::view-transition-old(page-next),
+::view-transition-new(page-back) {
+    z-index: 2;
+    mix-blend-mode: normal;
+    transform-origin: left center;
+    animation: turn-sheet 590ms ease-in-out both;
+}
+
+::view-transition-new(page-next),
+::view-transition-old(page-back) {
+    mix-blend-mode: normal;
+    animation: reveal-sheet 590ms ease-in-out both;
+}
+
+::view-transition-new(page-back),
+::view-transition-old(page-back) {
+    animation-direction: reverse;
+}
+
+@keyframes turn-sheet {
+    0% {
+        transform: perspective(2400px) rotateY(0deg) skewY(0deg);
+        border-radius: 0 16px 16px 0;
+        box-shadow: 0 0 0 transparent;
+        animation-timing-function: cubic-bezier(0.38, 0, 0.72, 0.5);
+    }
+    48% {
+        transform: perspective(2400px) rotateY(-54deg) skewY(-2deg);
+        border-radius: 0 14% 24% 0 / 0 9% 13% 0;
+        box-shadow: 22px 6px 38px #130b0766;
+        filter: brightness(1.055);
+        animation-timing-function: cubic-bezier(0.22, 0.55, 0.3, 1);
+    }
+    100% {
+        transform: perspective(2400px) rotateY(-90deg) skewY(-1deg);
+        border-radius: 0 24% 36% 0 / 0 12% 16% 0;
+        box-shadow: 0 0 0 transparent;
+        filter: brightness(0.85);
+    }
+}
+
+@keyframes reveal-sheet {
+    from {
+        filter: brightness(0.86);
+        transform: translateX(1.25%);
+    }
+    to {
+        filter: brightness(1);
+        transform: translateX(0);
+    }
+}
