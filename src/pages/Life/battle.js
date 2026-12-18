@@ -1,10 +1,10 @@
-const weapons = ['sword', 'scythe', 'hammer', 'claw', 'bow'];
-const attacks = {
-    sword: 'double-slash',
-    scythe: 'scythe-reap',
-    hammer: 'hammer-smash',
-    claw: 'claw-swipe',
-    bow: 'arrow',
+// The first attack is free. The next two share a mana cost but cool down independently.
+const kits = {
+    sword: ['double-slash', 'dash-strike', 'heavy-cleave', 'sword-combo'],
+    scythe: ['scythe-reap', 'spin-slash', 'heavy-cleave', 'soul-harvest'],
+    hammer: ['hammer-smash', 'uppercut', 'earth-stomp', 'ground-pound'],
+    claw: ['claw-swipe', 'dagger-flurry', 'uppercut', 'phantom-rush'],
+    bow: ['arrow-shot', 'frost-shot', 'flame-shot', 'arrow-volley'],
 };
 export const spells = [
     'lightning-strike',
@@ -13,72 +13,169 @@ export const spells = [
     'smite',
     'mana-burst',
     'fireball',
+    'meteor',
 ];
+export const arrows = ['arrow-shot', 'frost-shot', 'flame-shot', 'arrow-volley'];
+const effects = {
+    fireball: 'burn',
+    meteor: 'burn',
+    'flame-shot': 'burn',
+    'blizzard-vortex': 'frozen',
+    'frost-shot': 'slow',
+    'lightning-strike': 'stun',
+    'earth-stomp': 'stun',
+    'ground-pound': 'stun',
+    'dark-explosion': 'curse',
+    'scythe-reap': 'curse',
+    'soul-harvest': 'drain',
+    'mana-burst': 'slow',
+    'dagger-flurry': 'bleed',
+    'phantom-rush': 'bleed',
+};
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const clamp = (n) => Math.max(0, Math.min(100, n));
 
 export function newMatch(previous) {
     return {
-        weapon: pick(weapons.filter((name) => name !== previous)),
+        weapon: pick(Object.keys(kits).filter((name) => name !== previous)),
         hp: [100, 100],
+        mana: [40, 40],
+        cooldowns: [{}, {}],
+        status: [null, null],
         time: 0,
         move: 'spawn',
         duration: 1.9,
         attacker: Math.floor(Math.random() * 2),
-        deck: [],
         turn: 0,
+        hit: Infinity,
+        deck: [],
+        lastSkill: null,
+        damage: 0,
+        critical: false,
+        ultimate: false,
+        blocked: false,
+        slowed: false,
+        stun: false,
+        notice: '',
     };
 }
 
-function nextTurn(state) {
-    if (state.move === 'death') {
-        Object.assign(state, newMatch(state.weapon));
-        return;
-    }
-    if (state.hp.includes(0)) {
-        state.move = 'death';
-        state.duration = 1.85;
-        return;
-    }
-    if (state.turn && !state.stun) state.attacker = 1 - state.attacker;
-    state.turn++;
-    if (state.attacker) {
-        if (!state.deck.length) state.deck = [...spells];
-        state.move = pick(state.deck);
-        state.deck.splice(state.deck.indexOf(state.move), 1);
-        if (state.move === 'fireball' && Math.random() < 0.35) state.move = 'dodge';
+function chooseMove(s) {
+    const i = s.attacker,
+        cd = s.cooldowns[i],
+        kit = kits[s.weapon];
+    s.ultimate = s.mana[i] === 100 && !cd.ultimate;
+    let move;
+    if (s.ultimate) {
+        move = i ? 'meteor' : kit[3];
+        s.mana[i] = 0;
+        cd.ultimate = 4;
+    } else if (i) {
+        if (!s.deck.length) s.deck = spells.filter((name) => name !== 'meteor');
+        move = pick(s.deck);
+        s.deck.splice(s.deck.indexOf(move), 1);
     } else {
-        state.move = attacks[state.weapon];
-        if (state.turn > 2 && state.weapon !== 'bow') {
-            const roll = Math.random();
-            if (roll < 0.1) state.move = 'parry';
-            else if (roll < 0.32) state.move = 'uppercut';
-        }
+        const skills = kit.slice(1, 3).filter((name) => !cd[name]);
+        if (skills.length && s.mana[i] >= 15 && s.lastSkill !== true) {
+            move = pick(skills);
+            cd[move] = 3;
+            s.mana[i] -= 15;
+        } else move = kit[0];
     }
-    const blocked = ['parry', 'dodge'].includes(state.move);
-    state.critical = !blocked && Math.random() < 0.27;
-    state.stun =
-        !blocked &&
-        !state.stun &&
-        ['hammer-smash', 'lightning-strike', 'mana-burst'].includes(state.move) &&
-        Math.random() < 0.55;
-    state.damage = blocked
-        ? 0
-        : Math.floor((state.attacker ? 20 : 23) + Math.random() * 10) + (state.critical ? 14 : 0);
-    state.hit = ['arrow', 'fireball', 'dodge'].includes(state.move) ? 1.43 : 1;
-    state.duration = state.move === 'dark-explosion' ? 2.9 : state.move === 'parry' ? 2 : 2.46;
-    state.before = [...state.hp];
+    if (!i) s.lastSkill = move !== kit[0] && !s.ultimate;
+    // Cooldowns count the owner's turns, including the turn the skill fires.
+    for (const key of Object.keys(cd)) cd[key] = Math.max(0, cd[key] - 1);
+    return move;
 }
 
-export function advance(state) {
-    state.time += 1 / 24;
-    if (state.time >= state.duration) {
-        state.time = 0;
-        nextTurn(state);
+function nextTurn(s) {
+    if (s.move === 'death') {
+        Object.assign(s, newMatch(s.weapon));
+        return;
     }
-    if (state.time >= state.hit && state.damage) {
-        const target = 1 - state.attacker;
-        state.hp[target] = Math.max(0, state.hp[target] - state.damage);
-        if (!state.hp[target]) state.stun = false;
-        state.damage = 0;
+    if (s.turn && !s.stun) s.attacker = 1 - s.attacker;
+    const i = s.attacker,
+        target = 1 - i;
+    s.notice = '';
+    s.slowed = false;
+    const status = s.status[i];
+    if (status) {
+        if (['burn', 'bleed'].includes(status.name)) {
+            s.hp[i] = clamp(s.hp[i] - 4);
+            s.notice = status.name + ' −4';
+        }
+        s.slowed = status.name === 'slow';
+        if (--status.turns === 0) s.status[i] = null;
     }
+    if (s.hp.includes(0)) {
+        s.move = 'death';
+        s.duration = 1.85;
+        s.hit = Infinity;
+        return;
+    }
+    s.turn++;
+    s.move = chooseMove(s);
+    const guard = !s.ultimate && !s.stun && !s.cooldowns[target].shield && Math.random() < 0.2;
+    s.blocked = guard;
+    if (guard) s.cooldowns[target].shield = 2;
+    if (guard && s.move === 'fireball') s.move = 'dodge';
+    if (guard && !i && s.weapon !== 'bow' && s.move === kits[s.weapon][0]) s.move = 'parry';
+    s.critical = !guard && !s.ultimate && Math.random() < 0.2;
+    s.stun = false;
+    const bonus = i ? 0 : s.weapon === 'sword' ? 6 : s.weapon === 'bow' ? 4 : 2;
+    const base = s.ultimate ? 29 : 14 + bonus + Math.floor(Math.random() * 5);
+    s.damage = guard
+        ? ['parry', 'dodge'].includes(s.move)
+            ? 0
+            : 3
+        : base + (s.critical ? 7 : 0) + (status?.name === 'curse' ? -5 : 0);
+    s.hit =
+        arrows.includes(s.move) || ['fireball', 'dodge'].includes(s.move)
+            ? 1.43
+            : s.move === 'sword-combo'
+              ? 1.65
+              : 1;
+    s.duration = s.ultimate ? 2.8 : s.move === 'dark-explosion' ? 2.6 : 2.12;
+    s.before = [...s.hp];
+}
+
+function impact(s) {
+    const i = s.attacker,
+        target = 1 - i;
+    s.hp[target] = clamp(s.hp[target] - s.damage);
+    s.damage = null;
+    if (!s.ultimate) s.mana[i] = clamp(s.mana[i] + (s.slowed ? 12 : i ? 24 : 32));
+    s.mana[target] = clamp(s.mana[target] + 10);
+    if (s.blocked) {
+        s.notice = ['dodge', 'parry'].includes(s.move) ? 'evaded' : 'shield block';
+        return;
+    }
+    if (!s.hp[target]) return;
+    const name = effects[s.move];
+    if (!name) return;
+    if (name === 'drain') {
+        s.hp[i] = clamp(s.hp[i] + 8);
+        s.notice = 'drain +8';
+    } else if (name === 'frozen' || name === 'stun') {
+        s.stun = Math.random() < 0.4 && !s.cooldowns[target].resolve;
+        if (s.stun) s.cooldowns[target].resolve = 2;
+        if (!s.stun || name === 'frozen') s.status[target] = { name: 'slow', turns: 1 };
+        s.notice = s.stun ? name + ' · turn lost' : 'slowed';
+    } else {
+        s.status[target] = { name, turns: name === 'burn' || name === 'bleed' ? 2 : 1 };
+        s.notice = name;
+    }
+}
+
+export function advance(s) {
+    s.time += (s.slowed ? 0.8 : 1) / 24;
+    if (s.time >= s.duration) {
+        s.time = 0;
+        if (s.hp.includes(0) && s.move !== 'death') {
+            s.move = 'death';
+            s.duration = 1.85;
+            s.hit = Infinity;
+        } else nextTurn(s);
+    }
+    if (s.time >= s.hit && s.damage !== null) impact(s);
 }

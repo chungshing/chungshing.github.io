@@ -941,3 +941,13 @@ html.life-route body {
     background: var(--bg);
     border-block: 1px solid var(--tan);
 }
+
+.lf-duel-caption {
+    display: block;
+    min-height: 1.5em;
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-transform: lowercase;
+}

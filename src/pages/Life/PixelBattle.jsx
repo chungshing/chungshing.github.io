@@ -1,4 +1,4 @@
-import { advance, newMatch, spells } from './battle.js';
+import { advance, newMatch, spells, arrows } from './battle.js';
 import { useEffect, useRef, useState } from 'react';
 
 const ink = '#302337';
@@ -25,6 +25,18 @@ const hood = [
 // Transparent sheets from patch-gg/pixelfx 5294518, rendered at 24 fps without actors.
 // Each entry stores frame dimensions, pivot and frame count. See public/pixelfx/LICENSE.txt.
 const sheets = {
+    'sword-combo': [88, 50, 24, 43, 65, 1.15],
+    'dash-strike': [124, 52, 22, 45, 56, 1.1],
+    'ground-pound': [76, 51, 38, 42, 65, 1.1],
+    'earth-stomp': [97, 48, 17, 43, 65, 1.2],
+    'arrow-shot': [300, 74, 38, 66, 47, 2.72],
+    'shield-block': [74, 52, 20, 44, 27, 1.6],
+    'spin-slash': [104, 52, 52, 42, 20, 1.5],
+    'dagger-flurry': [74, 52, 18, 43, 24, 1.5],
+    'heavy-cleave': [104, 58, 34, 48, 47, 1.5],
+    burning: [72, 80, 36, 70, 29, 2.6],
+    frozen: [72, 64, 36, 54, 48, 2],
+    meteor: [68, 58, 38, 52, 65, 1.5],
     'scythe-reap': [92, 58, 42, 49, 51, 1.5],
     'hammer-smash': [104, 56, 40, 46, 49, 1.5],
     'claw-swipe': [64, 48, 18, 42, 23, 1.5],
@@ -69,12 +81,12 @@ function paint(ctx, state, images) {
     const lightning = move === 'lightning-strike';
     const ice = move === 'blizzard-vortex';
     const storm = spells.includes(move) && move !== 'fireball';
-    const arrow = move === 'arrow';
+    const arrow = arrows.includes(move);
     const special = arrow || move === 'dodge' || move === 'fireball';
     const attacker = idle ? -1 : state.attacker;
     const block = move === 'parry';
     const upper = move === 'uppercut';
-    ctx.clearRect(0, -9, 112, 49);
+    ctx.clearRect(0, -14, 112, 54);
     const dot = (x, y, c, w = 1, h = 1) => {
         ctx.fillStyle = c;
         ctx.fillRect(Math.round(x), Math.round(y), w, h);
@@ -82,7 +94,7 @@ function paint(ctx, state, images) {
     const ramp = (start, duration) => Math.min(1, Math.max(0, (time - start) / duration));
     const swing = ramp(0.85, 0.16);
     const launch = Math.sin(Math.PI * ramp(1, 0.72));
-    const hit = special ? 1.43 : 1;
+    const hit = state.hit;
     const recoil = ramp(hit, 0.14) - ramp(hit + 0.45, 0.48);
     const dash = ramp(0.28, 0.48) - ramp(hit + 0.32, 0.54);
     const pos = [];
@@ -93,16 +105,26 @@ function paint(ctx, state, images) {
             !idle && time >= hit
                 ? health + (state.before[i] - health) * (1 - ramp(hit + 0.12, 0.4))
                 : health;
-        dot(left, -8, ink, 42, 5);
-        dot(left + 1, -7, '#ee9a51', Math.round(trail * 0.4), 3);
+        dot(left, -13, ink, 42, 5);
+        dot(left, -8, ink, 42, 4);
         dot(
             left + 1,
             -7,
+            state.mana[i] === 100 ? '#ffd259' : '#69bcff',
+            Math.round(state.mana[i] * 0.4),
+            2
+        );
+        for (let k = 0; k < state.cooldowns[i].ultimate; k++)
+            dot(left + 38 - k * 4, -7, '#ffe6a2', 2, 2);
+        dot(left + 1, -12, '#ee9a51', Math.round(trail * 0.4), 3);
+        dot(
+            left + 1,
+            -12,
             health < 30 ? '#e34f43' : i ? '#bb83db' : '#4ec7ac',
             Math.round(health * 0.4),
             3
         );
-        for (let j = 1; j < 4; j++) dot(left + j * 10, -7, ink, 1, 1);
+        for (let j = 1; j < 4; j++) dot(left + j * 10, -12, ink, 1, 1);
     }
     for (let i = 0; i < 2; i++) {
         const active = i === attacker;
@@ -132,6 +154,10 @@ function paint(ctx, state, images) {
                 18 +
                 12 * (ramp(0.1, 0.5) - ramp(1.94, 0.5)) +
                 (ice ? 6 * Math.sin(time * 15) * ramp(0.5, 0.4) * (1 - ramp(1.65, 0.3)) : 0);
+        if (move === 'dash-strike' && active) x = 18 + 37 * (ramp(0.76, 0.16) - ramp(1.36, 0.48));
+        if (move === 'earth-stomp' && active) x = 18 + 25 * dash;
+        if (move === 'sword-combo' && active)
+            x = 18 + 30 * dash + 7 * ramp(0.5, 1.1) * (1 - ramp(1.88, 0.54));
         if (idle) x = i ? 94 : 18;
         pos.push(x);
         if (move === 'death' && !hp[i]) {
@@ -147,6 +173,8 @@ function paint(ctx, state, images) {
             lift = ice
                 ? 12 * Math.sin(Math.PI * ramp(0.62, 1.28))
                 : 5 * Math.abs(Math.sin(12 * (time - 1))) * (ramp(0.98, 0.06) - ramp(1.5, 0.15));
+        if (move === 'ground-pound' && active) lift = 15 * Math.sin(Math.PI * ramp(0.34, 0.66));
+        if (state.blocked && !active && move !== 'dodge') lift = 0;
         const y = 36 - lift;
         dot(x - 10, 36, '#71402d38', 20, 2);
         dot(x - 6, 36, '#71402d44', 12);
@@ -210,6 +238,8 @@ function paint(ctx, state, images) {
             : -0.98;
         if (upper && active)
             angle = -0.8 + 1.3 * ramp(0.6, 0.3) - 2 * ramp(0.9, 0.14) + 0.7 * ramp(1.3, 0.4);
+        if (move === 'sword-combo' && active)
+            angle = -0.85 - 1.2 * Math.cos((time - 0.2) * 11) * dash;
         if (block) angle = -0.98 + 0.52 * dash;
         if (move === 'double-slash' && active) angle -= 1.7 * (ramp(1, 0.11) - ramp(1.15, 0.42));
         if (weapon === 'bow') {
@@ -260,15 +290,30 @@ function paint(ctx, state, images) {
         return;
     }
     const target = pos[1 - attacker];
+    const fx = (name, elapsed, x = target, dir = 1) =>
+        drawEffect(ctx, images[name], name, elapsed, x, dir);
+    if (state.blocked && move !== 'dodge' && !block)
+        fx('shield-block', time - hit + 0.08, target, attacker ? 1 : -1);
+    for (let i = 0; i < 2; i++) {
+        if (state.status[i]?.name === 'burn') fx('burning', time % 1.2, pos[i]);
+    }
+    if (ice && !state.blocked) fx('frozen', time - hit, target);
     if (state.critical)
         drawEffect(ctx, images['crit-hit'], 'crit-hit', time - hit, target, attacker ? -1 : 1);
     if (state.stun) drawEffect(ctx, images.stunned, 'stunned', time - hit - 0.18, target, 1);
     if (arrow) {
-        if (time > 0.96 && time < hit) {
-            const x = pos[0] + 140 * (time - 0.96);
-            dot(x - 7, 26, ink, 15, 1);
-            dot(x + 5, 25, ink, 2, 3);
-            dot(x - 7, 25, '#c75a28', 3, 3);
+        fx('arrow-shot', time - 0.63, 23);
+        if (move === 'arrow-volley') {
+            for (const offset of [-5, 5]) {
+                ctx.save();
+                ctx.translate(0, offset);
+                fx('arrow-shot', time - 0.63 - offset * 0.024, 23);
+                ctx.restore();
+            }
+        }
+        if (move === 'frost-shot' && !state.blocked) fx('frozen', time - hit, target);
+        if ((move === 'flame-shot' || move === 'frost-shot') && time > 1.18 && time < hit) {
+            dot(32 + (time - 1.18) * 245, 25, move === 'flame-shot' ? '#ff7133' : '#51c9ff', 6, 3);
         }
         return;
     }
@@ -278,6 +323,7 @@ function paint(ctx, state, images) {
         ctx.save();
         if (ice) ctx.globalAlpha = ramp(0.16, 0.24) * (1 - ramp(1.8, 0.36));
         const elapsed = {
+            meteor: time - 0.38,
             'dark-explosion': time * 1.84,
             smite: time - 0.46,
             'mana-burst': time - 0.78,
@@ -289,6 +335,18 @@ function paint(ctx, state, images) {
         return;
     }
     if (!special) {
+        if (move === 'sword-combo') return fx(move, time - 0.275, 48);
+        if (move === 'dash-strike') return fx(move, time - 0.78, 22);
+        if (move === 'ground-pound') return fx(move, time - 0.38, 55);
+        if (move === 'earth-stomp') return fx(move, time - 0.51, 44);
+        if (move === 'soul-harvest') {
+            fx('scythe-reap', time - 0.86, 55);
+            return fx('dark-explosion', time * 1.84, 76);
+        }
+        if (move === 'phantom-rush') {
+            fx('dagger-flurry', time - 0.42, 55);
+            return fx('claw-swipe', time - 0.87, 55);
+        }
         const start = block ? 1 : upper ? 0.924 : 0.84;
         const origin = block ? 56 : upper ? 61 : 55;
         drawEffect(ctx, images[move], move, time - start, origin, dir);
@@ -321,13 +379,14 @@ export default function PixelBattle() {
     const [paused, setPaused] = useState(false);
     const clock = useRef(null);
     const [label, setLabel] = useState('VS');
+    const [caption, setCaption] = useState('');
     const [winner, setWinner] = useState('');
     useEffect(() => {
         if (paused) return;
         const el = canvas.current;
         const ctx = el.getContext('2d');
         const state = (clock.current ??= newMatch());
-        ctx.setTransform(1, 0, 0, 1, 0, 9);
+        ctx.setTransform(1, 0, 0, 1, 0, 14);
         const images = {};
         let interval;
         const observer = new IntersectionObserver(([entry]) => {
@@ -349,6 +408,13 @@ export default function PixelBattle() {
                     state.time >= state.hit &&
                     state.time < state.hit + 0.7;
                 setLabel(ended ? 'KO' : critical ? 'CRIT' : 'VS');
+                const name = state.move.replaceAll('-', ' ');
+                const note = state.notice || (state.slowed ? 'slowed' : '');
+                setCaption(
+                    ended || state.move === 'spawn'
+                        ? state.weapon + ' vs elementalist'
+                        : (state.ultimate ? '★ ' : '') + name + (note ? ' · ' + note : '')
+                );
                 setWinner(ended ? (state.hp[0] ? 'Fighter wins' : 'Elementalist wins') : '');
             }, 1000 / 24);
         });
@@ -365,9 +431,12 @@ export default function PixelBattle() {
             title={paused ? 'Resume battle' : 'Pause battle'}
             onClick={() => setPaused(!paused)}
         >
-            <canvas width='112' height='49' ref={canvas} aria-hidden='true' />
+            <canvas width='112' height='54' ref={canvas} aria-hidden='true' />
             <span aria-hidden='true' className='lf-duel-label' data-label={label}>
                 {label}
+            </span>
+            <span className='lf-duel-caption' aria-hidden='true'>
+                {caption}
             </span>
             {winner && (
                 <span aria-hidden='true' className='lf-duel-winner'>
