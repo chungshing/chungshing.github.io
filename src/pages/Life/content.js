@@ -20,6 +20,16 @@ export const HERO = [
 //   crop   optional: force a shape, e.g. '1/1' or '3/2' (otherwise the photo keeps its own shape)
 //   alt    optional: screen-reader description (defaults to the caption)
 export const TRIPS = [
+    // December 2026
+    {
+        src: '/codex-meetup.jpg',
+        place: 'Singapore',
+        date: 'Dec 2026',
+        cap: 'My first Codex Community meetup',
+        alt: 'Attendees in a lecture theatre watching a speaker present slides about early Codex meetups.',
+        crop: '3/2',
+    },
+
     // August 2026
     {
         src: '2026-08-singapore-suits.webp',
