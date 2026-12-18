@@ -1150,6 +1150,21 @@ html:has(dialog[open]) {
     }
 }
 
+.coffee-ring {
+    position: absolute;
+    z-index: -1;
+    width: 78%;
+    aspect-ratio: 1;
+    right: 38%;
+    bottom: 36%;
+    pointer-events: none;
+    animation: stain-in 0.9s ease-out;
+}
+@keyframes stain-in {
+    from {
+        opacity: 0;
+    }
+}
 .coffee > svg:first-child {
     display: block;
     width: 100%;
