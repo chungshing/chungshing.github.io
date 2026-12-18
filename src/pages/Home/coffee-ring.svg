@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+    <filter id="wick">
+        <feTurbulence baseFrequency=".14" numOctaves="3" result="fibers"/>
+        <feDisplacementMap in="SourceGraphic" in2="fibers" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <g filter="url(#wick)" fill="none" stroke-linecap="round">
+        <circle cx="81" cy="80" r="61" stroke="#090301" stroke-width="8" opacity=".6"/>
+        <circle cx="81" cy="80" r="64" stroke="#bb6d32" stroke-width="2" stroke-dasharray="30 4 87 13 38 7 115 4" opacity=".56"/>
+        <circle cx="81" cy="80" r="59" stroke="#8b461d" stroke-width="3" stroke-dasharray="80 29 119 34 62 40" opacity=".45"/>
+    </g>
+    <g fill="#773c19" opacity=".75">
+        <circle cx="21" cy="34" r="4"/>
+        <circle cx="27" cy="25" r="1.6"/>
+        <circle cx="10" cy="45" r="1.3"/>
+        <circle cx="62" cy="30" r="2.5"/>
+    </g>
+</svg>

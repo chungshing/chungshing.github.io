@@ -1,16 +1,17 @@
 import { useState } from 'react';
+import ring from './coffee-ring.svg';
 
 const notes = ['', 'just a sip…', 'one more?', 'another cup?', 'fresh brew!'];
 
 export default function Coffee() {
-    const [step, setStep] = useState(0);
-    const sips = step % 4;
+    const [clicks, setClicks] = useState(0);
+    const sips = clicks % 4;
     return (
         <button
             type='button'
             className='coffee'
             aria-label={sips === 3 ? 'Refill coffee' : `Take a sip of coffee, ${3 - sips} left`}
-            onClick={() => setStep(sips + 1)}
+            onClick={() => setClicks((count) => count + 1)}
         >
             <svg aria-hidden='true' viewBox='-150 -150 300 300'>
                 <defs>
@@ -88,14 +89,15 @@ export default function Coffee() {
                 </g>
             </svg>
 
+            {clicks >= 3 && <img className='coffee-ring' src={ring} alt='' />}
             {sips !== 3 && (
                 <svg aria-hidden='true' className='steam' viewBox='0 0 100 100'>
                     <path d='M43 96 C62 71 17 64 44 34 Q56 18 43 3' />
                     <path d='M58 98 C75 76 43 60 61 41 Q83 21 65 7' />
                 </svg>
             )}
-            <span key={step} className='coffee-note' role='status'>
-                {notes[step]}
+            <span key={clicks} className='coffee-note' role='status'>
+                {notes[clicks && !sips ? 4 : sips]}
             </span>
         </button>
     );

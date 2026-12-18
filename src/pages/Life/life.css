@@ -223,7 +223,7 @@ html.life-route body {
 }
 .life .lf-stack .lf-pol {
     position: absolute;
-    width: 55%;
+    width: 50%;
 }
 .life .lf-p1 {
     left: 0;
@@ -232,22 +232,15 @@ html.life-route body {
     z-index: 2;
 }
 .life .lf-p2 {
+    z-index: 1;
     right: 0;
     top: 0;
     --rot: 5deg;
 }
 .life .lf-p3 {
-    left: 22%;
-    top: 170px;
+    left: 26%;
+    top: 41%;
     --rot: -2deg;
-    width: 58% !important;
-}
-.life .lf-arrow {
-    position: absolute;
-    right: 4%;
-    bottom: -66px;
-    font-size: 1.5rem;
-    transform: rotate(8deg);
 }
 
 /* postcards: pinterest-style masonry, ~2 rows until "more from the roll" */
@@ -378,9 +371,6 @@ html.life-route body {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 1.4s ease;
-}
-.life .lf-tapec:hover .lf-reel {
-    transform: rotate(240deg);
 }
 .life .lf-rcptc {
     grid-column: 7 / 13;
@@ -601,11 +591,6 @@ html.life-route body {
         height: 46px;
         font-size: 0.72rem;
     }
-    .life .lf-arrow {
-        bottom: -64px;
-        right: 0;
-        font-size: 1.25rem;
-    }
     .life .lf-misc {
         display: block;
     }
@@ -615,5 +600,297 @@ html.life-route body {
     .life .lf-rcpt {
         padding-top: 1.6rem;
         margin-top: 0.4rem;
+    }
+}
+.life .lf-stack .lf-pol,
+.life .lf-stack .lf-ph {
+    cursor: grab;
+    user-select: none;
+}
+.life .lf-stack img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+.life .lf-stack figcaption {
+    touch-action: none;
+    cursor: move;
+}
+.life .lf-stack .dragging,
+.life .lf-stack .dragging .lf-ph {
+    cursor: grabbing;
+}
+.life .lf-stack .dragging {
+    transform: rotate(0) scale(1.03);
+    box-shadow: 0 18px 30px var(--shadow);
+}
+
+.life .lf-stack figcaption {
+    padding-block: 0.45rem;
+    bottom: 0;
+}
+.life .lf-stack .lf-pol:focus-within {
+    z-index: 999 !important;
+}
+.life .lf-arrange {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    color: #285b56;
+}
+.life .lf-drag-hint {
+    margin-right: auto;
+    transform: rotate(-4deg);
+}
+.life .lf-drag-hint span:first-child {
+    display: none;
+}
+.life .lf-arrange button {
+    background: #fffaec99;
+    border: 1px dashed #285b5699;
+    border-radius: 8px;
+    padding: 4px 8px;
+    color: inherit;
+    font: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.life .lf-arrange button:hover {
+    background: #fffaf0;
+}
+@media (pointer: coarse) {
+    .life .lf-drag-hint span:first-child {
+        display: inline;
+    }
+    .life .lf-drag-hint span:last-child {
+        display: none;
+    }
+}
+@media (max-width: 760px) {
+    .life .lf-stack {
+        height: clamp(340px, 92vw, 620px);
+    }
+    .life .lf-arrange {
+        gap: 5px;
+    }
+    .life .lf-arrange button {
+        padding: 6px 4px;
+    }
+}
+.life .lf-tapec {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+}
+.life .lf-tape-button {
+    width: 100%;
+    background: none;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+}
+.life .lf-transport {
+    display: flex;
+    gap: 5px;
+}
+.life .lf-transport button {
+    border: 1px solid #3a2819;
+    border-radius: 6px;
+    color: #39281a;
+    background: #fcf2da;
+    box-shadow: 0 3px #513c2a;
+    padding: 8px 14px;
+    font:
+        600 0.82rem 'Fira Code',
+        monospace;
+    cursor: pointer;
+}
+.life .lf-transport .lf-listen {
+    background: #306963;
+    color: #fff7df;
+    min-width: 108px;
+}
+.life .lf-transport button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px #513c2a;
+}
+.life .lf-song {
+    font:
+        700 1.3rem Caveat,
+        cursive;
+    color: #285b56;
+    text-align: center;
+}
+.life .lf-player {
+    width: 100%;
+}
+.life .lf-player:empty {
+    display: none;
+}
+.life .lf-player iframe {
+    display: block;
+    border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .life .lf-tape-button[data-playing='true'] .lf-reel {
+        animation: lf-spin 3s linear infinite;
+    }
+}
+@keyframes lf-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.life .lf-receipt-note {
+    margin-top: 1.2rem;
+    border-top: 2px dashed #bdb09b;
+    perspective: 600px;
+}
+.life .lf-receipt-note summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 6px;
+    text-align: center;
+    color: #295e59;
+    font:
+        700 1.35rem Caveat,
+        cursive;
+    background:
+        linear-gradient(135deg, transparent 50%, #d6c4a4 51%) bottom right / 22px 22px no-repeat,
+        linear-gradient(#ede2ce, #fffaf0 25%);
+}
+.life .lf-receipt-note summary::-webkit-details-marker,
+.life .lf-receipt-note:not([open]) summary span:last-child,
+.life .lf-receipt-note[open] summary span:first-child {
+    display: none;
+}
+.life .lf-receipt-note > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0.5rem;
+    transform-origin: top;
+    font:
+        600 1.45rem/1.15 Caveat,
+        cursive;
+}
+.life .lf-receipt-note b {
+    color: #a3452c;
+    border: 2px solid;
+    padding: 4px 6px;
+    letter-spacing: 2px;
+    font:
+        700 1rem 'Fira Code',
+        monospace;
+    transform: rotate(-12deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .life .lf-receipt-note[open] > div {
+        animation: unfold-receipt 420ms ease-out;
+    }
+}
+@keyframes unfold-receipt {
+    from {
+        transform: rotateX(-88deg);
+        filter: brightness(0.7);
+    }
+    to {
+        transform: rotateX(0);
+        filter: brightness(1);
+    }
+}
+
+.life .lf-passport {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    align-self: center;
+}
+.life .lf-passport .lf-hand {
+    font-size: 1.2rem;
+}
+.life .lf-postmark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 66px;
+    height: 54px;
+    border: 1px dashed #796954;
+    border-radius: 44%;
+    color: #685742;
+    font:
+        500 9px/1.2 'Fira Code',
+        monospace;
+}
+.life .lf-postmark b {
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+.life .lf-postmark.is-inked {
+    color: #216761;
+    border: 3px double;
+    transform: rotate(-9deg);
+}
+.life .lf-postmark.is-inked[data-country='JP'] {
+    color: #a23d29;
+    transform: rotate(7deg);
+    border-radius: 50%;
+}
+.life .lf-postmark.is-inked[data-country='MY'] {
+    color: #364d79;
+    transform: rotate(-5deg);
+    border-radius: 8px;
+}
+.life .lf-arrival {
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #382519;
+    background: #fff7df;
+    padding: 6px 10px;
+    pointer-events: none;
+    font:
+        700 1.25rem Caveat,
+        cursive;
+    box-shadow: 1px 3px 8px #25170535;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .life .lf-arrival .lf-postmark {
+        animation: stamp-down 0.38s ease-out;
+    }
+}
+@keyframes stamp-down {
+    from {
+        scale: 1.7;
+        opacity: 0;
+    }
+    65% {
+        scale: 0.9;
+        opacity: 1;
+    }
+    to {
+        scale: 1;
+    }
+}
+@media (max-width: 900px) {
+    .life .lf-passport {
+        width: 100%;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+    .life .lf-passport .lf-hand {
+        width: 100%;
     }
 }
