@@ -1082,19 +1082,26 @@ html:has(dialog[open]) {
     /* Align the visible rim with the cards, allowing for the SVG's lower inset. */
     --base: calc(52px - var(--cup) * 0.082);
 }
-.cafe-table::after {
-    content: '';
+.coffee {
+    z-index: 2;
+    background: none;
+    border: none;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    pointer-events: auto;
     position: absolute;
     aspect-ratio: 1;
-    background: url('./latte.svg') center/contain no-repeat;
+
     width: var(--cup);
     inset: auto var(--edge) var(--base) auto;
     filter: brightness(0.84) drop-shadow(9px 12px 12px #0d06039c);
 }
 .steam {
     position: absolute;
-    right: var(--edge);
-    bottom: calc(var(--base) + var(--cup) * 0.52);
+    right: 0;
+    bottom: 52%;
+    pointer-events: none;
     width: var(--cup);
     height: calc(var(--cup) * 0.65);
     z-index: 1;
@@ -1140,5 +1147,94 @@ html:has(dialog[open]) {
     .cafe-table {
         --cup: 96px;
         --base: 84px;
+    }
+}
+
+.coffee > svg:first-child {
+    display: block;
+    width: 100%;
+    transition: transform 0.25s;
+}
+.coffee:hover > svg:first-child {
+    transform: rotate(-5deg);
+}
+.coffee:active > svg:first-child {
+    transform: scale(0.96);
+}
+.coffee-level {
+    transition: transform 0.6s ease;
+}
+.coffee-note {
+    position: absolute;
+    bottom: 96%;
+    right: 0;
+    width: 100%;
+    color: #ffe3aa;
+    font: 600 1.3rem var(--font-hand);
+    pointer-events: none;
+    animation: note-fade 2.5s forwards;
+}
+@keyframes note-fade {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    15%,
+    78% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+.coffee:has(.coffee-level) {
+    touch-action: manipulation;
+}
+.pet-button:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+.pet-button:focus-visible {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    background: var(--bg);
+    color: var(--accent-amber);
+    border: none;
+    padding: 6px;
+    z-index: 3;
+}
+.hero-status.pet-note {
+    font: 600 1.08rem/1 var(--font-hand);
+}
+@media (max-width: 900px) {
+    .page .cafe-table::before,
+    .page .leaf-shadow {
+        position: fixed;
+    }
+    .page.cafe {
+        position: relative;
+    }
+    .cafe .site-footer {
+        margin-top: 160px;
+    }
+    .page .cafe-table {
+        position: absolute;
+        bottom: 86px;
+        --base: 4px;
+        --cup: 105px;
+        --edge: calc(50% - 52.5px);
+    }
+    .coffee-note {
+        font-size: 1rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .coffee-note {
+        animation: none;
     }
 }
