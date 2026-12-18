@@ -894,3 +894,25 @@ html.life-route body {
         width: 100%;
     }
 }
+
+.life .lf-battle {
+    display: none;
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .life .lf-battle {
+        position: absolute;
+        display: block;
+        top: 50%;
+        left: 15%;
+        transform: translate(-50%, -50%);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+    .lf-battle canvas {
+        display: block;
+        width: 196px;
+        image-rendering: pixelated;
+    }
+}

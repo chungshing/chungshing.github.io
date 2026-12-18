@@ -5,6 +5,7 @@ import { Link } from '../../lib/router.jsx';
 import { ASSETS, palScript } from '../../data/site.js';
 import { HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
 import './life.css';
+import PixelBattle from './PixelBattle.jsx';
 
 const WIDTHS = [240, 360, 480, 640, 800];
 
@@ -799,7 +800,9 @@ export default function Life() {
                 box='#lf-progress'
             />
 
-            <SiteFooter motto='wander · eat · listen · repeat' fixed />
+            <SiteFooter motto='wander · eat · listen · repeat' fixed>
+                <PixelBattle />
+            </SiteFooter>
 
             <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
         </div>
