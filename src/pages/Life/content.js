@@ -13,6 +13,7 @@ export const HERO = [
 
 // Postcards + camera roll, newest first. To add a photo, copy one line.
 //   src    image path (see above)
+//   country  two-letter passport code
 //   place  short place name           date  e.g. 'Mar 2026'
 //   cap    handwritten caption
 //   stamp  optional: 'JP' turns it into a stamped postcard
@@ -24,6 +25,7 @@ export const TRIPS = [
     {
         src: '2026-12-singapore-codex-meetup.webp',
         place: 'Singapore',
+        country: 'SG',
         date: 'Dec 2026',
         cap: 'My first Codex Community meetup',
         alt: 'Attendees in a lecture theatre watching a speaker present slides about early Codex meetups.',
@@ -34,6 +36,7 @@ export const TRIPS = [
     {
         src: '2026-08-singapore-suits.webp',
         place: 'Singapore',
+        country: 'SG',
         date: 'Aug 2026',
         cap: '2021 flashbacks',
     },
@@ -42,6 +45,7 @@ export const TRIPS = [
     {
         src: '2026-05-shiinamachi-porsche.webp',
         place: 'Tokyo',
+        country: 'JP',
         date: 'May 2026',
         cap: 'uonami fish bar, blue hour',
         stamp: 'JP',
@@ -49,6 +53,7 @@ export const TRIPS = [
     {
         src: '2026-05-hiroshima-torii.webp',
         place: 'Hiroshima',
+        country: 'JP',
         date: 'May 2026',
         cap: 'gate in the ocean, no big deal',
         ratio: '9/16',
@@ -56,12 +61,14 @@ export const TRIPS = [
     {
         src: '2026-05-enoshima-sunset.webp',
         place: 'Enoshima',
+        country: 'JP',
         date: 'May 2026',
         cap: 'golden hour melt',
     },
     {
         src: '2026-05-omurice-burger.webp',
         place: 'Japan',
+        country: 'JP',
         date: 'May 2026',
         cap: 'perfectly balanced yin and yang',
     },
@@ -70,18 +77,21 @@ export const TRIPS = [
     {
         src: '2025-04-himeji-castle.webp',
         place: 'Himeji',
+        country: 'JP',
         date: 'Apr 2025',
         cap: 'sakura season peak',
     },
     {
         src: '2025-04-kyoto-fushimi-inari.webp',
         place: 'Kyoto',
+        country: 'JP',
         date: 'Apr 2025',
         cap: '10,000 gates, zero cardio left',
     },
     {
         src: '2025-04-kyoto-kiyomizudera.webp',
         place: 'Kyoto',
+        country: 'JP',
         date: 'Apr 2025',
         cap: 'main character sky',
         stamp: 'JP',
@@ -91,6 +101,7 @@ export const TRIPS = [
     {
         src: '2022-08-langkawi-skybridge.webp',
         place: 'Langkawi',
+        country: 'MY',
         date: 'Aug 2022',
         cap: 'paid for the view, got clouds',
         stamp: 'MY',
@@ -115,6 +126,7 @@ export const RECEIPT = {
         ['going back to 505', 'free'],
     ],
     total: 'on the house',
+    note: 'I saved you the window seat. Thanks for staying a little longer. — C.S',
 };
 
 export const LINKS = {

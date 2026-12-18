@@ -119,7 +119,19 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
     );
 }
 
-function Lightbox({ view, onClose, onNav }) {
+const destinations = { SG: 'Singapore', JP: 'Japan', MY: 'Malaysia' };
+const countries = [...new Set(TRIPS.map((item) => item.country).filter(Boolean))];
+
+function Stamp({ code, collected }) {
+    return (
+        <span className={'lf-postmark ' + (collected ? 'is-inked' : '')} data-country={code}>
+            <b>{code}</b>
+            {destinations[code]}
+        </span>
+    );
+}
+
+function Lightbox({ view, onClose, onNav, newStamp }) {
     const ref = useRef(null);
     const open = view !== null;
     useEffect(() => {
@@ -151,6 +163,11 @@ function Lightbox({ view, onClose, onNav }) {
             {item && (
                 <>
                     <div className='lf-lb-stage'>
+                        {newStamp && (
+                            <span className='lf-arrival' key={newStamp} role='status'>
+                                Stamp collected <Stamp code={newStamp} collected />
+                            </span>
+                        )}
                         {url ? (
                             <img src={url} alt={item.alt || label(item)} />
                         ) : (
@@ -194,7 +211,6 @@ function Polaroids({ onOpen }) {
     const drag = useRef(null);
     const moved = useRef(false);
     const layer = useRef(3);
-    const [offset, setOffset] = useState(0);
     const stackRef = useRef(null);
     useEffect(() => {
         const stack = stackRef.current;
@@ -256,8 +272,7 @@ function Polaroids({ onOpen }) {
         card.style.zIndex = ++layer.current;
         position(card, card.offsetLeft + delta[0], card.offsetTop + delta[1]);
     }
-    function arrange(next) {
-        setOffset(next);
+    function reset() {
         stackRef.current
             .querySelectorAll('figure')
             .forEach((card) => card.removeAttribute('style'));
@@ -277,7 +292,7 @@ function Polaroids({ onOpen }) {
                         if (e.detail && moved.current) e.stopPropagation();
                     }}
                     onKeyDown={keyboard}
-                    className={`lf-pol lf-p${((i + offset) % 3) + 1}`}
+                    className={`lf-pol lf-p${i + 1}`}
                 >
                     {i === 0 && <span className='lf-tape' />}
                     <Photo
@@ -295,10 +310,7 @@ function Polaroids({ onOpen }) {
                     ↖ drag <span>the captions</span>
                     <span>me around</span>
                 </span>
-                <button type='button' onClick={() => arrange((offset + 1) % 3)}>
-                    ⇄ shuffle
-                </button>
-                <button type='button' className='lf-reset' onClick={() => arrange(0)}>
+                <button type='button' className='lf-reset' onClick={reset}>
                     ↺ reset
                 </button>
             </div>
@@ -550,12 +562,40 @@ export default function Life() {
         };
     }, [expanded]);
 
+    const [stamps, setStamps] = useState(() => {
+        try {
+            return countries.filter((code) => sessionStorage.getItem('postcard-' + code));
+        } catch {
+            return [];
+        }
+    });
+    const [newStamp, setNewStamp] = useState(null);
+    useEffect(() => {
+        const code = view?.list[view.i].country;
+        if (!code || stamps.includes(code)) return;
+        setStamps((prev) => [...prev, code]);
+        setNewStamp(code);
+        try {
+            sessionStorage.setItem('postcard-' + code, '1');
+        } catch {
+            /* Session storage is optional. */
+        }
+    }, [view, stamps]);
+    useEffect(() => {
+        if (!newStamp) return;
+        const timer = setTimeout(() => setNewStamp(null), 1800);
+        return () => clearTimeout(timer);
+    }, [newStamp]);
+
     const open = (list, i) => setView({ list, i });
-    const nav = useCallback(
-        (d) => setView((v) => (v ? { ...v, i: (v.i + d + v.list.length) % v.list.length } : v)),
-        []
-    );
-    const close = useCallback(() => setView(null), []);
+    const nav = useCallback((d) => {
+        setNewStamp(null);
+        setView((v) => (v ? { ...v, i: (v.i + d + v.list.length) % v.list.length } : v));
+    }, []);
+    const close = useCallback(() => {
+        setNewStamp(null);
+        setView(null);
+    }, []);
     const rot = [-2, 1.5, -1, 2.5];
 
     return (
@@ -598,6 +638,16 @@ export default function Life() {
                     <Reveal className='lf-head'>
                         <h2>postcards</h2>
                         <span className='lf-hand'>proof i touch grass</span>
+                        <div className='lf-passport'>
+                            <span className='lf-hand'>
+                                {stamps.length === countries.length
+                                    ? 'passport complete!'
+                                    : 'open photos to collect stamps →'}
+                            </span>
+                            {countries.map((code) => (
+                                <Stamp key={code} code={code} collected={stamps.includes(code)} />
+                            ))}
+                        </div>
                     </Reveal>
                     <div
                         ref={clipRef}
@@ -680,6 +730,16 @@ export default function Life() {
                                     <b>TOTAL</b>
                                     <b>{RECEIPT.total}</b>
                                 </div>
+                                <details className='lf-receipt-note'>
+                                    <summary>
+                                        <span>unfold a little note ↓</span>
+                                        <span>fold it back ↑</span>
+                                    </summary>
+                                    <div>
+                                        <b>PAID</b>
+                                        <span>{RECEIPT.note}</span>
+                                    </div>
+                                </details>
                             </div>
                         </div>
                     </Reveal>
@@ -741,7 +801,7 @@ export default function Life() {
 
             <SiteFooter motto='wander · eat · listen · repeat' fixed />
 
-            <Lightbox view={view} onClose={close} onNav={nav} />
+            <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
         </div>
     );
 }
