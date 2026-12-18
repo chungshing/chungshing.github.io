@@ -13,6 +13,7 @@ const LINKS = [
 export default function Navbar({ scrollRef }) {
     const [active, setActive] = useState('about');
     const navRef = useRef(null);
+    const turn = useRef(null);
 
     // On phones the nav is a horizontal strip: keep the active link scrolled into view.
     useEffect(() => {
@@ -59,6 +60,7 @@ export default function Navbar({ scrollRef }) {
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });
         return () => {
+            turn.current?.skipTransition();
             root.removeEventListener('scroll', onScroll);
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);
@@ -66,7 +68,28 @@ export default function Navbar({ scrollRef }) {
     }, [scrollRef]);
 
     const goTo = (id) => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        const target = document.getElementById(id);
+        const page = scrollRef.current;
+        if (!target || !page) return;
+
+        turn.current?.skipTransition();
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mobile = window.matchMedia('(max-width: 900px)').matches;
+        const jump = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (reduced || mobile || !document.startViewTransition || active === id) {
+            target.scrollIntoView({ behavior: reduced ? 'instant' : 'auto', block: 'start' });
+            return;
+        }
+
+        const index = (key) => LINKS.findIndex((link) => link.id === key);
+        page.style.viewTransitionName = index(id) > index(active) ? 'page-next' : 'page-back';
+        const transition = document.startViewTransition(jump);
+        turn.current = transition;
+        transition.finished.finally(() => {
+            if (turn.current !== transition) return;
+            page.style.viewTransitionName = '';
+            turn.current = null;
+        });
     };
 
     return (
