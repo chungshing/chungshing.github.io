@@ -900,11 +900,8 @@ html.life-route body {
 }
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
     .life .lf-battle {
-        position: absolute;
         display: block;
-        top: 50%;
-        left: 15%;
-        transform: translate(-50%, -50%);
+        margin: 12px auto;
         padding: 0;
         border: 0;
         background: transparent;
@@ -912,7 +909,7 @@ html.life-route body {
     }
     .lf-battle canvas {
         display: block;
-        width: 196px;
+        width: 280px;
         image-rendering: pixelated;
     }
 }

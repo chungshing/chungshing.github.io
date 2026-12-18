@@ -780,6 +780,7 @@ export default function Life() {
                                 <circle cx='57' cy='22' r='2' />
                             </svg>
                         </div>
+                        <PixelBattle />
                         <p className='lf-back'>
                             back to the <Link to={LINKS.portfolio}>night desk (portfolio)</Link> ·
                             say hi on{' '}
@@ -800,9 +801,7 @@ export default function Life() {
                 box='#lf-progress'
             />
 
-            <SiteFooter motto='wander · eat · listen · repeat' fixed>
-                <PixelBattle />
-            </SiteFooter>
+            <SiteFooter motto='wander · eat · listen · repeat' fixed />
 
             <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
         </div>

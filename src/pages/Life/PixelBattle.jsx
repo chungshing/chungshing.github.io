@@ -1,3 +1,4 @@
+import { advance, newMatch, spells } from './battle.js';
 import { useEffect, useRef, useState } from 'react';
 
 const ink = '#302337';
@@ -24,6 +25,16 @@ const hood = [
 // Transparent sheets from patch-gg/pixelfx 5294518, rendered at 24 fps without actors.
 // Each entry stores frame dimensions, pivot and frame count. See public/pixelfx/LICENSE.txt.
 const sheets = {
+    'scythe-reap': [92, 58, 42, 49, 51, 1.5],
+    'hammer-smash': [104, 56, 40, 46, 49, 1.5],
+    'claw-swipe': [64, 48, 18, 42, 23, 1.5],
+    'dark-explosion': [56, 50, 28, 41, 92, 1.2],
+    smite: [75, 59, 37, 49, 68, 1.4],
+    'mana-burst': [70, 50, 35, 41, 44, 1.25],
+    stunned: [60, 64, 30, 56, 48, 2],
+    poof: [112, 92, 56, 80, 39, 2.5],
+    'respawn-beam': [43, 50, 21, 45, 61, 1.3],
+    'crit-hit': [108, 68, 42, 53, 23, 1.7],
     'lightning-strike': [60, 66, 30, 57, 73, 1.6],
     'blizzard-vortex': [64, 58, 32, 51, 48, 1.6],
     'double-slash': [164, 108, 44, 92, 20],
@@ -52,15 +63,18 @@ function drawEffect(ctx, image, move, elapsed, x, dir) {
     ctx.restore();
 }
 
-function paint(ctx, time, move, images) {
+function paint(ctx, state, images) {
+    const { time, move, weapon, hp } = state;
+    const idle = move === 'spawn' || move === 'death';
     const lightning = move === 'lightning-strike';
     const ice = move === 'blizzard-vortex';
-    const storm = lightning || ice;
-    const special = move === 'dodge' || move === 'fireball';
-    const attacker = storm || special ? 1 : 0;
+    const storm = spells.includes(move) && move !== 'fireball';
+    const arrow = move === 'arrow';
+    const special = arrow || move === 'dodge' || move === 'fireball';
+    const attacker = idle ? -1 : state.attacker;
     const block = move === 'parry';
     const upper = move === 'uppercut';
-    ctx.clearRect(0, 0, 112, 40);
+    ctx.clearRect(0, -9, 112, 49);
     const dot = (x, y, c, w = 1, h = 1) => {
         ctx.fillStyle = c;
         ctx.fillRect(Math.round(x), Math.round(y), w, h);
@@ -72,6 +86,36 @@ function paint(ctx, time, move, images) {
     const recoil = ramp(hit, 0.14) - ramp(hit + 0.45, 0.48);
     const dash = ramp(0.28, 0.48) - ramp(hit + 0.32, 0.54);
     const pos = [];
+    for (let i = 0; i < 2; i++) {
+        const left = i ? 68 : 2;
+        const health = move === 'spawn' ? 100 * ramp(0.45, 0.9) : hp[i];
+        const trail =
+            !idle && time >= hit
+                ? health + (state.before[i] - health) * (1 - ramp(hit + 0.12, 0.4))
+                : health;
+        dot(left, -8, ink, 42, 5);
+        dot(left + 1, -7, '#ee9a51', Math.round(trail * 0.4), 3);
+        dot(
+            left + 1,
+            -7,
+            health < 30 ? '#e34f43' : i ? '#bb83db' : '#4ec7ac',
+            Math.round(health * 0.4),
+            3
+        );
+        for (let j = 1; j < 4; j++) dot(left + j * 10, -7, ink, 1, 1);
+    }
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 7px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+        move === 'death'
+            ? 'KO'
+            : state.critical && !idle && time >= hit && time < hit + 0.7
+              ? 'CRIT'
+              : 'vs',
+        56,
+        -3
+    );
     for (let i = 0; i < 2; i++) {
         const active = i === attacker;
         const dir = i ? -1 : 1;
@@ -100,8 +144,14 @@ function paint(ctx, time, move, images) {
                 18 +
                 12 * (ramp(0.1, 0.5) - ramp(1.94, 0.5)) +
                 (ice ? 6 * Math.sin(time * 15) * ramp(0.5, 0.4) * (1 - ramp(1.65, 0.3)) : 0);
+        if (idle) x = i ? 94 : 18;
         pos.push(x);
-        let lift = active ? 0 : 7 * recoil;
+        if (move === 'death' && !hp[i]) {
+            drawEffect(ctx, images.poof, 'poof', time, x, 1);
+            continue;
+        }
+        if (move === 'spawn' && time < 0.54) continue;
+        let lift = idle || active ? 0 : 7 * recoil;
         if (upper) lift = active ? 8 * Math.sin(Math.PI * ramp(0.91, 0.55)) : 10 * launch;
         if (move === 'dodge' && !active) lift = 17 * Math.sin(Math.PI * ramp(1.14, 0.64));
         if (block) lift = 4 * recoil;
@@ -115,6 +165,7 @@ function paint(ctx, time, move, images) {
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y));
         ctx.scale(dir, 1);
+        if (move === 'spawn') ctx.globalAlpha = ramp(0.54, 0.75);
         if (upper && !active) ctx.rotate(launch * 0.65);
         const bob =
             Math.round(Math.sin(time * 6)) +
@@ -173,23 +224,82 @@ function paint(ctx, time, move, images) {
             angle = -0.8 + 1.3 * ramp(0.6, 0.3) - 2 * ramp(0.9, 0.14) + 0.7 * ramp(1.3, 0.4);
         if (block) angle = -0.98 + 0.52 * dash;
         if (move === 'double-slash' && active) angle -= 1.7 * (ramp(1, 0.11) - ramp(1.15, 0.42));
-        for (let k = 0; k < 13; k++) {
-            const a = 6 + k * Math.cos(angle),
-                b = -6 + k * Math.sin(angle);
-            dot(a - 1, b - 1, ink, 3, 3);
+        if (weapon === 'bow') {
+            for (let j = -9; j <= 9; j++) {
+                dot(11 - (j * j) / 16, -9 + j, ink, 2, 1);
+                dot(6 - (arrow && time < 0.96 ? 4 : 0) * (1 - Math.abs(j) / 9), -9 + j, '#93623f');
+            }
+        } else if (weapon === 'claw') {
+            for (let j = 0; j < 3; j++)
+                for (let k = 0; k < 9; k++) {
+                    dot(6 + k, -6 - j * 3 - (k * k) / 15, ink, 2, 2);
+                    dot(6 + k, -6 - j * 3 - (k * k) / 15, '#ffcf79');
+                }
+        } else {
+            for (let k = 0; k < 13; k++) {
+                const a = 6 + k * Math.cos(angle),
+                    b = -6 + k * Math.sin(angle);
+                dot(a - 1, b - 1, ink, 3, 3);
+            }
+            for (let k = 2; k < 13; k++)
+                dot(6 + k * Math.cos(angle), -6 + k * Math.sin(angle), k < 4 ? p[3] : p[4]);
+            if (weapon === 'hammer' || weapon === 'scythe') {
+                ctx.save();
+                ctx.translate(6, -6);
+                ctx.rotate(angle);
+                if (weapon === 'hammer') {
+                    dot(8, -6, ink, 7, 12);
+                    dot(9, -5, '#8894ac', 5, 10);
+                    dot(9, -1, '#ffc862', 5, 2);
+                } else {
+                    for (let j = 0; j < 13; j++) {
+                        dot(12 - (j * j) / 20, j - 2, ink, 3, 2);
+                        dot(13 - (j * j) / 20, j - 2, '#ded3ff');
+                    }
+                }
+                ctx.restore();
+            }
         }
-        for (let k = 2; k < 13; k++)
-            dot(6 + k * Math.cos(angle), -6 + k * Math.sin(angle), k < 4 ? p[3] : p[4]);
         dot(4, -8, ink, 4, 4);
         dot(5, -7, p[2], 2, 2);
         ctx.restore();
+    }
+    if (idle) {
+        if (move === 'spawn')
+            for (const x of pos)
+                drawEffect(ctx, images['respawn-beam'], 'respawn-beam', time, x, 1);
+        else {
+            ctx.fillStyle = ink;
+            ctx.fillText(hp[0] ? weapon.toUpperCase() + ' WINS' : 'MAGE WINS', 56, 19);
+        }
+        return;
+    }
+    const target = pos[1 - attacker];
+    if (state.critical)
+        drawEffect(ctx, images['crit-hit'], 'crit-hit', time - hit, target, attacker ? -1 : 1);
+    if (state.stun) drawEffect(ctx, images.stunned, 'stunned', time - hit - 0.18, target, 1);
+    if (arrow) {
+        if (time > 0.96 && time < hit) {
+            const x = pos[0] + 140 * (time - 0.96);
+            dot(x - 7, 26, ink, 15, 1);
+            dot(x + 5, 25, ink, 2, 3);
+            dot(x - 7, 25, '#c75a28', 3, 3);
+        }
+        return;
     }
     const p = [ink, '#843d43', '#d75c39', '#ffbc52', '#fff4cc'],
         dir = attacker ? -1 : 1;
     if (storm) {
         ctx.save();
         if (ice) ctx.globalAlpha = ramp(0.16, 0.24) * (1 - ramp(1.8, 0.36));
-        drawEffect(ctx, images[move], move, time - (ice ? 0.16 : 0.24), 30, 1);
+        const elapsed = {
+            'dark-explosion': time * 1.84,
+            smite: time - 0.46,
+            'mana-burst': time - 0.78,
+            'lightning-strike': time - 0.24,
+            'blizzard-vortex': time - 0.16,
+        };
+        drawEffect(ctx, images[move], move, elapsed[move], 30, 1);
         ctx.restore();
         return;
     }
@@ -224,22 +334,13 @@ function paint(ctx, time, move, images) {
 export default function PixelBattle() {
     const canvas = useRef(null);
     const [paused, setPaused] = useState(false);
-    const clock = useRef({ time: 0, round: 0 });
+    const clock = useRef(null);
     useEffect(() => {
         if (paused) return;
         const el = canvas.current;
         const ctx = el.getContext('2d');
-        const state = clock.current;
-        const moves = [
-            'lightning-strike',
-            'double-slash',
-            'blizzard-vortex',
-            'uppercut',
-            'dodge',
-            'parry',
-            'fireball',
-            'double-slash',
-        ];
+        const state = (clock.current ??= newMatch());
+        ctx.setTransform(1, 0, 0, 1, 0, 9);
         const images = {};
         let interval;
         const observer = new IntersectionObserver(([entry]) => {
@@ -252,13 +353,8 @@ export default function PixelBattle() {
             }
             interval = setInterval(() => {
                 if (document.hidden) return;
-                state.time += 1 / 24;
-                const move = moves[state.round];
-                paint(ctx, state.time, move, images);
-                if (state.time >= (move === 'parry' ? 1.92 : move === 'dodge' ? 2.24 : 2.8)) {
-                    state.time = 0;
-                    state.round = (state.round + 1) % moves.length;
-                }
+                advance(state);
+                paint(ctx, state, images);
             }, 1000 / 24);
         });
         observer.observe(el);
@@ -274,7 +370,7 @@ export default function PixelBattle() {
             title={paused ? 'Resume battle' : 'Pause battle'}
             onClick={() => setPaused(!paused)}
         >
-            <canvas width='112' height='40' ref={canvas} aria-hidden='true' />
+            <canvas width='112' height='49' ref={canvas} aria-hidden='true' />
         </button>
     );
 }
