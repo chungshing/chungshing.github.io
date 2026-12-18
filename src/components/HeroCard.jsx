@@ -46,8 +46,15 @@ const LINKS = [
     { icon: Mail, label: 'email', href: `mailto:${EMAIL}`, external: false },
 ];
 
-function HeroStatus() {
+const reactions = ['prrr…', 'you found my spot ♡', 'five more minutes…'];
+function HeroStatus({ reaction }) {
     const typed = useTypewriter(PHRASES);
+    if (reaction)
+        return (
+            <p className='hero-status pet-note' role='status'>
+                {reaction}
+            </p>
+        );
     return (
         <p className='hero-status mono'>
             {typed}
@@ -57,9 +64,33 @@ function HeroStatus() {
 }
 
 export default function HeroCard() {
+    const [reaction, setReaction] = useState('');
+    useEffect(() => {
+        const cat = document.getElementById('desk-cat');
+        let timer;
+        let count = 0;
+        function pet() {
+            setReaction(reactions[count++ % reactions.length]);
+            clearTimeout(timer);
+            timer = setTimeout(() => setReaction(''), 2400);
+        }
+        cat.addEventListener('piix:poke', pet);
+        return () => {
+            cat.removeEventListener('piix:poke', pet);
+            clearTimeout(timer);
+        };
+    }, []);
+
     return (
         <div className='hero-card'>
-            <PiixPal pal='kitty' src={palScript('kitty')} edge='box' at={0.85} />
+            <button
+                type='button'
+                className='pet-button'
+                onClick={() => document.getElementById('desk-cat').poke?.()}
+            >
+                Pet the cat
+            </button>
+            <PiixPal id='desk-cat' pal='kitty' src={palScript('kitty')} edge='box' at={0.85} />
             <p className='eyebrow'>developer's corner</p>
             <h1 className='hero-name'>Chung Shing</h1>
             <p className='hero-role mono'>Software Engineer, Singapore</p>
@@ -70,7 +101,7 @@ export default function HeroCard() {
                 <br />
                 enjoying the ride.
             </p>
-            <HeroStatus />
+            <HeroStatus reaction={reaction} />
             <div className='hero-links'>
                 {LINKS.map(({ icon: Icon, label, href, external }) => (
                     <a
