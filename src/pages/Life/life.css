@@ -281,8 +281,14 @@ html.life-route body {
     min-width: 0;
 }
 .life .lf-log .lf-pol {
+    padding-bottom: 0.55rem;
     margin-bottom: 1.6rem;
     width: 100%;
+}
+.life .lf-log .lf-pol figcaption {
+    position: static;
+    margin-top: 0.65rem;
+    padding: 0;
 }
 .life .lf-meta {
     position: absolute;
@@ -578,7 +584,7 @@ html.life-route body {
         gap: 0.9rem;
     }
     .life .lf-log .lf-pol {
-        padding: 0.4rem 0.4rem 2.2rem;
+        padding: 0.4rem;
     }
     .life .lf-log .lf-pol figcaption {
         font-size: 1.05rem;

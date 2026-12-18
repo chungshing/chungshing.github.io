@@ -20,19 +20,22 @@ export const HERO = [
 //   crop   optional: force a shape, e.g. '1/1' or '3/2' (otherwise the photo keeps its own shape)
 //   alt    optional: screen-reader description (defaults to the caption)
 export const TRIPS = [
+    // December 2026
+    {
+        src: '2026-12-singapore-codex-meetup.webp',
+        place: 'Singapore',
+        date: 'Dec 2026',
+        cap: 'My first Codex Community meetup',
+        alt: 'Attendees in a lecture theatre watching a speaker present slides about early Codex meetups.',
+        crop: '3/2',
+    },
+
     // August 2026
     {
         src: '2026-08-singapore-suits.webp',
         place: 'Singapore',
         date: 'Aug 2026',
         cap: '2021 flashbacks',
-    },
-    {
-        src: '2026-08-singapore-kimi-lotus.webp',
-        place: 'Singapore',
-        date: 'Aug 2026',
-        cap: 'leave him alone, he knows what he’s doing',
-        ratio: '4/3',
     },
 
     // May 2026
@@ -44,24 +47,11 @@ export const TRIPS = [
         stamp: 'JP',
     },
     {
-        src: '2026-05-tokyo-gtr.webp',
-        place: 'Tokyo',
-        date: 'May 2026',
-        cap: 'midnight club irl',
-        crop: '1/1',
-    },
-    {
         src: '2026-05-hiroshima-torii.webp',
         place: 'Hiroshima',
         date: 'May 2026',
         cap: 'gate in the ocean, no big deal',
         ratio: '9/16',
-    },
-    {
-        src: '2026-05-railway-stairs.webp',
-        place: 'Onomichi',
-        date: 'May 2026',
-        cap: 'railroad crossing steps',
     },
     {
         src: '2026-05-enoshima-sunset.webp',
@@ -77,12 +67,6 @@ export const TRIPS = [
     },
 
     // April 2025
-    {
-        src: '2025-04-osaka-glico.webp',
-        place: 'Osaka',
-        date: 'Apr 2025',
-        cap: 'obligatory dotonbori pic',
-    },
     {
         src: '2025-04-himeji-castle.webp',
         place: 'Himeji',
