@@ -52,7 +52,7 @@ const heightOf = (t) => {
 
 const urlFor = (src) => {
     if (!src) return null;
-    return src.startsWith('/') || /^https?:/.test(src) ? src : `${ASSETS}/life/${src}`;
+    return /^https?:/.test(src) ? src : `${ASSETS}/life/${src}`;
 };
 const tone = (i) => TONES[i % TONES.length];
 const label = (t) => (t.place ? `${t.place}, ${t.date} — ${t.cap}` : t.cap);
@@ -102,7 +102,7 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
             {url && (
                 <img
                     src={url}
-                    srcSet={url.startsWith('/') ? undefined : webpSources(url)}
+                    srcSet={webpSources(url)}
                     sizes={sizes}
                     alt={item.alt || label(item)}
                     loading={eager ? 'eager' : 'lazy'}

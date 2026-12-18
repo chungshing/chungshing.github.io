@@ -22,7 +22,7 @@ export const HERO = [
 export const TRIPS = [
     // December 2026
     {
-        src: '/codex-meetup.jpg',
+        src: '2026-12-singapore-codex-meetup.webp',
         place: 'Singapore',
         date: 'Dec 2026',
         cap: 'My first Codex Community meetup',
