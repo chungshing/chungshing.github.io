@@ -100,9 +100,9 @@ export const TRIPS = [
 
 // Cassette label: keep each line under ~28 characters.
 export const TRACKS = [
-    { song: 'Show Me How', artist: 'Men I Trust' },
-    { song: 'K.', artist: 'Cigarettes After Sex' },
-    { song: 'No Surprises', artist: 'Radiohead' },
+    { song: 'Show Me How', artist: 'Men I Trust', spotify: '01TyFEZu6mHbffsVfxgrFn' },
+    { song: 'K.', artist: 'Cigarettes After Sex', spotify: '7LX4aXtvImhdgUHQBlo8Kp' },
+    { song: 'No Surprises', artist: 'Radiohead', spotify: '10nyNJ6zNy2YVYLrcwLccB' },
 ];
 
 // Café receipt.

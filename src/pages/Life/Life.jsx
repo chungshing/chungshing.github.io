@@ -190,72 +190,296 @@ function Lightbox({ view, onClose, onNav }) {
     );
 }
 
-function Cassette() {
+function Polaroids({ onOpen }) {
+    const drag = useRef(null);
+    const moved = useRef(false);
+    const layer = useRef(3);
+    const [offset, setOffset] = useState(0);
+    const stackRef = useRef(null);
+    useEffect(() => {
+        const stack = stackRef.current;
+        const observer = new ResizeObserver(() => {
+            for (const card of stack.querySelectorAll('figure')) {
+                if (card.style.left) position(card, card.offsetLeft, card.offsetTop);
+            }
+        });
+        observer.observe(stack);
+        return () => observer.disconnect();
+    }, []);
+    function position(card, x, y) {
+        const stack = card.parentElement;
+        const limit = (n, max) => Math.max(0, Math.min(max, n));
+        card.style.left = limit(x, stack.clientWidth - card.offsetWidth) + 'px';
+        card.style.top = limit(y, stack.clientHeight - card.offsetHeight) + 'px';
+        card.style.right = 'auto';
+    }
+    function start(e) {
+        if (!e.isPrimary || e.button !== 0) return;
+        moved.current = false;
+        const card = e.currentTarget;
+        card.style.zIndex = ++layer.current;
+        if (e.pointerType === 'touch' && e.target.closest('button')) return;
+        drag.current = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            left: card.offsetLeft,
+            top: card.offsetTop,
+        };
+        e.target.setPointerCapture(e.pointerId);
+    }
+    function move(e) {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        const dx = e.clientX - d.x,
+            dy = e.clientY - d.y;
+        if (!moved.current && Math.hypot(dx, dy) < 6) return;
+        moved.current = true;
+        e.currentTarget.classList.add('dragging');
+        position(e.currentTarget, d.left + dx, d.top + dy);
+    }
+    function end(e) {
+        if (drag.current?.id !== e.pointerId) return;
+        drag.current = null;
+        e.currentTarget.classList.remove('dragging');
+    }
+    function keyboard(e) {
+        const delta = {
+            ArrowLeft: [-16, 0],
+            ArrowRight: [16, 0],
+            ArrowUp: [0, -16],
+            ArrowDown: [0, 16],
+        }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        const card = e.currentTarget;
+        card.style.zIndex = ++layer.current;
+        position(card, card.offsetLeft + delta[0], card.offsetTop + delta[1]);
+    }
+    function arrange(next) {
+        setOffset(next);
+        stackRef.current
+            .querySelectorAll('figure')
+            .forEach((card) => card.removeAttribute('style'));
+        layer.current = 3;
+    }
     return (
-        <svg viewBox='0 0 360 230' role='img' aria-label='Cassette tape' className='lf-cassette'>
-            <rect
-                x='4'
-                y='4'
-                width='352'
-                height='222'
-                rx='14'
-                fill='#3F7F7B'
-                stroke='#3A2819'
-                strokeWidth='3'
-            />
-            <g fill='#3A2819'>
-                <circle cx='18' cy='18' r='5' />
-                <circle cx='342' cy='18' r='5' />
-                <circle cx='18' cy='212' r='5' />
-                <circle cx='342' cy='212' r='5' />
-            </g>
-            <rect x='28' y='28' width='304' height='104' rx='6' fill='#F5ECD7' />
-            <rect x='28' y='28' width='304' height='26' rx='6' fill='#2F6F6B' />
-            <text
-                x='42'
-                y='47'
-                fontFamily='Caveat,cursive'
-                fontWeight='700'
-                fontSize='24'
-                fill='#F5ECD7'
+        <div className='lf-stack' ref={stackRef}>
+            {HERO.slice(0, 3).map((h, i) => (
+                <figure
+                    key={i}
+                    onPointerDown={start}
+                    onPointerMove={move}
+                    onPointerUp={end}
+                    onPointerCancel={end}
+                    onLostPointerCapture={end}
+                    onClickCapture={(e) => {
+                        if (e.detail && moved.current) e.stopPropagation();
+                    }}
+                    onKeyDown={keyboard}
+                    className={`lf-pol lf-p${((i + offset) % 3) + 1}`}
+                >
+                    {i === 0 && <span className='lf-tape' />}
+                    <Photo
+                        item={h}
+                        index={i}
+                        onOpen={() => onOpen(HERO, i)}
+                        eager
+                        sizes='(max-width: 760px) 55vw, 270px'
+                    />
+                    <figcaption>{h.cap}</figcaption>
+                </figure>
+            ))}
+            <div className='lf-arrange lf-hand'>
+                <span className='lf-drag-hint'>
+                    ↖ drag <span>the captions</span>
+                    <span>me around</span>
+                </span>
+                <button type='button' onClick={() => arrange((offset + 1) % 3)}>
+                    ⇄ shuffle
+                </button>
+                <button type='button' className='lf-reset' onClick={() => arrange(0)}>
+                    ↺ reset
+                </button>
+            </div>
+        </div>
+    );
+}
+
+let spotifyApi;
+function loadSpotify() {
+    return (spotifyApi ??= new Promise((resolve, reject) => {
+        window.onSpotifyIframeApiReady = resolve;
+        const script = document.createElement('script');
+        script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+        script.onerror = () => {
+            spotifyApi = null;
+            reject(new Error('Spotify unavailable'));
+        };
+        document.head.append(script);
+    }));
+}
+
+function Cassette() {
+    const [index, setIndex] = useState(0);
+    const [enabled, setEnabled] = useState(false);
+    const [playing, setPlaying] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const host = useRef(null);
+    const player = useRef(null);
+    const track = TRACKS[index];
+    useEffect(() => {
+        if (!enabled) return;
+        let active = true;
+        const node = host.current;
+        const slot = document.createElement('div');
+        node.append(slot);
+        loadSpotify()
+            .then((api) => {
+                if (!active) return;
+                api.createController(
+                    slot,
+                    { width: '100%', height: 80, uri: 'spotify:track:' + track.spotify },
+                    (controller) => {
+                        if (!active) {
+                            controller.destroy();
+                            return;
+                        }
+                        player.current = controller;
+                        controller.addListener('ready', () => {
+                            if (active) controller.play();
+                        });
+                        controller.addListener('playback_update', ({ data }) => {
+                            if (active) setPlaying(!data.isPaused && !data.isBuffering);
+                        });
+                    }
+                );
+            })
+            .catch(() => {
+                if (active) setFailed(true);
+            });
+        return () => {
+            active = false;
+            player.current?.destroy();
+            player.current = null;
+            node.replaceChildren();
+        };
+    }, [enabled, track]);
+    function select(step) {
+        setPlaying(false);
+        setIndex((i) => (i + step + TRACKS.length) % TRACKS.length);
+    }
+    function toggle() {
+        if (!enabled) setEnabled(true);
+        else player.current?.togglePlay();
+    }
+    return (
+        <>
+            <button
+                type='button'
+                className='lf-tape-button'
+                aria-label={enabled ? 'Toggle playback' : 'Open Spotify player'}
+                onClick={toggle}
+                data-playing={playing}
             >
-                Side A — late nights
-            </text>
-            <g fontFamily='Caveat,cursive' fontWeight='700' fontSize='22' fill='#3A2819'>
-                {TRACKS.slice(0, 3).map((t, i) => (
-                    <text key={i} x='44' y={79 + i * 23}>
-                        {i + 1}. {t.song} · {t.artist}
-                    </text>
-                ))}
-            </g>
-            <path
-                d='M262 42q14-9 28 0t28 0'
-                stroke='#F5ECD7'
-                strokeWidth='3'
-                fill='none'
-                strokeLinecap='round'
-            />
-            <rect x='84' y='142' width='192' height='50' rx='25' fill='#2E2218' />
-            <path d='M128 152h104M128 176h104' stroke='#8A6A3E' strokeWidth='2' />
-            <g fill='#F5ECD7' stroke='#F5ECD7' strokeWidth='2' strokeLinecap='round'>
-                {[128, 232].map((cx) => (
-                    <g className='lf-reel' key={cx}>
-                        <circle cx={cx} cy='167' r='17' stroke='none' />
-                        <circle cx={cx} cy='167' r='6' fill='#2E2218' stroke='none' />
-                        <path
-                            d={`M${cx} 150v6M${cx} 178v6M${cx - 17} 167h6M${cx + 11} 167h6`}
-                            stroke='#2E2218'
-                        />
+                <svg
+                    viewBox='0 0 360 230'
+                    role='img'
+                    aria-label='Cassette tape'
+                    className='lf-cassette'
+                >
+                    <rect
+                        x='4'
+                        y='4'
+                        width='352'
+                        height='222'
+                        rx='14'
+                        fill='#3F7F7B'
+                        stroke='#3A2819'
+                        strokeWidth='3'
+                    />
+                    <g fill='#3A2819'>
+                        <circle cx='18' cy='18' r='5' />
+                        <circle cx='342' cy='18' r='5' />
+                        <circle cx='18' cy='212' r='5' />
+                        <circle cx='342' cy='212' r='5' />
                     </g>
-                ))}
-            </g>
-            <path d='M52 226l26-30h204l26 30z' fill='#2A5753' />
-            <g fill='#2E2218'>
-                <circle cx='112' cy='211' r='4' />
-                <circle cx='180' cy='211' r='4' />
-                <circle cx='248' cy='211' r='4' />
-            </g>
-        </svg>
+                    <rect x='28' y='28' width='304' height='104' rx='6' fill='#F5ECD7' />
+                    <rect x='28' y='28' width='304' height='26' rx='6' fill='#2F6F6B' />
+                    <text
+                        x='42'
+                        y='47'
+                        fontFamily='Caveat,cursive'
+                        fontWeight='700'
+                        fontSize='24'
+                        fill='#F5ECD7'
+                    >
+                        Side A — late nights
+                    </text>
+                    <g fontFamily='Caveat,cursive' fontWeight='700' fontSize='22' fill='#3A2819'>
+                        {TRACKS.slice(0, 3).map((t, i) => (
+                            <text
+                                key={i}
+                                fill={index === i ? '#126660' : '#584836'}
+                                x='44'
+                                y={79 + i * 23}
+                            >
+                                {i === index ? '▸' : i + 1 + '.'} {t.song} · {t.artist}
+                            </text>
+                        ))}
+                    </g>
+                    <path
+                        d='M262 42q14-9 28 0t28 0'
+                        stroke='#F5ECD7'
+                        strokeWidth='3'
+                        fill='none'
+                        strokeLinecap='round'
+                    />
+                    <rect x='84' y='142' width='192' height='50' rx='25' fill='#2E2218' />
+                    <path d='M128 152h104M128 176h104' stroke='#8A6A3E' strokeWidth='2' />
+                    <g fill='#F5ECD7' stroke='#F5ECD7' strokeWidth='2' strokeLinecap='round'>
+                        {[128, 232].map((cx) => (
+                            <g className='lf-reel' key={cx}>
+                                <circle cx={cx} cy='167' r='17' stroke='none' />
+                                <circle cx={cx} cy='167' r='6' fill='#2E2218' stroke='none' />
+                                <path
+                                    d={`M${cx} 150v6M${cx} 178v6M${cx - 17} 167h6M${cx + 11} 167h6`}
+                                    stroke='#2E2218'
+                                />
+                            </g>
+                        ))}
+                    </g>
+                    <path d='M52 226l26-30h204l26 30z' fill='#2A5753' />
+                    <g fill='#2E2218'>
+                        <circle cx='112' cy='211' r='4' />
+                        <circle cx='180' cy='211' r='4' />
+                        <circle cx='248' cy='211' r='4' />
+                    </g>
+                </svg>
+            </button>
+            <div className='lf-transport'>
+                <button type='button' aria-label='Previous song' onClick={() => select(-1)}>
+                    ◀◀
+                </button>
+                <button type='button' className='lf-listen' onClick={toggle}>
+                    {playing ? 'Ⅱ pause' : enabled ? '▶ play' : '▶ listen'}
+                </button>
+                <button type='button' aria-label='Next song' onClick={() => select(1)}>
+                    ▶▶
+                </button>
+            </div>
+            <a
+                className='lf-song'
+                aria-live='polite'
+                href={'https://open.spotify.com/track/' + track.spotify}
+                target='_blank'
+                rel='noreferrer'
+            >
+                {track.song} · {track.artist} ↗
+            </a>
+            <div ref={host} className='lf-player' />
+            {failed && <span role='status'>Player unavailable. Open the song above.</span>}
+        </>
     );
 }
 
@@ -367,24 +591,7 @@ export default function Life() {
                             </span>
                         </p>
                     </div>
-                    <div className='lf-stack'>
-                        {HERO.slice(0, 3).map((h, i) => (
-                            <figure key={i} className={`lf-pol lf-p${i + 1}`}>
-                                {i === 0 && <span className='lf-tape' />}
-                                <Photo
-                                    item={h}
-                                    index={i}
-                                    onOpen={() => open(HERO, i)}
-                                    eager
-                                    sizes='(max-width: 760px) 55vw, 270px'
-                                />
-                                <figcaption>{h.cap}</figcaption>
-                            </figure>
-                        ))}
-                        <span className='lf-hand lf-arrow'>
-                            scroll, it’s a mess in a good way ↓
-                        </span>
-                    </div>
+                    <Polaroids onOpen={open} />
                 </header>
 
                 <div className='lf-wrap lf-sec'>
