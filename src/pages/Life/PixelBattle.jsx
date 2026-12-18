@@ -104,18 +104,6 @@ function paint(ctx, state, images) {
         );
         for (let j = 1; j < 4; j++) dot(left + j * 10, -7, ink, 1, 1);
     }
-    ctx.fillStyle = ink;
-    ctx.font = 'bold 7px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-        move === 'death'
-            ? 'KO'
-            : state.critical && !idle && time >= hit && time < hit + 0.7
-              ? 'CRIT'
-              : 'vs',
-        56,
-        -3
-    );
     for (let i = 0; i < 2; i++) {
         const active = i === attacker;
         const dir = i ? -1 : 1;
@@ -268,10 +256,7 @@ function paint(ctx, state, images) {
         if (move === 'spawn')
             for (const x of pos)
                 drawEffect(ctx, images['respawn-beam'], 'respawn-beam', time, x, 1);
-        else {
-            ctx.fillStyle = ink;
-            ctx.fillText(hp[0] ? weapon.toUpperCase() + ' WINS' : 'MAGE WINS', 56, 19);
-        }
+
         return;
     }
     const target = pos[1 - attacker];
@@ -335,6 +320,8 @@ export default function PixelBattle() {
     const canvas = useRef(null);
     const [paused, setPaused] = useState(false);
     const clock = useRef(null);
+    const [label, setLabel] = useState('VS');
+    const [winner, setWinner] = useState('');
     useEffect(() => {
         if (paused) return;
         const el = canvas.current;
@@ -355,6 +342,14 @@ export default function PixelBattle() {
                 if (document.hidden) return;
                 advance(state);
                 paint(ctx, state, images);
+                const ended = state.move === 'death';
+                const critical =
+                    state.critical &&
+                    state.move !== 'spawn' &&
+                    state.time >= state.hit &&
+                    state.time < state.hit + 0.7;
+                setLabel(ended ? 'KO' : critical ? 'CRIT' : 'VS');
+                setWinner(ended ? (state.hp[0] ? 'Fighter wins' : 'Elementalist wins') : '');
             }, 1000 / 24);
         });
         observer.observe(el);
@@ -371,6 +366,14 @@ export default function PixelBattle() {
             onClick={() => setPaused(!paused)}
         >
             <canvas width='112' height='49' ref={canvas} aria-hidden='true' />
+            <span aria-hidden='true' className='lf-duel-label' data-label={label}>
+                {label}
+            </span>
+            {winner && (
+                <span aria-hidden='true' className='lf-duel-winner'>
+                    {winner}
+                </span>
+            )}
         </button>
     );
 }

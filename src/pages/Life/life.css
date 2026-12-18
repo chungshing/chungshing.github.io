@@ -913,3 +913,31 @@ html.life-route body {
         image-rendering: pixelated;
     }
 }
+
+.life .lf-battle {
+    position: relative;
+    font:
+        700 15px/1.2 'Fira Code',
+        monospace;
+    color: var(--ink);
+}
+.lf-duel-label,
+.lf-duel-winner {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+.lf-duel-label {
+    top: 7%;
+}
+.lf-duel-label[data-label='CRIT'],
+.lf-duel-label[data-label='KO'] {
+    color: #97351c;
+}
+.lf-duel-winner {
+    top: 53%;
+    padding: 3px 6px;
+    background: var(--bg);
+    border-block: 1px solid var(--tan);
+}
