@@ -983,6 +983,13 @@ html:has(dialog[open]) {
         border-bottom: 1px solid var(--border);
     }
 
+    .nav-col:empty {
+        height: 61px;
+    }
+    .cafe .hero-col {
+        filter: none;
+    }
+
     .nav-col .navbar {
         flex-direction: row;
         flex-wrap: nowrap;

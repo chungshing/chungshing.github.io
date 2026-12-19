@@ -18,6 +18,7 @@ export default function Navbar({ scrollRef }) {
     // On phones the nav is a horizontal strip: keep the active link scrolled into view.
     useEffect(() => {
         const nav = navRef.current;
+        if (active === 'about' && !nav?.scrollLeft) return;
         const el = nav?.querySelector('.is-active');
         if (!nav || !el || nav.scrollWidth <= nav.clientWidth + 2) return;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,7 +56,7 @@ export default function Navbar({ scrollRef }) {
             setActive(current);
         };
 
-        onScroll();
+        if (window.scrollY || root.scrollTop) onScroll();
         root.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });

@@ -1,6 +1,5 @@
 import { ArrowRight, Github, Linkedin, Mail } from 'lucide-react';
-import usePals from '../lib/usePals.js';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { EMAIL } from '../data/site.js';
 
 const PHRASES = ['coffee brewing...', 'late night debugging...', 'ideas becoming reality...'];
@@ -9,7 +8,9 @@ function useTypewriter(phrases, speed = 55, pause = 1400) {
     const [text, setText] = useState('');
     const [i, setI] = useState(0);
     const [deleting, setDeleting] = useState(false);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     useEffect(() => {
         if (reduced) {
@@ -63,9 +64,8 @@ function HeroStatus({ reaction }) {
     );
 }
 
-export default function HeroCard() {
-    const ready = usePals();
-    const [reaction, setReaction] = useState('');
+export default function HeroCard({ ready }) {
+    const [reaction, setReaction] = React.useState('');
     useEffect(() => {
         if (!ready) return;
         const cat = document.getElementById('desk-cat');

@@ -1,17 +1,18 @@
-import { renderToStaticMarkup } from 'react-dom/server';
-import { createElement } from 'react';
+import HomeShell from './src/pages/Home/HomeShell.jsx';
+import { renderToString } from 'react-dom/server';
+import { createElement, Suspense } from 'react';
 import { LifeShell } from './src/pages/Life/LifeIntro.jsx';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-const lifePage = {
-    name: 'life-page',
+const portfolioPages = {
+    name: 'portfolio-pages',
     apply: 'build',
     enforce: 'post',
     generateBundle(_, bundle) {
         const index = bundle['index.html'];
-        if (!index || index.type !== 'asset') throw new Error('Missing index.html for Life page');
+        if (!index || index.type !== 'asset') throw new Error('Missing index.html for portfolio');
 
         for (const family of ['caveat', 'fira-code', 'lora']) {
             this.emitFile({
@@ -29,7 +30,7 @@ const lifePage = {
         const life = Object.values(bundle).find(
             (file) => file.type === 'chunk' && file.facadeModuleId?.endsWith('/Life/Life.jsx')
         );
-        // Both faces are visible in the Life intro before the visitor scrolls.
+        // Life only needs Caveat and Lora above the fold.
         const fonts = Object.keys(bundle).filter((file) =>
             /^assets\/(caveat|lora|fira-code)-latin-wght-normal-/.test(file)
         );
@@ -43,6 +44,10 @@ const lifePage = {
             '<head>',
             '<head><link rel="preload" href="/coder.webp" as="image" fetchpriority="high" />' +
                 preloads.join('\n')
+        );
+        index.source = index.source.replace(
+            /<div id="root">[\s\S]*?<\/div>/,
+            '<div id="root" data-page="home">' + renderToString(createElement(HomeShell)) + '</div>'
         );
         html = html.replace(
             '<head>',
@@ -82,7 +87,9 @@ const lifePage = {
             ],
             [
                 /<div id="root">[\s\S]*?<\/div>/,
-                '<div id="root">' + renderToStaticMarkup(createElement(LifeShell)) + '</div>',
+                '<div id="root" data-page="life">' +
+                    renderToString(createElement(Suspense, null, createElement(LifeShell))) +
+                    '</div>',
             ],
         ];
 
@@ -100,5 +107,5 @@ const lifePage = {
 
 export default defineConfig({
     base: '/',
-    plugins: [react(), lifePage],
+    plugins: [react(), portfolioPages],
 });
