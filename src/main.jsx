@@ -13,25 +13,35 @@ if (redirect) {
     history.replaceState(null, '', redirect);
 }
 
+const root = document.getElementById('root');
+const hydrate = root.dataset.page === (isLifePath(location.pathname) ? 'life' : 'home');
+
 function Root() {
+    const [ready, setReady] = React.useState(!hydrate);
+    // Let React attach to the static first screen before adding interactive content.
+    React.useEffect(() => {
+        if (hydrate) React.startTransition(() => setReady(true));
+    }, []);
     const path = usePathname();
     return (
         <>
             {isLifePath(path) ? (
                 <Suspense fallback={<LifeShell />}>
-                    <Life />
+                    <Life ready={ready} />
                 </Suspense>
             ) : (
-                <Home />
+                <Home ready={ready} />
             )}
             {/* lives outside the pages, so the music keeps playing when you switch between them */}
-            <LofiBar />
+            {ready && <LofiBar />}
         </>
     );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const app = (
     <React.StrictMode>
         <Root />
     </React.StrictMode>
 );
+if (hydrate) ReactDOM.hydrateRoot(root, app);
+else ReactDOM.createRoot(root).render(app);

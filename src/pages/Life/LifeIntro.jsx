@@ -35,15 +35,17 @@ export const LifeIntro = React.forwardRef(function LifeIntro(props, heroRef) {
 });
 
 // Render the same intro at build time, before the route bundle is ready.
-export function LifeShell() {
+export function LifeShell({ heroRef, photos, children, footer }) {
     return (
         <div className='life'>
             <main>
                 <header className='lf-wrap lf-hero'>
-                    <LifeIntro />
-                    <div className='lf-stack' aria-hidden='true' />
+                    <LifeIntro ref={heroRef} />
+                    {photos ?? <div className='lf-stack' aria-hidden='true' />}
                 </header>
+                {children}
             </main>
+            {footer}
         </div>
     );
 }

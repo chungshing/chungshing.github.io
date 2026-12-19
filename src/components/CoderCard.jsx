@@ -1,3 +1,4 @@
+import React from 'react';
 import { Pin } from 'lucide-react';
 
 const CURRENTLY = [
@@ -7,7 +8,7 @@ const CURRENTLY = [
     '→ thinking what to build next',
 ];
 
-export default function CoderCard() {
+export default React.memo(function CoderCard() {
     return (
         <div className='coder-card'>
             <span className='coder-card-pin' aria-hidden='true'>
@@ -19,7 +20,7 @@ export default function CoderCard() {
                 fetchpriority='high'
                 alt='Illustration of a developer coding at a desk'
                 className='coder-card-img'
-                decoding='async'
+                decoding='sync'
             />
 
             <p className='coder-card-label mono'>currently</p>
@@ -33,4 +34,4 @@ export default function CoderCard() {
             </ul>
         </div>
     );
-}
+});

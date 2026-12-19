@@ -1,7 +1,7 @@
+import usePals from '../../lib/usePals.js';
 import { useEffect, useRef, useState } from 'react';
-import CoderCard from '../../components/CoderCard.jsx';
+import HomeShell from './HomeShell.jsx';
 import ContactForm from '../../components/ContactForm.jsx';
-import HeroCard from '../../components/HeroCard.jsx';
 import MarginNote from '../../components/MarginNote.jsx';
 import Navbar from '../../components/Navbar.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
@@ -12,10 +12,12 @@ import Coffee from './Coffee.jsx';
 import leaves from './leaves.svg';
 import './home.css';
 
-export default function Home() {
+export default function Home({ ready }) {
+    const catReady = usePals();
     const toolboxRef = useRef(null);
     const [loadIcons, setLoadIcons] = useState(false);
     useEffect(() => {
+        if (!ready) return;
         if (!('IntersectionObserver' in window)) {
             setLoadIcons(true);
             return;
@@ -31,7 +33,7 @@ export default function Home() {
         );
         observer.observe(toolboxRef.current);
         return () => observer.disconnect();
-    }, []);
+    }, [ready]);
 
     const contentRef = useRef(null);
     const [journeyTab, setJourneyTab] = useState('experience');
@@ -55,329 +57,336 @@ export default function Home() {
             setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
     };
 
+    if (!ready) return <HomeShell />;
     return (
-        <div className='page cafe'>
-            <div className='cafe-table'>
-                <img className='leaf-shadow' src={leaves} alt='' />
-                <Coffee />
-            </div>
-            <div className='layout'>
-                <aside className='hero-col' aria-label='About me'>
-                    <HeroCard />
-                    <CoderCard />
-                </aside>
+        <HomeShell
+            catReady={catReady}
+            table={
+                <>
+                    <img className='leaf-shadow' src={leaves} alt='' />
+                    <Coffee />
+                </>
+            }
+            footer={
+                <>
+                    <SiteFooter motto='build · break · learn · repeat' />
 
-                <div className='spine' aria-hidden='true'>
-                    <span className='spine-ring' />
-                    <span className='spine-ring' />
-                    <span className='spine-ring' />
-                    <span className='spine-ring' />
-                    <span className='spine-ring' />
-                    <span className='spine-ring' />
-                </div>
-
-                <div className='content-wrap'>
-                    <main className='content-col' ref={contentRef}>
-                        <section id='about'>
-                            <p className='eyebrow'>behind the keyboard</p>
-                            <h2>About Me</h2>
-                            <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
-                            <div className='card about-card'>
-                                <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
-                                    I've always been curious about how things work, especially the
-                                    bits happening behind the screen. Eventually, that curiosity led
-                                    me to programming and the joy of{' '}
-                                    <strong>
-                                        turning random ideas into something that actually works
-                                    </strong>
-                                    .
-                                </p>
-                                <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
-                                    Most of my projects start with a random idea, something I want
-                                    to try, or a problem I think I can make a little easier. I enjoy
-                                    figuring things out along the way just as much as seeing the
-                                    final result.
-                                </p>
-                                <p style={{ marginBottom: 0 }}>
-                                    Outside of coding, I'm usually following some kind of sport,
-                                    gaming, planning my next trip, or spending time with friends.
-                                    There's always something going on, and I like it that way.
-                                </p>
-                            </div>
-                            <MarginNote>✎ curiosity is where my projects begin</MarginNote>
-                        </section>
-
-                        <hr className='section-divider' />
-
-                        <section id='experience'>
-                            <p className='eyebrow'>learning by building</p>
-                            <h2>Journey</h2>
-                            <p className='subtitle'>A few stops along the way.</p>
-
-                            <div className='notebook-tabs mono'>
+                    <dialog
+                        ref={dialog}
+                        className='video-modal-backdrop'
+                        aria-label={media?.title}
+                        onKeyDown={navigateGallery}
+                        onClose={() => setMedia(null)}
+                        onClick={(event) => {
+                            if (event.target === event.currentTarget) dialog.current.close();
+                        }}
+                    >
+                        {media?.type === 'video' && (
+                            <div className='video-modal'>
                                 <button
-                                    className={`notebook-tab ${journeyTab === 'experience' ? 'active' : ''}`}
-                                    aria-pressed={journeyTab === 'experience'}
-                                    onClick={() => setJourneyTab('experience')}
+                                    className='video-modal-close'
+                                    onClick={() => dialog.current.close()}
+                                    aria-label='Close video'
                                 >
-                                    work
+                                    ✕
                                 </button>
-                                <button
-                                    className={`notebook-tab ${journeyTab === 'education' ? 'active' : ''}`}
-                                    aria-pressed={journeyTab === 'education'}
-                                    onClick={() => setJourneyTab('education')}
-                                >
-                                    studies
-                                </button>
-                            </div>
-
-                            <div className='project-list' data-journey={journeyTab}>
-                                {(journeyTab === 'experience' ? EXPERIENCE : EDUCATION).map((e) => (
-                                    <div
-                                        className='card project-card journey-card'
-                                        key={e.role + (e.company || e.org)}
-                                    >
-                                        {journeyTab === 'experience' ? (
-                                            <>
-                                                <h3>{e.company}</h3>
-                                                <p className='journey-role'>{e.role}</p>
-                                                <p className='journey-meta mono'>
-                                                    {e.type} • {e.location} • {e.mode}
-                                                </p>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <h3>{e.role}</h3>
-                                                <p className='journey-org'>{e.org}</p>
-                                            </>
-                                        )}
-                                        <p
-                                            className='mono hero-status'
-                                            style={{ height: 'auto', marginBottom: 6 }}
-                                        >
-                                            {e.period}
-                                        </p>
-                                        <p className='project-description'>{e.description}</p>
-                                        {e.highlights && (
-                                            <ul className='journey-highlights'>
-                                                {e.highlights.map((h, i) => (
-                                                    <li key={i}>{renderBold(h)}</li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                        {e.link && (
-                                            <p className='project-note mono'>{e.link.title}</p>
-                                        )}
-                                        {e.link && (
-                                            <div className='project-actions'>
-                                                <a
-                                                    href={e.link.href}
-                                                    target='_blank'
-                                                    rel='noreferrer'
-                                                    className='project-btn project-btn-primary'
-                                                >
-                                                    {e.link.label}
-                                                </a>
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-
-                        <hr className='section-divider' />
-
-                        <section id='projects'>
-                            <p className='eyebrow'>pages from the notebook</p>
-                            <h2>Featured Work</h2>
-                            <p className='subtitle'>Things I built, broke, and fixed.</p>
-                            <div className='project-list'>
-                                {PROJECTS.map((p) => (
-                                    <div className='card project-card' key={p.title}>
-                                        <h3>{p.title}</h3>
-                                        <p className='project-description'>{p.description}</p>
-                                        {p.note && <p className='project-note mono'>{p.note}</p>}
-                                        <div className='project-tags'>
-                                            {p.stack.map((s) => (
-                                                <span className='tag' key={s}>
-                                                    {s}
-                                                </span>
-                                            ))}
-                                        </div>
-                                        <div className='project-actions'>
-                                            {p.links.map((link, i) => {
-                                                if (
-                                                    link.type === 'screenshots' ||
-                                                    link.type === 'video'
-                                                ) {
-                                                    return (
-                                                        <button
-                                                            key={i}
-                                                            className='project-btn project-btn-primary'
-                                                            aria-haspopup='dialog'
-                                                            aria-label={`${link.label} for ${p.title}`}
-                                                            onClick={() => {
-                                                                setCurrentImage(0);
-                                                                setMedia({
-                                                                    ...link,
-                                                                    title: p.title,
-                                                                });
-                                                            }}
-                                                        >
-                                                            {link.label} →
-                                                        </button>
-                                                    );
-                                                }
-                                                return (
-                                                    <a
-                                                        key={i}
-                                                        className='project-btn project-btn-primary'
-                                                        href={link.url}
-                                                        target='_blank'
-                                                        rel='noreferrer'
-                                                    >
-                                                        {link.label} →
-                                                    </a>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-
-                        <hr className='section-divider' />
-
-                        <section id='skills' ref={toolboxRef}>
-                            {loadIcons && (
-                                <link
-                                    rel='stylesheet'
-                                    href='https://cdnjs.cloudflare.com/ajax/libs/devicon/2.16.0/devicon.min.css'
+                                <video
+                                    src={media.url}
+                                    aria-label={media.title}
+                                    controls
+                                    autoPlay
+                                    muted
                                 />
-                            )}
-                            <p className='eyebrow'>on the desk</p>
-                            <h2>Toolbox</h2>
-                            <p className='subtitle'>Tools I reach for.</p>
-                            <div className='stack-columns'>
-                                {Object.entries(STACK).map(([group, tools]) => (
-                                    <div className='card stack-group' key={group}>
-                                        <p className='stack-group-label mono'>{group}</p>
-                                        <div className='stack-grid'>
-                                            {tools.map((t) => (
-                                                <span className='tag' key={t.name}>
-                                                    <i aria-hidden='true' className={t.icon}></i>{' '}
-                                                    {t.name}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
                             </div>
+                        )}
+                        {imageGallery && (
+                            <div className='image-viewer'>
+                                <button
+                                    className='image-viewer-close'
+                                    onClick={() => dialog.current.close()}
+                                    aria-label='Close'
+                                >
+                                    ×
+                                </button>
 
-                            <MarginNote>
-                                ✎ The stack changes, but the goal stays the same: build something
-                                useful.
-                            </MarginNote>
-                        </section>
+                                <h3 className='image-title'>{media.title}</h3>
 
-                        <hr className='section-divider' />
+                                <img
+                                    src={imageGallery[currentImage].url}
+                                    alt={imageGallery[currentImage].alt}
+                                    className='viewer-image'
+                                />
 
-                        <section id='contact'>
-                            <p className='eyebrow'>leave a note</p>
-                            <h2>Let's Connect</h2>
-                            <p className='subtitle'>Coffee's on me. Let's build something.</p>
-                            <div className='card'>
-                                <ContactForm />
+                                <div className='viewer-controls'>
+                                    <button
+                                        className='project-btn'
+                                        disabled={currentImage === 0}
+                                        onClick={() => setCurrentImage(currentImage - 1)}
+                                    >
+                                        ← Previous
+                                    </button>
+
+                                    <span className='mono' role='status' aria-atomic='true'>
+                                        {currentImage + 1} / {imageGallery.length}
+                                    </span>
+
+                                    <button
+                                        className='project-btn'
+                                        disabled={currentImage === imageGallery.length - 1}
+                                        onClick={() => setCurrentImage(currentImage + 1)}
+                                    >
+                                        Next →
+                                    </button>
+                                </div>
+
+                                <div className='viewer-dots'>
+                                    {imageGallery.map((image, i) => (
+                                        <button
+                                            key={i}
+                                            className={
+                                                i === currentImage
+                                                    ? 'viewer-dot active'
+                                                    : 'viewer-dot'
+                                            }
+                                            aria-label={`Show image ${i + 1}: ${image.alt}`}
+                                            aria-current={i === currentImage ? 'true' : undefined}
+                                            onClick={() => setCurrentImage(i)}
+                                        />
+                                    ))}
+                                </div>
                             </div>
-                        </section>
-                    </main>
-                </div>
-
-                <aside className='nav-col' aria-label='Page sections'>
-                    <Navbar scrollRef={contentRef} />
-                </aside>
+                        )}
+                    </dialog>
+                </>
+            }
+        >
+            <div className='spine' aria-hidden='true'>
+                <span className='spine-ring' />
+                <span className='spine-ring' />
+                <span className='spine-ring' />
+                <span className='spine-ring' />
+                <span className='spine-ring' />
+                <span className='spine-ring' />
             </div>
 
-            <SiteFooter motto='build · break · learn · repeat' />
+            <div className='content-wrap'>
+                <main className='content-col' ref={contentRef}>
+                    <section id='about'>
+                        <p className='eyebrow'>behind the keyboard</p>
+                        <h2>About Me</h2>
+                        <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
+                        <div className='card about-card'>
+                            <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
+                                I've always been curious about how things work, especially the bits
+                                happening behind the screen. Eventually, that curiosity led me to
+                                programming and the joy of{' '}
+                                <strong>
+                                    turning random ideas into something that actually works
+                                </strong>
+                                .
+                            </p>
+                            <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
+                                Most of my projects start with a random idea, something I want to
+                                try, or a problem I think I can make a little easier. I enjoy
+                                figuring things out along the way just as much as seeing the final
+                                result.
+                            </p>
+                            <p style={{ marginBottom: 0 }}>
+                                Outside of coding, I'm usually following some kind of sport, gaming,
+                                planning my next trip, or spending time with friends. There's always
+                                something going on, and I like it that way.
+                            </p>
+                        </div>
+                        <MarginNote>✎ curiosity is where my projects begin</MarginNote>
+                    </section>
 
-            <dialog
-                ref={dialog}
-                className='video-modal-backdrop'
-                aria-label={media?.title}
-                onKeyDown={navigateGallery}
-                onClose={() => setMedia(null)}
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) dialog.current.close();
-                }}
-            >
-                {media?.type === 'video' && (
-                    <div className='video-modal'>
-                        <button
-                            className='video-modal-close'
-                            onClick={() => dialog.current.close()}
-                            aria-label='Close video'
-                        >
-                            ✕
-                        </button>
-                        <video src={media.url} aria-label={media.title} controls autoPlay muted />
-                    </div>
-                )}
-                {imageGallery && (
-                    <div className='image-viewer'>
-                        <button
-                            className='image-viewer-close'
-                            onClick={() => dialog.current.close()}
-                            aria-label='Close'
-                        >
-                            ×
-                        </button>
+                    <hr className='section-divider' />
 
-                        <h3 className='image-title'>{media.title}</h3>
+                    <section id='experience'>
+                        <p className='eyebrow'>learning by building</p>
+                        <h2>Journey</h2>
+                        <p className='subtitle'>A few stops along the way.</p>
 
-                        <img
-                            src={imageGallery[currentImage].url}
-                            alt={imageGallery[currentImage].alt}
-                            className='viewer-image'
-                        />
-
-                        <div className='viewer-controls'>
+                        <div className='notebook-tabs mono'>
                             <button
-                                className='project-btn'
-                                disabled={currentImage === 0}
-                                onClick={() => setCurrentImage(currentImage - 1)}
+                                className={`notebook-tab ${journeyTab === 'experience' ? 'active' : ''}`}
+                                aria-pressed={journeyTab === 'experience'}
+                                onClick={() => setJourneyTab('experience')}
                             >
-                                ← Previous
+                                work
                             </button>
-
-                            <span className='mono' role='status' aria-atomic='true'>
-                                {currentImage + 1} / {imageGallery.length}
-                            </span>
-
                             <button
-                                className='project-btn'
-                                disabled={currentImage === imageGallery.length - 1}
-                                onClick={() => setCurrentImage(currentImage + 1)}
+                                className={`notebook-tab ${journeyTab === 'education' ? 'active' : ''}`}
+                                aria-pressed={journeyTab === 'education'}
+                                onClick={() => setJourneyTab('education')}
                             >
-                                Next →
+                                studies
                             </button>
                         </div>
 
-                        <div className='viewer-dots'>
-                            {imageGallery.map((image, i) => (
-                                <button
-                                    key={i}
-                                    className={
-                                        i === currentImage ? 'viewer-dot active' : 'viewer-dot'
-                                    }
-                                    aria-label={`Show image ${i + 1}: ${image.alt}`}
-                                    aria-current={i === currentImage ? 'true' : undefined}
-                                    onClick={() => setCurrentImage(i)}
-                                />
+                        <div className='project-list' data-journey={journeyTab}>
+                            {(journeyTab === 'experience' ? EXPERIENCE : EDUCATION).map((e) => (
+                                <div
+                                    className='card project-card journey-card'
+                                    key={e.role + (e.company || e.org)}
+                                >
+                                    {journeyTab === 'experience' ? (
+                                        <>
+                                            <h3>{e.company}</h3>
+                                            <p className='journey-role'>{e.role}</p>
+                                            <p className='journey-meta mono'>
+                                                {e.type} • {e.location} • {e.mode}
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <h3>{e.role}</h3>
+                                            <p className='journey-org'>{e.org}</p>
+                                        </>
+                                    )}
+                                    <p
+                                        className='mono hero-status'
+                                        style={{ height: 'auto', marginBottom: 6 }}
+                                    >
+                                        {e.period}
+                                    </p>
+                                    <p className='project-description'>{e.description}</p>
+                                    {e.highlights && (
+                                        <ul className='journey-highlights'>
+                                            {e.highlights.map((h, i) => (
+                                                <li key={i}>{renderBold(h)}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                    {e.link && <p className='project-note mono'>{e.link.title}</p>}
+                                    {e.link && (
+                                        <div className='project-actions'>
+                                            <a
+                                                href={e.link.href}
+                                                target='_blank'
+                                                rel='noreferrer'
+                                                className='project-btn project-btn-primary'
+                                            >
+                                                {e.link.label}
+                                            </a>
+                                        </div>
+                                    )}
+                                </div>
                             ))}
                         </div>
-                    </div>
-                )}
-            </dialog>
-        </div>
+                    </section>
+
+                    <hr className='section-divider' />
+
+                    <section id='projects'>
+                        <p className='eyebrow'>pages from the notebook</p>
+                        <h2>Featured Work</h2>
+                        <p className='subtitle'>Things I built, broke, and fixed.</p>
+                        <div className='project-list'>
+                            {PROJECTS.map((p) => (
+                                <div className='card project-card' key={p.title}>
+                                    <h3>{p.title}</h3>
+                                    <p className='project-description'>{p.description}</p>
+                                    {p.note && <p className='project-note mono'>{p.note}</p>}
+                                    <div className='project-tags'>
+                                        {p.stack.map((s) => (
+                                            <span className='tag' key={s}>
+                                                {s}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <div className='project-actions'>
+                                        {p.links.map((link, i) => {
+                                            if (
+                                                link.type === 'screenshots' ||
+                                                link.type === 'video'
+                                            ) {
+                                                return (
+                                                    <button
+                                                        key={i}
+                                                        className='project-btn project-btn-primary'
+                                                        aria-haspopup='dialog'
+                                                        aria-label={`${link.label} for ${p.title}`}
+                                                        onClick={() => {
+                                                            setCurrentImage(0);
+                                                            setMedia({
+                                                                ...link,
+                                                                title: p.title,
+                                                            });
+                                                        }}
+                                                    >
+                                                        {link.label} →
+                                                    </button>
+                                                );
+                                            }
+                                            return (
+                                                <a
+                                                    key={i}
+                                                    className='project-btn project-btn-primary'
+                                                    href={link.url}
+                                                    target='_blank'
+                                                    rel='noreferrer'
+                                                >
+                                                    {link.label} →
+                                                </a>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    <hr className='section-divider' />
+
+                    <section id='skills' ref={toolboxRef}>
+                        {loadIcons && (
+                            <link
+                                rel='stylesheet'
+                                href='https://cdnjs.cloudflare.com/ajax/libs/devicon/2.16.0/devicon.min.css'
+                            />
+                        )}
+                        <p className='eyebrow'>on the desk</p>
+                        <h2>Toolbox</h2>
+                        <p className='subtitle'>Tools I reach for.</p>
+                        <div className='stack-columns'>
+                            {Object.entries(STACK).map(([group, tools]) => (
+                                <div className='card stack-group' key={group}>
+                                    <p className='stack-group-label mono'>{group}</p>
+                                    <div className='stack-grid'>
+                                        {tools.map((t) => (
+                                            <span className='tag' key={t.name}>
+                                                <i aria-hidden='true' className={t.icon}></i>{' '}
+                                                {t.name}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <MarginNote>
+                            ✎ The stack changes, but the goal stays the same: build something
+                            useful.
+                        </MarginNote>
+                    </section>
+
+                    <hr className='section-divider' />
+
+                    <section id='contact'>
+                        <p className='eyebrow'>leave a note</p>
+                        <h2>Let's Connect</h2>
+                        <p className='subtitle'>Coffee's on me. Let's build something.</p>
+                        <div className='card'>
+                            <ContactForm />
+                        </div>
+                    </section>
+                </main>
+            </div>
+
+            <aside className='nav-col' aria-label='Page sections'>
+                <Navbar scrollRef={contentRef} />
+            </aside>
+        </HomeShell>
     );
 }

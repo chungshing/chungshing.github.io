@@ -17,7 +17,8 @@ const subscribe = (cb) => {
         window.removeEventListener('app:navigate', cb);
     };
 };
-export const usePathname = () => useSyncExternalStore(subscribe, () => window.location.pathname);
+const pathname = () => window.location.pathname;
+export const usePathname = () => useSyncExternalStore(subscribe, pathname, pathname);
 
 export async function navigate(to) {
     if (to === window.location.pathname) return;

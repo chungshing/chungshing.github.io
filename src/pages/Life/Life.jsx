@@ -1,4 +1,4 @@
-import { LifeIntro, doodle } from './LifeIntro.jsx';
+import { LifeShell, doodle } from './LifeIntro.jsx';
 import usePals from '../../lib/usePals.js';
 import {
     lazy,
@@ -525,7 +525,7 @@ function Cassette() {
     );
 }
 
-export default function Life() {
+export default function Life({ ready }) {
     const [cols, setCols] = useState(() => (window.innerWidth < 660 ? 2 : 3));
     // On phones the scroll indicator and closing mascot can wait for the first scroll.
     const [showPals, setShowPals] = useState(() => window.innerWidth > 760 || window.scrollY > 0);
@@ -548,6 +548,7 @@ export default function Life() {
     const heroRef = useReveal();
     const [loadGallery, setLoadGallery] = useState(false);
     useEffect(() => {
+        if (!ready) return;
         // Native lazy loading can still fetch the full roll on the first screen.
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -560,7 +561,7 @@ export default function Life() {
         );
         observer.observe(clipRef.current);
         return () => observer.disconnect();
-    }, []);
+    }, [ready]);
 
     useLayoutEffect(() => {
         const html = document.documentElement;
@@ -583,7 +584,7 @@ export default function Life() {
         const ro = new ResizeObserver(([e]) => setCols(e.contentRect.width < 620 ? 2 : 3));
         ro.observe(el);
         return () => ro.disconnect();
-    }, []);
+    }, [ready]);
 
     // Pinterest-style placement: each photo goes into the shortest column, in date order,
     // so the first row reads left to right and so on down the page.
@@ -610,7 +611,7 @@ export default function Life() {
             ro.disconnect();
             window.removeEventListener('resize', check);
         };
-    }, [expanded]);
+    }, [expanded, ready]);
 
     const [stamps, setStamps] = useState(() => {
         try {
@@ -648,179 +649,177 @@ export default function Life() {
     }, []);
     const rot = [-2, 1.5, -1, 2.5];
 
+    if (!ready) return <LifeShell heroRef={heroRef} />;
     return (
-        <div className='life'>
-            <main>
-                <header className='lf-wrap lf-hero'>
-                    <LifeIntro ref={heroRef} />
-                    <Polaroids onOpen={open} />
-                </header>
+        <LifeShell
+            heroRef={heroRef}
+            photos={<Polaroids onOpen={open} />}
+            footer={
+                <>
+                    <div id='lf-progress' className='lf-progress' aria-hidden='true' />
+                    {palsReady && (
+                        <piix-pal pal='scrolly' side='top' color='#4F8F8B' box='#lf-progress' />
+                    )}
 
-                <div className='lf-wrap lf-sec'>
-                    <Reveal className='lf-head'>
-                        <h2>postcards</h2>
-                        <span className='lf-hand'>proof i touch grass</span>
-                        <div className='lf-passport'>
-                            <span className='lf-hand'>
-                                {stamps.length === countries.length
-                                    ? 'passport complete!'
-                                    : 'open photos to collect stamps →'}
-                            </span>
-                            {countries.map((code) => (
-                                <Stamp key={code} code={code} collected={stamps.includes(code)} />
-                            ))}
-                        </div>
-                    </Reveal>
-                    <div
-                        ref={clipRef}
-                        className={`lf-clip ${expanded ? '' : 'is-collapsed'} ${overflowing && !expanded ? 'is-clipped' : ''}`}
-                        onFocus={(e) => {
-                            if (expanded) return;
-                            const clip = clipRef.current.getBoundingClientRect();
-                            if (e.target.getBoundingClientRect().top > clip.bottom - 60)
-                                setExpanded(true);
-                        }}
-                    >
-                        <div ref={logRef} className='lf-log'>
-                            {columns.map((col, ci) => (
-                                <div key={ci} className='lf-col'>
-                                    {col.items.map(([t, i]) => (
-                                        <figure
-                                            key={`${t.src}-${i}`}
-                                            className='lf-pol'
-                                            style={{ '--rot': `${rot[i % 4]}deg` }}
-                                        >
-                                            <span className='lf-meta'>
-                                                {t.place} · {t.date}
+                    <SiteFooter motto='wander · eat · listen · repeat' fixed />
+
+                    <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
+                </>
+            }
+        >
+            <div className='lf-wrap lf-sec'>
+                <Reveal className='lf-head'>
+                    <h2>postcards</h2>
+                    <span className='lf-hand'>proof i touch grass</span>
+                    <div className='lf-passport'>
+                        <span className='lf-hand'>
+                            {stamps.length === countries.length
+                                ? 'passport complete!'
+                                : 'open photos to collect stamps →'}
+                        </span>
+                        {countries.map((code) => (
+                            <Stamp key={code} code={code} collected={stamps.includes(code)} />
+                        ))}
+                    </div>
+                </Reveal>
+                <div
+                    ref={clipRef}
+                    className={`lf-clip ${expanded ? '' : 'is-collapsed'} ${overflowing && !expanded ? 'is-clipped' : ''}`}
+                    onFocus={(e) => {
+                        if (expanded) return;
+                        const clip = clipRef.current.getBoundingClientRect();
+                        if (e.target.getBoundingClientRect().top > clip.bottom - 60)
+                            setExpanded(true);
+                    }}
+                >
+                    <div ref={logRef} className='lf-log'>
+                        {columns.map((col, ci) => (
+                            <div key={ci} className='lf-col'>
+                                {col.items.map(([t, i]) => (
+                                    <figure
+                                        key={`${t.src}-${i}`}
+                                        className='lf-pol'
+                                        style={{ '--rot': `${rot[i % 4]}deg` }}
+                                    >
+                                        <span className='lf-meta'>
+                                            {t.place} · {t.date}
+                                        </span>
+                                        {t.stamp && (
+                                            <span className='lf-stampc'>
+                                                {t.stamp}
+                                                <br />
+                                                {t.date.slice(-4)}
                                             </span>
-                                            {t.stamp && (
-                                                <span className='lf-stampc'>
-                                                    {t.stamp}
-                                                    <br />
-                                                    {t.date.slice(-4)}
-                                                </span>
-                                            )}
-                                            <Photo
-                                                item={t}
-                                                load={loadGallery || expanded}
-                                                index={i}
-                                                onOpen={() => open(SORTED, i)}
-                                            />
-                                            <figcaption>{t.cap}</figcaption>
-                                        </figure>
-                                    ))}
+                                        )}
+                                        <Photo
+                                            item={t}
+                                            load={loadGallery || expanded}
+                                            index={i}
+                                            onOpen={() => open(SORTED, i)}
+                                        />
+                                        <figcaption>{t.cap}</figcaption>
+                                    </figure>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {overflowing && !expanded && (
+                    <p className='lf-morewrap'>
+                        <button type='button' className='lf-more' onClick={() => setExpanded(true)}>
+                            more from the roll
+                        </button>
+                    </p>
+                )}
+            </div>
+
+            <div className='lf-wrap lf-sec'>
+                <Reveal className='lf-head'>
+                    <h2>analog hours</h2>
+                    <span className='lf-hand'>music and coffee</span>
+                </Reveal>
+                <Reveal className='lf-misc'>
+                    <div className='lf-tapec'>
+                        <Cassette />
+                    </div>
+                    <div className='lf-rcptc'>
+                        <div className='lf-rcpt'>
+                            <div>
+                                <b>{RECEIPT.cafe}</b>
+                                <span>{RECEIPT.table}</span>
+                            </div>
+                            <hr />
+                            {RECEIPT.lines.map(([n, p]) => (
+                                <div key={n}>
+                                    <span>{n}</span>
+                                    <span>{p}</span>
                                 </div>
                             ))}
+                            <hr />
+                            <div>
+                                <b>TOTAL</b>
+                                <b>{RECEIPT.total}</b>
+                            </div>
+                            <details className='lf-receipt-note'>
+                                <summary>
+                                    <span>unfold a little note ↓</span>
+                                    <span>fold it back ↑</span>
+                                </summary>
+                                <div>
+                                    <b>PAID</b>
+                                    <span>{RECEIPT.note}</span>
+                                </div>
+                            </details>
                         </div>
                     </div>
-                    {overflowing && !expanded && (
-                        <p className='lf-morewrap'>
-                            <button
-                                type='button'
-                                className='lf-more'
-                                onClick={() => setExpanded(true)}
-                            >
-                                more from the roll
-                            </button>
-                        </p>
-                    )}
-                </div>
+                </Reveal>
+            </div>
 
-                <div className='lf-wrap lf-sec'>
-                    <Reveal className='lf-head'>
-                        <h2>analog hours</h2>
-                        <span className='lf-hand'>music and coffee</span>
-                    </Reveal>
-                    <Reveal className='lf-misc'>
-                        <div className='lf-tapec'>
-                            <Cassette />
-                        </div>
-                        <div className='lf-rcptc'>
-                            <div className='lf-rcpt'>
-                                <div>
-                                    <b>{RECEIPT.cafe}</b>
-                                    <span>{RECEIPT.table}</span>
-                                </div>
-                                <hr />
-                                {RECEIPT.lines.map(([n, p]) => (
-                                    <div key={n}>
-                                        <span>{n}</span>
-                                        <span>{p}</span>
-                                    </div>
-                                ))}
-                                <hr />
-                                <div>
-                                    <b>TOTAL</b>
-                                    <b>{RECEIPT.total}</b>
-                                </div>
-                                <details className='lf-receipt-note'>
-                                    <summary>
-                                        <span>unfold a little note ↓</span>
-                                        <span>fold it back ↑</span>
-                                    </summary>
-                                    <div>
-                                        <b>PAID</b>
-                                        <span>{RECEIPT.note}</span>
-                                    </div>
-                                </details>
-                            </div>
-                        </div>
-                    </Reveal>
-                </div>
+            <DesktopBattle />
 
-                <DesktopBattle />
-
-                <div className='lf-foot'>
-                    <Reveal>
-                        <p className='lf-bye'>
-                            that’s the tour.
-                            {palsReady && <piix-pal pal='capy' at={0.06} />}
-                        </p>
-                        <div className='lf-doodles'>
-                            <svg
-                                width='54'
-                                height='54'
-                                viewBox='0 0 56 56'
-                                {...doodle}
-                                aria-hidden='true'
-                            >
-                                <circle cx='28' cy='28' r='22' />
-                                <path d='M28 18l9 7-3 11H22l-3-11z' />
-                                <path d='M28 18v-6M37 25l9-3M34 36l5 8M22 36l-5 8M19 25l-9-3' />
-                            </svg>
-                            <span className='lf-hand'>
-                                p.s. when the IDE closes — sports, gaming, and zero tabs open
-                            </span>
-                            <svg
-                                width='64'
-                                height='44'
-                                viewBox='0 0 72 48'
-                                {...doodle}
-                                aria-hidden='true'
-                            >
-                                <path d='M14 8h44c8 0 12 14 12 24 0 5-4 7-8 4l-8-8H18l-8 8c-4 3-8 1-8-4 0-10 4-24 12-24z' />
-                                <path d='M20 16v8M16 20h8' />
-                                <circle cx='50' cy='17' r='2' />
-                                <circle cx='57' cy='22' r='2' />
-                            </svg>
-                        </div>
-                        <p className='lf-back'>
-                            back to the <Link to={LINKS.portfolio}>night desk (portfolio)</Link> ·
-                            say hi on{' '}
-                            <a href={LINKS.linkedin} target='_blank' rel='noopener noreferrer'>
-                                LinkedIn
-                            </a>
-                        </p>
-                    </Reveal>
-                </div>
-            </main>
-
-            <div id='lf-progress' className='lf-progress' aria-hidden='true' />
-            {palsReady && <piix-pal pal='scrolly' side='top' color='#4F8F8B' box='#lf-progress' />}
-
-            <SiteFooter motto='wander · eat · listen · repeat' fixed />
-
-            <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
-        </div>
+            <div className='lf-foot'>
+                <Reveal>
+                    <p className='lf-bye'>
+                        that’s the tour.
+                        {palsReady && <piix-pal pal='capy' at={0.06} />}
+                    </p>
+                    <div className='lf-doodles'>
+                        <svg
+                            width='54'
+                            height='54'
+                            viewBox='0 0 56 56'
+                            {...doodle}
+                            aria-hidden='true'
+                        >
+                            <circle cx='28' cy='28' r='22' />
+                            <path d='M28 18l9 7-3 11H22l-3-11z' />
+                            <path d='M28 18v-6M37 25l9-3M34 36l5 8M22 36l-5 8M19 25l-9-3' />
+                        </svg>
+                        <span className='lf-hand'>
+                            p.s. when the IDE closes — sports, gaming, and zero tabs open
+                        </span>
+                        <svg
+                            width='64'
+                            height='44'
+                            viewBox='0 0 72 48'
+                            {...doodle}
+                            aria-hidden='true'
+                        >
+                            <path d='M14 8h44c8 0 12 14 12 24 0 5-4 7-8 4l-8-8H18l-8 8c-4 3-8 1-8-4 0-10 4-24 12-24z' />
+                            <path d='M20 16v8M16 20h8' />
+                            <circle cx='50' cy='17' r='2' />
+                            <circle cx='57' cy='22' r='2' />
+                        </svg>
+                    </div>
+                    <p className='lf-back'>
+                        back to the <Link to={LINKS.portfolio}>night desk (portfolio)</Link> · say
+                        hi on{' '}
+                        <a href={LINKS.linkedin} target='_blank' rel='noopener noreferrer'>
+                            LinkedIn
+                        </a>
+                    </p>
+                </Reveal>
+            </div>
+        </LifeShell>
     );
 }
