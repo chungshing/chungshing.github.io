@@ -746,6 +746,8 @@ export default function Life() {
                     </Reveal>
                 </div>
 
+                <PixelBattle />
+
                 <div className='lf-foot'>
                     <Reveal>
                         <p className='lf-bye'>
@@ -780,7 +782,6 @@ export default function Life() {
                                 <circle cx='57' cy='22' r='2' />
                             </svg>
                         </div>
-                        <PixelBattle />
                         <p className='lf-back'>
                             back to the <Link to={LINKS.portfolio}>night desk (portfolio)</Link> ·
                             say hi on{' '}

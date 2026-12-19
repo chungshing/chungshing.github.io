@@ -56,7 +56,7 @@ export function newMatch(previous) {
         blocked: false,
         slowed: false,
         stun: false,
-        notice: '',
+        notices: ['', ''],
     };
 }
 
@@ -96,15 +96,17 @@ function nextTurn(s) {
     if (s.turn && !s.stun) s.attacker = 1 - s.attacker;
     const i = s.attacker,
         target = 1 - i;
-    s.notice = '';
+    s.notices = ['', ''];
     s.slowed = false;
     const status = s.status[i];
     if (status) {
         if (['burn', 'bleed'].includes(status.name)) {
             s.hp[i] = clamp(s.hp[i] - 4);
-            s.notice = status.name + ' −4';
+            s.notices[i] = status.name + ' −4';
         }
         s.slowed = status.name === 'slow';
+        if (s.slowed) s.notices[i] = 'slowed';
+        if (status.name === 'curse') s.notices[i] = 'cursed';
         if (--status.turns === 0) s.status[i] = null;
     }
     if (s.hp.includes(0)) {
@@ -147,7 +149,7 @@ function impact(s) {
     if (!s.ultimate) s.mana[i] = clamp(s.mana[i] + (s.slowed ? 12 : i ? 24 : 32));
     s.mana[target] = clamp(s.mana[target] + 10);
     if (s.blocked) {
-        s.notice = ['dodge', 'parry'].includes(s.move) ? 'evaded' : 'shield block';
+        s.notices[target] = ['dodge', 'parry'].includes(s.move) ? 'evaded' : 'shield block';
         return;
     }
     if (!s.hp[target]) return;
@@ -155,15 +157,15 @@ function impact(s) {
     if (!name) return;
     if (name === 'drain') {
         s.hp[i] = clamp(s.hp[i] + 8);
-        s.notice = 'drain +8';
+        s.notices[i] = 'drain +8';
     } else if (name === 'frozen' || name === 'stun') {
         s.stun = Math.random() < 0.4 && !s.cooldowns[target].resolve;
         if (s.stun) s.cooldowns[target].resolve = 2;
         if (!s.stun || name === 'frozen') s.status[target] = { name: 'slow', turns: 1 };
-        s.notice = s.stun ? name + ' · turn lost' : 'slowed';
+        s.notices[target] = s.stun ? (name === 'stun' ? 'stunned' : 'frozen') : 'slowed';
     } else {
         s.status[target] = { name, turns: name === 'burn' || name === 'bleed' ? 2 : 1 };
-        s.notice = name;
+        s.notices[target] = name;
     }
 }
 

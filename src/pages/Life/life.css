@@ -901,53 +901,107 @@ html.life-route body {
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
     .life .lf-battle {
         display: block;
-        margin: 12px auto;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        width: 352px;
+        margin: 2.5rem auto 0;
+        padding: 0 5px;
+        border: 3px solid #493734;
+        border-radius: 14px;
+        background: #241f32;
+        box-shadow:
+            0 4px 0 #805d45,
+            0 9px 15px #42251235;
+        color: #fff1da;
+        font:
+            700 15px/1.2 'Fira Code',
+            monospace;
+        text-align: center;
         cursor: pointer;
+    }
+    .lf-arena {
+        display: block;
+        position: relative;
+        background: linear-gradient(#241f32 18%, #40345b 44%, #b9747d 87%);
     }
     .lf-battle canvas {
         display: block;
-        width: 280px;
+        width: 336px;
         image-rendering: pixelated;
     }
-}
-
-.life .lf-battle {
-    position: relative;
-    font:
-        700 15px/1.2 'Fira Code',
-        monospace;
-    color: var(--ink);
-}
-.lf-duel-label,
-.lf-duel-winner {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    white-space: nowrap;
-}
-.lf-duel-label {
-    top: 7%;
-}
-.lf-duel-label[data-label='CRIT'],
-.lf-duel-label[data-label='KO'] {
-    color: #97351c;
-}
-.lf-duel-winner {
-    top: 53%;
-    padding: 3px 6px;
-    background: var(--bg);
-    border-block: 1px solid var(--tan);
-}
-
-.lf-duel-caption {
-    display: block;
-    min-height: 1.5em;
-    color: var(--soft);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.5;
-    text-transform: lowercase;
+    .lf-duel-caption {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        text-transform: capitalize;
+        color: #a1f1dc;
+        gap: 10px;
+    }
+    .lf-duel-caption[data-tone='bolt'] {
+        color: #fff28f;
+    }
+    .lf-duel-caption[data-tone='earth'] {
+        color: #ffc693;
+    }
+    .lf-duel-caption[data-tone='fire'],
+    .lf-duel-effects [data-effect='burn'],
+    .lf-duel-effects [data-effect='bleed'] {
+        color: #ff9b78;
+    }
+    .lf-duel-caption[data-tone='ice'],
+    .lf-duel-effects [data-effect='frozen'],
+    .lf-duel-effects [data-effect='slowed'] {
+        color: #92deff;
+    }
+    .lf-duel-caption[data-tone='shadow'] {
+        color: #d4acff;
+    }
+    .lf-duel-caption[data-tone='arcane'] {
+        color: #ffb2ea;
+    }
+    .lf-duel-caption[data-tone='holy'] {
+        color: #fff3cd;
+    }
+    .lf-duel-caption[data-tone='ultimate'] {
+        color: #ffd269;
+        text-shadow: 0 0 10px #ffad3d80;
+    }
+    .lf-duel-caption[data-tone='ultimate']::before,
+    .lf-duel-caption[data-tone='ultimate']::after {
+        content: '✦';
+    }
+    .lf-duel-label,
+    .lf-duel-winner {
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+    }
+    .lf-duel-label {
+        top: 10%;
+    }
+    .lf-duel-label[data-label='CRIT'],
+    .lf-duel-label[data-label='KO'] {
+        color: #ffae73;
+    }
+    .lf-duel-winner {
+        top: 55%;
+        padding: 5px 8px;
+        background: #241f32;
+        border-block: 1px solid #f4c67b;
+        color: #ffd269;
+    }
+    .lf-duel-effects {
+        height: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #ffd59c;
+    }
+    .lf-duel-effects span {
+        line-height: 20px;
+        width: 41%;
+    }
 }

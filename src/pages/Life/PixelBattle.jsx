@@ -91,6 +91,28 @@ function paint(ctx, state, images) {
         ctx.fillStyle = c;
         ctx.fillRect(Math.round(x), Math.round(y), w, h);
     };
+    // A stepped horizon leaves the upper sky clear for the bars and spells.
+    for (const [x, y] of [
+        [4, 7],
+        [15, 3],
+        [27, 12],
+        [38, 5],
+        [51, 9],
+        [63, 1],
+        [77, 10],
+        [86, 4],
+        [105, 8],
+    ]) {
+        dot(x, y, '#ffd9b6');
+    }
+    for (let x = 0; x < 112; x += 2) {
+        const ridge = Math.round(23 + 4 * Math.sin(x * 0.17) + 2 * Math.cos(x * 0.34));
+        dot(x, ridge, '#584365', 2, 36 - ridge);
+        const hill = Math.round(29 + 3 * Math.cos(x * 0.13));
+        dot(x, hill, '#382f50', 2, 36 - hill);
+    }
+    dot(0, 36, '#a27f88', 112, 1);
+    dot(0, 37, '#33293d', 112, 3);
     const ramp = (start, duration) => Math.min(1, Math.max(0, (time - start) / duration));
     const swing = ramp(0.85, 0.16);
     const launch = Math.sin(Math.PI * ramp(1, 0.72));
@@ -374,13 +396,37 @@ function paint(ctx, state, images) {
     }
 }
 
+const tones = {
+    'lightning-strike': 'bolt',
+    'earth-stomp': 'earth',
+    'hammer-smash': 'earth',
+    fireball: 'fire',
+    'flame-shot': 'fire',
+    'blizzard-vortex': 'ice',
+    'frost-shot': 'ice',
+    'dark-explosion': 'shadow',
+    'scythe-reap': 'shadow',
+    'mana-burst': 'arcane',
+    smite: 'holy',
+};
+function battleTitle(state) {
+    if (state.move === 'spawn' || state.move === 'death') return state.weapon + ' vs elementalist';
+    return state.move.replaceAll('-', ' ');
+}
 export default function PixelBattle() {
     const canvas = useRef(null);
     const [paused, setPaused] = useState(false);
     const clock = useRef(null);
     const [label, setLabel] = useState('VS');
     const [caption, setCaption] = useState('');
+    const [tone, setTone] = useState('');
+    const [left, setLeft] = useState('');
+    const [right, setRight] = useState('');
     const [winner, setWinner] = useState('');
+    useEffect(() => {
+        if (window.location.hash === '#pixel-battle')
+            canvas.current.scrollIntoView({ block: 'center' });
+    }, []);
     useEffect(() => {
         if (paused) return;
         const el = canvas.current;
@@ -408,13 +454,13 @@ export default function PixelBattle() {
                     state.time >= state.hit &&
                     state.time < state.hit + 0.7;
                 setLabel(ended ? 'KO' : critical ? 'CRIT' : 'VS');
-                const name = state.move.replaceAll('-', ' ');
-                const note = state.notice || (state.slowed ? 'slowed' : '');
-                setCaption(
-                    ended || state.move === 'spawn'
-                        ? state.weapon + ' vs elementalist'
-                        : (state.ultimate ? '★ ' : '') + name + (note ? ' · ' + note : '')
-                );
+                setCaption(battleTitle(state));
+                setTone(ended ? '' : state.ultimate ? 'ultimate' : tones[state.move] || '');
+                for (const i of [0, 1]) {
+                    const status = ended ? '' : state.notices[i] || state.status[i]?.name || '';
+                    if (i === 0) setLeft(status);
+                    else setRight(status);
+                }
                 setWinner(ended ? (state.hp[0] ? 'Fighter wins' : 'Elementalist wins') : '');
             }, 1000 / 24);
         });
@@ -426,23 +472,29 @@ export default function PixelBattle() {
     }, [paused]);
     return (
         <button
+            id='pixel-battle'
             className='lf-battle'
             aria-label={paused ? 'Resume pixel battle' : 'Pause pixel battle'}
             title={paused ? 'Resume battle' : 'Pause battle'}
             onClick={() => setPaused(!paused)}
         >
-            <canvas width='112' height='54' ref={canvas} aria-hidden='true' />
-            <span aria-hidden='true' className='lf-duel-label' data-label={label}>
-                {label}
-            </span>
-            <span className='lf-duel-caption' aria-hidden='true'>
+            <span aria-hidden='true' className='lf-duel-caption' data-tone={tone}>
                 {caption}
             </span>
-            {winner && (
-                <span aria-hidden='true' className='lf-duel-winner'>
-                    {winner}
+            <span className='lf-arena' aria-hidden='true'>
+                <canvas width='112' height='54' ref={canvas} />
+                <span className='lf-duel-label' data-label={label}>
+                    {label}
                 </span>
-            )}
+                {winner && <span className='lf-duel-winner'>{winner}</span>}
+            </span>
+            <span aria-hidden='true' className='lf-duel-effects'>
+                {[left, right].map((status, i) => (
+                    <span key={i} data-effect={status.split(' ')[0]}>
+                        {status}
+                    </span>
+                ))}
+            </span>
         </button>
     );
 }
