@@ -559,6 +559,11 @@ html.life-route body {
 }
 
 @media (max-width: 760px) {
+    .life .lf-hero > .lf-rv {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
     .life .lf-hero {
         display: block;
         padding-top: 3rem;
@@ -1020,4 +1025,35 @@ html.life-route body {
 }
 .lf-streak[data-side='mage'] {
     right: 12px;
+}
+
+.life .lf-duel-toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    color: #fff1da;
+    background: transparent;
+    border: none;
+    border-radius: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.lf-duel-toggle span {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    line-height: 20px;
+    opacity: 0;
+}
+.lf-duel-toggle:hover span,
+.lf-duel-toggle:focus-visible span,
+.lf-duel-toggle[aria-label^='Resume'] span {
+    opacity: 1;
+}
+.life .lf-duel-toggle:focus-visible {
+    outline: 3px solid #245c55;
+    outline-offset: 7px;
 }

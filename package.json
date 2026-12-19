@@ -13,6 +13,9 @@
         "check": "npm run lint && npm run format:check && npm run build"
     },
     "dependencies": {
+        "@fontsource-variable/caveat": "^5.3.1",
+        "@fontsource-variable/fira-code": "^5.3.1",
+        "@fontsource-variable/lora": "^5.3.1",
         "lucide-react": "^0.383.0",
         "piixpal": "^0.4.0",
         "react": "^18.3.1",

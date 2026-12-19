@@ -1,14 +1,54 @@
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const lifePage = {
     name: 'life-page',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_, bundle) {
         const index = bundle['index.html'];
-        if (!index || index.type !== 'asset') return;
+        if (!index || index.type !== 'asset') throw new Error('Missing index.html for Life page');
 
+        for (const family of ['caveat', 'fira-code', 'lora']) {
+            this.emitFile({
+                type: 'asset',
+                fileName: 'fonts/' + family + '-LICENSE.txt',
+                source: readFileSync(
+                    'node_modules/@fontsource-variable/' + family + '/LICENSE',
+                    'utf8'
+                ),
+            });
+        }
+        // Start the route's critical requests before React mounts.
         let html = String(index.source);
+        index.source = html.replace(
+            '</head>',
+            '<link rel="preload" href="/coder.webp" as="image" fetchpriority="high" /></head>'
+        );
+        const life = Object.values(bundle).find(
+            (file) => file.type === 'chunk' && file.facadeModuleId?.endsWith('/Life/Life.jsx')
+        );
+        const headingFont = Object.keys(bundle).find((file) =>
+            file.startsWith('assets/caveat-latin-wght-normal-')
+        );
+        if (headingFont)
+            html = html.replace(
+                '</head>',
+                '<link rel="preload" href="/' +
+                    headingFont +
+                    '" as="font" type="font/woff2" crossorigin /></head>'
+            );
+        if (life) {
+            const hints = [
+                '<link rel="modulepreload" href="/' + life.fileName + '" />',
+                ...Array.from(
+                    life.viteMetadata?.importedCss ?? [],
+                    (file) => '<link rel="stylesheet" crossorigin href="/' + file + '" />'
+                ),
+            ];
+            html = html.replace('</head>', hints.join('\n') + '</head>');
+        }
         const replacements = [
             [/<title>.*?<\/title>/, '<title>Outside the Screen | Chung Shing</title>'],
             [

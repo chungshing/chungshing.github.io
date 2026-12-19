@@ -311,3 +311,16 @@ export function advance(s) {
         if (!s.hp[s.attacker]) s.finishAt = s.time;
     }
 }
+
+// Name, effect, time offset and horizontal alignment relative to the defeated character.
+export const finishers = {
+    sword: ['Final Cleave', 'heavy-cleave', 0.06, -22],
+    hammer: ['Fault Line', 'earth-stomp', 0.36, -31],
+    scythe: ['Last Reap', 'scythe-reap', 0.02, -22],
+    claw: ['Rending Strike', 'claw-swipe', 0, -19],
+    bow: ['Piercing Shot', 'arrow-shot', 0.63, -66],
+    elementalist: ['Starfall', 'smite', 0.4, 0],
+};
+export function finisher(state) {
+    return finishers[state.hp[0] ? state.weapon : 'elementalist'];
+}
