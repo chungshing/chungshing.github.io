@@ -388,6 +388,24 @@
     display: none;
 }
 
+.content-col .eyebrow {
+    color: #ffd473;
+}
+
+.content-col h2 {
+    font-weight: 650;
+}
+
+.content-col .subtitle {
+    font-style: italic;
+}
+
+.about-card p,
+.project-description,
+.journey-highlights {
+    color: #f6ebd2;
+}
+
 .content-col section {
     padding: 40px 0 0;
 }
@@ -414,7 +432,7 @@
 }
 
 .form-row label {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: var(--text-dim);
 }
 
@@ -491,8 +509,9 @@ section h2 {
 }
 
 .stack-group-label {
-    font-size: 0.78rem;
-    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent-amber-strong);
     text-transform: lowercase;
     letter-spacing: 0.06em;
     margin-bottom: 10px;
@@ -521,7 +540,7 @@ section h2 {
 
 .project-card h3 {
     font-size: 1.1rem;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 8px;
 }
 
@@ -748,7 +767,6 @@ html:has(dialog[open]) {
     margin-bottom: 14px;
     font-size: 1rem;
     line-height: 1.7;
-    color: var(--text-dim);
     font-weight: 400;
 }
 
@@ -789,7 +807,7 @@ html:has(dialog[open]) {
     margin-left: 12px;
     font-family: 'Caveat', cursive;
     font-size: 1.15rem;
-    color: var(--accent-amber);
+    color: #ffd473;
     transform: rotate(-1.5deg);
     display: grid;
     width: fit-content;
@@ -843,6 +861,10 @@ html:has(dialog[open]) {
     margin: 0 0 6px;
 }
 
+[data-journey='education'] .journey-card {
+    background-color: #504636;
+}
+
 [data-journey='education'] .project-note {
     color: var(--accent-amber);
 }
@@ -852,7 +874,8 @@ html:has(dialog[open]) {
 }
 
 .journey-org {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--text-dim);
     margin-bottom: 8px;
 }
@@ -870,7 +893,6 @@ html:has(dialog[open]) {
     flex-direction: column;
     gap: 8px;
     font-size: 0.9rem;
-    color: var(--text-dim);
 }
 
 .journey-highlights li {
@@ -889,10 +911,6 @@ html:has(dialog[open]) {
 
 .card strong {
     font-weight: 700;
-}
-
-.about-card p {
-    color: var(--text-dim);
 }
 
 /* responsive: stack vertically, page scrolls normally */
