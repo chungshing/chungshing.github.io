@@ -473,6 +473,11 @@ section h2 {
     border: none;
 }
 
+.stack-grid i {
+    display: inline-block;
+    width: 1em;
+}
+
 .stack-grid {
     display: flex;
     flex-wrap: wrap;

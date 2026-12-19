@@ -25,16 +25,13 @@ const lifePage = {
         }
         // Start the route's critical requests before React mounts.
         let html = String(index.source);
-        index.source = html.replace(
-            '</head>',
-            '<link rel="preload" href="/coder.webp" as="image" fetchpriority="high" /></head>'
-        );
+
         const life = Object.values(bundle).find(
             (file) => file.type === 'chunk' && file.facadeModuleId?.endsWith('/Life/Life.jsx')
         );
         // Both faces are visible in the Life intro before the visitor scrolls.
         const fonts = Object.keys(bundle).filter((file) =>
-            /^assets\/(caveat|lora)-latin-wght-normal-/.test(file)
+            /^assets\/(caveat|lora|fira-code)-latin-wght-normal-/.test(file)
         );
         const preloads = fonts.map(
             (file) =>
@@ -42,7 +39,15 @@ const lifePage = {
                 file +
                 '" as="font" type="font/woff2" crossorigin />'
         );
-        html = html.replace('<head>', '<head>' + preloads.join('\n'));
+        index.source = html.replace(
+            '<head>',
+            '<head><link rel="preload" href="/coder.webp" as="image" fetchpriority="high" />' +
+                preloads.join('\n')
+        );
+        html = html.replace(
+            '<head>',
+            '<head>' + preloads.filter((link) => !link.includes('fira-code')).join('\n')
+        );
         if (life) {
             const hints = [
                 '<link rel="modulepreload" href="/' + life.fileName + '" />',
