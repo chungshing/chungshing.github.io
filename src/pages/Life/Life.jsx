@@ -1,5 +1,5 @@
 import { LifeIntro, doodle } from './LifeIntro.jsx';
-import { PiixPal } from 'piixpal/react';
+import usePals from '../../lib/usePals.js';
 import {
     lazy,
     Suspense,
@@ -12,7 +12,7 @@ import {
 } from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { Link } from '../../lib/router.jsx';
-import { ASSETS, palScript } from '../../data/site.js';
+import { ASSETS } from '../../data/site.js';
 import { HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
 import './life.css';
 const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
@@ -539,6 +539,7 @@ export default function Life() {
             window.removeEventListener('resize', show);
         };
     }, [showPals]);
+    const palsReady = usePals(showPals);
     const [expanded, setExpanded] = useState(false);
     const [overflowing, setOverflowing] = useState(true);
     const clipRef = useRef(null);
@@ -773,7 +774,7 @@ export default function Life() {
                     <Reveal>
                         <p className='lf-bye'>
                             that’s the tour.
-                            {showPals && <PiixPal pal='capy' src={palScript('capy')} at={0.06} />}
+                            {palsReady && <piix-pal pal='capy' at={0.06} />}
                         </p>
                         <div className='lf-doodles'>
                             <svg
@@ -815,15 +816,7 @@ export default function Life() {
             </main>
 
             <div id='lf-progress' className='lf-progress' aria-hidden='true' />
-            {showPals && (
-                <PiixPal
-                    pal='scrolly'
-                    src={palScript('scrolly')}
-                    side='top'
-                    color='#4F8F8B'
-                    box='#lf-progress'
-                />
-            )}
+            {palsReady && <piix-pal pal='scrolly' side='top' color='#4F8F8B' box='#lf-progress' />}
 
             <SiteFooter motto='wander · eat · listen · repeat' fixed />
 

@@ -1,7 +1,7 @@
 import { ArrowRight, Github, Linkedin, Mail } from 'lucide-react';
-import { PiixPal } from 'piixpal/react';
+import usePals from '../lib/usePals.js';
 import { useEffect, useState } from 'react';
-import { EMAIL, palScript } from '../data/site.js';
+import { EMAIL } from '../data/site.js';
 
 const PHRASES = ['coffee brewing...', 'late night debugging...', 'ideas becoming reality...'];
 
@@ -64,8 +64,10 @@ function HeroStatus({ reaction }) {
 }
 
 export default function HeroCard() {
+    const ready = usePals();
     const [reaction, setReaction] = useState('');
     useEffect(() => {
+        if (!ready) return;
         const cat = document.getElementById('desk-cat');
         let timer;
         let count = 0;
@@ -79,18 +81,27 @@ export default function HeroCard() {
             cat.removeEventListener('piix:poke', pet);
             clearTimeout(timer);
         };
-    }, []);
+    }, [ready]);
 
     return (
         <div className='hero-card'>
-            <button
-                type='button'
-                className='pet-button'
-                onClick={() => document.getElementById('desk-cat').poke?.()}
-            >
-                Pet the cat
-            </button>
-            <PiixPal id='desk-cat' pal='kitty' src={palScript('kitty')} edge='box' at={0.85} />
+            {ready && (
+                <>
+                    <button
+                        type='button'
+                        className='pet-button'
+                        onClick={() => {
+                            const cat = document.getElementById('desk-cat');
+                            cat.poke();
+                            // Piixpal only emits this event for pointer input.
+                            cat.dispatchEvent(new CustomEvent('piix:poke'));
+                        }}
+                    >
+                        Pet the cat
+                    </button>
+                    <piix-pal id='desk-cat' pal='kitty' edge='box' at='0.85' />
+                </>
+            )}
             <p className='eyebrow'>developer's corner</p>
             <h1 className='hero-name'>Chung Shing</h1>
             <p className='hero-role mono'>Software Engineer, Singapore</p>
