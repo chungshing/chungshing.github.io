@@ -68,9 +68,34 @@ const reactions = {
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (n) => Math.max(0, Math.min(100, n));
 
+// Draw each option once per cycle, avoiding a repeat at the boundary.
+function draw(options, remaining = [], last) {
+    const pool = remaining.length ? remaining : options;
+    const value = pick(pool.filter((item) => item !== last));
+    return [value, pool.filter((item) => item !== value)];
+}
 export function newMatch(previous) {
+    const [arena, arenas] = draw(
+        ['dusk', 'snow', 'ruins', 'castle'],
+        previous?.arenas,
+        previous?.arena
+    );
+    const [weapon, weapons] = draw(Object.keys(kits), previous?.weapons, previous?.weapon);
+    const [affinity, affinities] = draw(
+        spells.filter((name) => name !== 'meteor'),
+        previous?.affinities,
+        previous?.affinity
+    );
     return {
-        weapon: pick(Object.keys(kits).filter((name) => name !== previous)),
+        weapon,
+        weapons,
+        arena,
+        arenas,
+        affinity,
+        affinities,
+        champion: previous?.champion ?? null,
+        streak: previous?.streak ?? 0,
+        elapsed: 0,
         hp: [100, 100],
         mana: [40, 40],
         cooldowns: [{}, {}],
@@ -81,7 +106,7 @@ export function newMatch(previous) {
         attacker: Math.floor(Math.random() * 2),
         turn: 0,
         hit: Infinity,
-        deck: [],
+        deck: spells.filter((name) => name !== 'meteor'),
         lastSkill: null,
         damage: 0,
         critical: false,
@@ -114,7 +139,7 @@ function chooseMove(s) {
         cd.ultimate = 4;
     } else if (i) {
         if (!s.deck.length) s.deck = spells.filter((name) => name !== 'meteor');
-        move = pick(s.deck);
+        move = s.turn <= 2 && s.deck.includes(s.affinity) ? s.affinity : pick(s.deck);
         s.deck.splice(s.deck.indexOf(move), 1);
     } else {
         const skills = kit.slice(1, 3).filter((name) => !cd[name]);
@@ -146,6 +171,9 @@ function resolveKnockout(s) {
         // The revived character takes the next turn.
         s.attacker = 1 - fallen;
     } else {
+        const winner = 1 - fallen;
+        s.streak = s.champion === winner ? s.streak + 1 : 1;
+        s.champion = winner;
         s.move = 'death';
         s.duration = 1.85;
     }
@@ -153,7 +181,7 @@ function resolveKnockout(s) {
 
 function nextTurn(s) {
     if (s.move === 'death') {
-        Object.assign(s, newMatch(s.weapon));
+        Object.assign(s, newMatch(s));
         return;
     }
     if (s.turn && !s.stun) s.attacker = 1 - s.attacker;
@@ -267,6 +295,7 @@ function impact(s) {
 }
 
 export function advance(s) {
+    s.elapsed += 1 / 24;
     const finishing = s.time >= s.finishAt && s.time < s.finishAt + 0.18;
     s.time += (finishing ? 0.35 : (s.slowed ? 0.8 : 1) * (s.berserk ? 1.35 : 1)) / 24;
     if (s.time >= s.duration) {

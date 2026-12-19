@@ -1,11 +1,24 @@
+import { drawArena } from './arena.js';
 import { advance, newMatch, spells, arrows } from './battle.js';
 import { useEffect, useRef, useState } from 'react';
 
 const ink = '#302337';
-const teams = [
-    [ink, '#22505a', '#388f89', '#92e6cd', '#fff4cc'],
-    [ink, '#482859', '#8652a8', '#f5bb58', '#fff4cc'],
-];
+const outfit = (shadow, base, trim) => [ink, shadow, base, trim, '#fff4cc'];
+const fighters = {
+    sword: outfit('#22505a', '#388f89', '#92e6cd'),
+    hammer: outfit('#714331', '#c36b39', '#ffda7c'),
+    bow: outfit('#224732', '#558a4e', '#d1eb88'),
+    claw: outfit('#6e2548', '#c34b6d', '#ffac9c'),
+    scythe: outfit('#38365b', '#6364a5', '#bfcbff'),
+};
+const mages = {
+    'lightning-strike': outfit('#482859', '#8652a8', '#f5bb58'),
+    'blizzard-vortex': outfit('#253a70', '#4d8cbe', '#aeffff'),
+    'dark-explosion': outfit('#33234d', '#574274', '#f28fd5'),
+    'mana-burst': outfit('#533278', '#b053a3', '#ffc1eb'),
+    smite: outfit('#704b3d', '#c48a47', '#fff6bf'),
+    fireball: outfit('#792f3b', '#cb5136', '#ffbe68'),
+};
 const hood = [
     '   000000   ',
     '  01333220  ',
@@ -108,28 +121,7 @@ function paint(ctx, state, images) {
         ctx.fillStyle = c;
         ctx.fillRect(Math.round(x), Math.round(y), w, h);
     };
-    // A stepped horizon leaves the upper sky clear for the bars and spells.
-    for (const [x, y] of [
-        [4, 7],
-        [15, 3],
-        [27, 12],
-        [38, 5],
-        [51, 9],
-        [63, 1],
-        [77, 10],
-        [86, 4],
-        [105, 8],
-    ]) {
-        dot(x, y, '#ffd9b6');
-    }
-    for (let x = 0; x < 112; x += 2) {
-        const ridge = Math.round(23 + 4 * Math.sin(x * 0.17) + 2 * Math.cos(x * 0.34));
-        dot(x, ridge, '#584365', 2, 36 - ridge);
-        const hill = Math.round(29 + 3 * Math.cos(x * 0.13));
-        dot(x, hill, '#382f50', 2, 36 - hill);
-    }
-    dot(0, 36, '#a27f88', 112, 1);
-    dot(0, 37, '#33293d', 112, 3);
+    drawArena(ctx, dot, state);
     const ramp = (start, duration) => Math.min(1, Math.max(0, (time - start) / duration));
     const swing = ramp(0.85, 0.16);
     const launch = Math.sin(Math.PI * ramp(1, 0.72));
@@ -173,7 +165,7 @@ function paint(ctx, state, images) {
     for (let i = 0; i < 2; i++) {
         const active = i === attacker;
         const dir = i ? -1 : 1;
-        const p = teams[i];
+        const p = i ? mages[state.affinity] : fighters[weapon];
         const step = Math.round(Math.sin(time * 18) * 2);
         const advance = storm
             ? active
@@ -274,6 +266,22 @@ function paint(ctx, state, images) {
                 if (v !== ' ') dot(c - 6, r - 17, p[v]);
             })
         );
+        if (!i) {
+            if (weapon === 'hammer') {
+                dot(-6, -17, p[3], 12, 2);
+                for (const x of [-7, 5]) dot(x, -11, p[2], 3, 4);
+            } else if (weapon === 'bow') {
+                for (let k = 0; k < 7; k++) dot(-3 - k, -15 - k, p[3], 3, 2);
+            } else if (weapon === 'claw') {
+                for (const x of [-5, 2]) for (let k = 0; k < 4; k++) dot(x, -19 + k, p[2], k + 1);
+            } else if (weapon === 'scythe') {
+                dot(-4, -15, p[3], 8, 1);
+                dot(0, -17, p[3], 1, 4);
+            } else {
+                dot(-3, -20, p[3], 5, 3);
+                dot(-6, -19, p[2], 4, 2);
+            }
+        }
         if (i === 1) {
             // Pointed hat, flared robe and a crystal staff that lifts as the mage casts.
             for (let row = 0; row < 8; row++) {
@@ -281,6 +289,17 @@ function paint(ctx, state, images) {
                 const left = -7 + Math.floor(row / 2);
                 dot(left, -24 + row, ink, width + 2);
                 dot(left + 1, -24 + row, p[row === 7 ? 3 : 2], width);
+            }
+            if (state.affinity === 'smite') {
+                dot(-6, -26, p[3], 11);
+                dot(-7, -25, p[3]);
+                dot(5, -25, p[3]);
+            } else if (state.affinity === 'dark-explosion' || state.affinity === 'fireball') {
+                for (const x of [-7, 4])
+                    for (let j = 0; j < 5; j++) dot(x, -21 + j, p[3], 1 + Math.floor(j / 2));
+            } else {
+                dot(-2, -20, p[3], 2, 4);
+                dot(-3, -19, p[3], 4, 2);
             }
             dot(-9, -16, ink, 18, 2);
             dot(-7, -15, p[2], 14);
@@ -561,6 +580,7 @@ export default function PixelBattle() {
     const [tone, setTone] = useState('');
     const [left, setLeft] = useState('');
     const [right, setRight] = useState('');
+    const [streak, setStreak] = useState(0);
     const [winner, setWinner] = useState('');
     useEffect(() => {
         if (window.location.hash === '#pixel-battle')
@@ -594,6 +614,7 @@ export default function PixelBattle() {
                     state.time < state.hit + 0.7;
                 setLabel(ended ? 'KO' : critical ? 'CRIT' : 'VS');
                 setCaption(battleTitle(state));
+                setStreak(state.champion === 0 ? -state.streak : state.streak);
                 setTone(
                     ended
                         ? ''
@@ -629,6 +650,18 @@ export default function PixelBattle() {
             title={paused ? 'Resume battle' : 'Pause battle'}
             onClick={() => setPaused(!paused)}
         >
+            {streak !== 0 && (
+                <span
+                    className='lf-streak'
+                    data-side={streak < 0 ? 'fighter' : 'mage'}
+                    aria-hidden='true'
+                >
+                    <svg width='16' height='12' viewBox='0 0 16 12' fill='currentColor'>
+                        <path d='M0 1h2v2h2v2h2V3h1V0h2v3h1v2h2V3h2V1h2v5h-1v3H1V6H0zM1 10h14v2H1z' />
+                    </svg>
+                    {Math.abs(streak)}
+                </span>
+            )}
             <span aria-hidden='true' className='lf-duel-caption' data-tone={tone}>
                 {caption}
             </span>
