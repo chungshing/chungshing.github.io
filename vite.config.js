@@ -1,14 +1,63 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { LifeShell } from './src/pages/Life/LifeIntro.jsx';
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const lifePage = {
     name: 'life-page',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_, bundle) {
         const index = bundle['index.html'];
-        if (!index || index.type !== 'asset') return;
+        if (!index || index.type !== 'asset') throw new Error('Missing index.html for Life page');
 
+        for (const family of ['caveat', 'fira-code', 'lora']) {
+            this.emitFile({
+                type: 'asset',
+                fileName: 'fonts/' + family + '-LICENSE.txt',
+                source: readFileSync(
+                    'node_modules/@fontsource-variable/' + family + '/LICENSE',
+                    'utf8'
+                ),
+            });
+        }
+        // Start the route's critical requests before React mounts.
         let html = String(index.source);
+
+        const life = Object.values(bundle).find(
+            (file) => file.type === 'chunk' && file.facadeModuleId?.endsWith('/Life/Life.jsx')
+        );
+        // Both faces are visible in the Life intro before the visitor scrolls.
+        const fonts = Object.keys(bundle).filter((file) =>
+            /^assets\/(caveat|lora|fira-code)-latin-wght-normal-/.test(file)
+        );
+        const preloads = fonts.map(
+            (file) =>
+                '<link rel="preload" href="/' +
+                file +
+                '" as="font" type="font/woff2" crossorigin />'
+        );
+        index.source = html.replace(
+            '<head>',
+            '<head><link rel="preload" href="/coder.webp" as="image" fetchpriority="high" />' +
+                preloads.join('\n')
+        );
+        html = html.replace(
+            '<head>',
+            '<head>' + preloads.filter((link) => !link.includes('fira-code')).join('\n')
+        );
+        if (life) {
+            const hints = [
+                '<link rel="modulepreload" href="/' + life.fileName + '" />',
+                ...Array.from(
+                    life.viteMetadata?.importedCss ?? [],
+                    (file) => '<link rel="stylesheet" crossorigin href="/' + file + '" />'
+                ),
+            ];
+            html = html.replace('</head>', hints.join('\n') + '</head>');
+        }
         const replacements = [
             [/<title>.*?<\/title>/, '<title>Outside the Screen | Chung Shing</title>'],
             [
@@ -33,7 +82,7 @@ const lifePage = {
             ],
             [
                 /<div id="root">[\s\S]*?<\/div>/,
-                '<div id="root"><main><h1>Outside the Screen</h1><p>A little corner for the places I’ve been, things I’ve enjoyed, and moments worth keeping. Loading page…</p></main></div>',
+                '<div id="root">' + renderToStaticMarkup(createElement(LifeShell)) + '</div>',
             ],
         ];
 

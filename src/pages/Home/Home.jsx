@@ -13,6 +13,26 @@ import leaves from './leaves.svg';
 import './home.css';
 
 export default function Home() {
+    const toolboxRef = useRef(null);
+    const [loadIcons, setLoadIcons] = useState(false);
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) {
+            setLoadIcons(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setLoadIcons(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '600px 0px' }
+        );
+        observer.observe(toolboxRef.current);
+        return () => observer.disconnect();
+    }, []);
+
     const contentRef = useRef(null);
     const [journeyTab, setJourneyTab] = useState('experience');
     const dialog = useRef(null);
@@ -228,7 +248,13 @@ export default function Home() {
 
                         <hr className='section-divider' />
 
-                        <section id='skills'>
+                        <section id='skills' ref={toolboxRef}>
+                            {loadIcons && (
+                                <link
+                                    rel='stylesheet'
+                                    href='https://cdnjs.cloudflare.com/ajax/libs/devicon/2.16.0/devicon.min.css'
+                                />
+                            )}
                             <p className='eyebrow'>on the desk</p>
                             <h2>Toolbox</h2>
                             <p className='subtitle'>Tools I reach for.</p>
@@ -239,7 +265,8 @@ export default function Home() {
                                         <div className='stack-grid'>
                                             {tools.map((t) => (
                                                 <span className='tag' key={t.name}>
-                                                    <i className={t.icon}></i> {t.name}
+                                                    <i aria-hidden='true' className={t.icon}></i>{' '}
+                                                    {t.name}
                                                 </span>
                                             ))}
                                         </div>

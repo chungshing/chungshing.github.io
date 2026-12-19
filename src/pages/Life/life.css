@@ -29,6 +29,7 @@ html.life-route body {
     --bg: #e9ddc3;
     --ink: #3a2819;
     --soft: #6f5a45;
+    --stamp-ink: #59462f;
     --accent: #3d8176;
     --accent-text: #2f6b60;
     --sf-border: var(--tan);
@@ -460,7 +461,7 @@ html.life-route body {
 }
 .life .lf-back {
     margin: 0.6rem auto;
-    color: var(--soft);
+    color: var(--stamp-ink);
 }
 
 /* reveal */
@@ -559,6 +560,11 @@ html.life-route body {
 }
 
 @media (max-width: 760px) {
+    .life .lf-hero > .lf-rv {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
     .life .lf-hero {
         display: block;
         padding-top: 3rem;
@@ -826,7 +832,7 @@ html.life-route body {
     height: 54px;
     border: 1px dashed #796954;
     border-radius: 44%;
-    color: #685742;
+    color: var(--stamp-ink);
     font:
         500 9px/1.2 'Fira Code',
         monospace;
@@ -893,4 +899,162 @@ html.life-route body {
     .life .lf-passport .lf-hand {
         width: 100%;
     }
+}
+
+.life .lf-battle {
+    display: none;
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .life .lf-battle {
+        display: block;
+        width: 352px;
+        margin: 2.5rem auto 0;
+        padding: 0 5px;
+        border: 3px solid #493734;
+        border-radius: 14px;
+        background: #241f32;
+        box-shadow:
+            0 4px 0 #805d45,
+            0 9px 15px #42251235;
+        color: #fff1da;
+        font:
+            700 15px/1.2 'Fira Code',
+            monospace;
+        text-align: center;
+        cursor: pointer;
+    }
+    .lf-arena {
+        display: block;
+        position: relative;
+        background: linear-gradient(#241f32 18%, #40345b 44%, #b9747d 87%);
+    }
+    .lf-battle canvas {
+        display: block;
+        width: 336px;
+        image-rendering: pixelated;
+    }
+    .lf-duel-caption {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        text-transform: capitalize;
+        color: #a1f1dc;
+        gap: 10px;
+    }
+    .lf-duel-caption[data-tone='bolt'] {
+        color: #fff28f;
+    }
+    .lf-duel-caption[data-tone='earth'] {
+        color: #ffc693;
+    }
+    .lf-duel-caption[data-tone='fire'],
+    .lf-duel-effects [data-effect='burn'],
+    .lf-duel-effects [data-effect='bleed'] {
+        color: #ff9b78;
+    }
+    .lf-duel-caption[data-tone='ice'],
+    .lf-duel-effects [data-effect='frozen'],
+    .lf-duel-effects [data-effect='slowed'] {
+        color: #92deff;
+    }
+    .lf-duel-caption[data-tone='shadow'] {
+        color: #d4acff;
+    }
+    .lf-duel-caption[data-tone='arcane'] {
+        color: #ffb2ea;
+    }
+    .lf-duel-caption[data-tone='holy'] {
+        color: #fff3cd;
+    }
+    .lf-duel-caption[data-tone='ultimate'] {
+        color: #ffd269;
+        text-shadow: 0 0 10px #ffad3d80;
+    }
+    .lf-duel-caption[data-tone='ultimate']::before,
+    .lf-duel-caption[data-tone='ultimate']::after {
+        content: '✦';
+    }
+    .lf-duel-label,
+    .lf-duel-winner {
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+    }
+    .lf-duel-label {
+        top: 10%;
+    }
+    .lf-duel-label[data-label='CRIT'],
+    .lf-duel-label[data-label='KO'] {
+        color: #ffae73;
+    }
+    .lf-duel-winner {
+        top: 55%;
+        padding: 5px 8px;
+        background: #241f32;
+        border-block: 1px solid #f4c67b;
+        color: #ffd269;
+    }
+    .lf-duel-effects {
+        height: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #ffd59c;
+    }
+    .lf-duel-effects span {
+        line-height: 20px;
+        width: 41%;
+    }
+}
+
+.lf-streak {
+    position: absolute;
+    top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #ffd269;
+    font-size: 13px;
+}
+.lf-streak[data-side='fighter'] {
+    left: 12px;
+}
+.lf-streak[data-side='mage'] {
+    right: 12px;
+}
+
+.life .lf-duel-toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    color: #fff1da;
+    background: transparent;
+    border: none;
+    border-radius: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.lf-duel-toggle span {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    line-height: 20px;
+    opacity: 0;
+}
+.lf-duel-toggle:hover span,
+.lf-duel-toggle:focus-visible span,
+.lf-duel-toggle[aria-label^='Resume'] span {
+    opacity: 1;
+}
+.life .lf-duel-toggle:focus-visible {
+    outline: 3px solid #245c55;
+    outline-offset: 7px;
 }

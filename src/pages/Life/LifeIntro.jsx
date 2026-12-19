@@ -1,0 +1,49 @@
+import React from 'react';
+export const doodle = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+};
+
+export const LifeIntro = React.forwardRef(function LifeIntro(props, heroRef) {
+    return (
+        <div ref={heroRef} className='lf-rv'>
+            <span className='lf-hand lf-note'>hi, you made it past the résumé :)</span>
+            <h1>
+                outside
+                <br />
+                the <i>screen</i>
+            </h1>
+            <p>
+                A little corner for the places I’ve been, things I’ve enjoyed and moments worth
+                keeping. Some travel memories, a bit of music, good coffee and whatever else finds
+                its way here. Pull up a chair.
+            </p>
+            <p className='lf-daynote'>
+                <svg width='38' height='38' viewBox='0 0 40 40' {...doodle} aria-hidden='true'>
+                    <circle cx='20' cy='20' r='7' />
+                    <path d='M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5' />
+                </svg>
+                <span className='lf-hand'>
+                    bright on purpose: the portfolio is the night desk, this is the daylight.
+                </span>
+            </p>
+        </div>
+    );
+});
+
+// Render the same intro at build time, before the route bundle is ready.
+export function LifeShell() {
+    return (
+        <div className='life'>
+            <main>
+                <header className='lf-wrap lf-hero'>
+                    <LifeIntro />
+                    <div className='lf-stack' aria-hidden='true' />
+                </header>
+            </main>
+        </div>
+    );
+}
