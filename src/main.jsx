@@ -1,3 +1,4 @@
+import { LifeShell } from './pages/Life/LifeIntro.jsx';
 import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import LofiBar from './components/LofiBar.jsx';
@@ -17,7 +18,7 @@ function Root() {
     return (
         <>
             {isLifePath(path) ? (
-                <Suspense fallback={null}>
+                <Suspense fallback={<LifeShell />}>
                     <Life />
                 </Suspense>
             ) : (

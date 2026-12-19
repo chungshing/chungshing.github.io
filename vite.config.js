@@ -1,3 +1,6 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { LifeShell } from './src/pages/Life/LifeIntro.jsx';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -29,16 +32,17 @@ const lifePage = {
         const life = Object.values(bundle).find(
             (file) => file.type === 'chunk' && file.facadeModuleId?.endsWith('/Life/Life.jsx')
         );
-        const headingFont = Object.keys(bundle).find((file) =>
-            file.startsWith('assets/caveat-latin-wght-normal-')
+        // Both faces are visible in the Life intro before the visitor scrolls.
+        const fonts = Object.keys(bundle).filter((file) =>
+            /^assets\/(caveat|lora)-latin-wght-normal-/.test(file)
         );
-        if (headingFont)
-            html = html.replace(
-                '</head>',
+        const preloads = fonts.map(
+            (file) =>
                 '<link rel="preload" href="/' +
-                    headingFont +
-                    '" as="font" type="font/woff2" crossorigin /></head>'
-            );
+                file +
+                '" as="font" type="font/woff2" crossorigin />'
+        );
+        html = html.replace('<head>', '<head>' + preloads.join('\n'));
         if (life) {
             const hints = [
                 '<link rel="modulepreload" href="/' + life.fileName + '" />',
@@ -73,7 +77,7 @@ const lifePage = {
             ],
             [
                 /<div id="root">[\s\S]*?<\/div>/,
-                '<div id="root"><main><h1>Outside the Screen</h1><p>A little corner for the places I’ve been, things I’ve enjoyed, and moments worth keeping. Loading page…</p></main></div>',
+                '<div id="root">' + renderToStaticMarkup(createElement(LifeShell)) + '</div>',
             ],
         ];
 

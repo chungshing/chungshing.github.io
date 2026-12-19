@@ -1,11 +1,39 @@
+import { LifeIntro, doodle } from './LifeIntro.jsx';
 import { PiixPal } from 'piixpal/react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+    lazy,
+    Suspense,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { Link } from '../../lib/router.jsx';
 import { ASSETS, palScript } from '../../data/site.js';
 import { HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
 import './life.css';
-import PixelBattle from './PixelBattle.jsx';
+const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
+
+function DesktopBattle() {
+    const [enabled, setEnabled] = useState(false);
+    useEffect(() => {
+        const query = window.matchMedia(
+            '(min-width: 1000px) and (prefers-reduced-motion: no-preference)'
+        );
+        const sync = () => setEnabled(query.matches);
+        sync();
+        query.addEventListener('change', sync);
+        return () => query.removeEventListener('change', sync);
+    }, []);
+    return enabled ? (
+        <Suspense fallback={null}>
+            <PixelBattle />
+        </Suspense>
+    ) : null;
+}
 
 const WIDTHS = [240, 360, 480, 640, 800];
 
@@ -21,7 +49,7 @@ function fallbackToOriginal(event) {
     event.currentTarget.removeAttribute('srcset');
 }
 
-const GRID_SIZES = '(max-width: 760px) 46vw, (max-width: 1080px) 30vw, 330px';
+const GRID_SIZES = '(max-width: 659px) calc(50vw - 40px), (max-width: 1080px) 28vw, 310px';
 
 const TONES = [
     ['#A3A97C', '#66652F'],
@@ -88,7 +116,7 @@ function Reveal({ className = '', children }) {
     );
 }
 
-function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
+function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = true }) {
     const [natural, setNatural] = useState(null);
     const url = urlFor(item.src);
     const [a, b] = tone(index);
@@ -100,7 +128,7 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
             onClick={onOpen}
             aria-label={`Enlarge: ${item.alt || label(item)}`}
         >
-            {url && (
+            {url && load && (
                 <img
                     src={url}
                     srcSet={webpSources(url)}
@@ -109,6 +137,7 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES }) {
                     loading={eager ? 'eager' : 'lazy'}
                     decoding='async'
                     onLoad={(e) =>
+                        !item.crop &&
                         setNatural(
                             `${e.currentTarget.naturalWidth}/${e.currentTarget.naturalHeight}`
                         )
@@ -301,7 +330,7 @@ function Polaroids({ onOpen }) {
                         index={i}
                         onOpen={() => onOpen(HERO, i)}
                         eager
-                        sizes='(max-width: 760px) 55vw, 270px'
+                        sizes='(max-width: 760px) calc(50vw - 42px), (max-width: 1080px) 21vw, 214px'
                     />
                     <figcaption>{h.cap}</figcaption>
                 </figure>
@@ -496,22 +525,41 @@ function Cassette() {
     );
 }
 
-const doodle = {
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 2.2,
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-};
-
 export default function Life() {
-    const [cols, setCols] = useState(3);
+    const [cols, setCols] = useState(() => (window.innerWidth < 660 ? 2 : 3));
+    // On phones the scroll indicator and closing mascot can wait for the first scroll.
+    const [showPals, setShowPals] = useState(() => window.innerWidth > 760 || window.scrollY > 0);
+    useEffect(() => {
+        if (showPals) return;
+        const show = () => setShowPals(true);
+        window.addEventListener('scroll', show, { once: true, passive: true });
+        window.addEventListener('resize', show, { once: true });
+        return () => {
+            window.removeEventListener('scroll', show);
+            window.removeEventListener('resize', show);
+        };
+    }, [showPals]);
     const [expanded, setExpanded] = useState(false);
     const [overflowing, setOverflowing] = useState(true);
     const clipRef = useRef(null);
     const logRef = useRef(null);
     const [view, setView] = useState(null);
     const heroRef = useReveal();
+    const [loadGallery, setLoadGallery] = useState(false);
+    useEffect(() => {
+        // Native lazy loading can still fetch the full roll on the first screen.
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setLoadGallery(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '260px 0px' }
+        );
+        observer.observe(clipRef.current);
+        return () => observer.disconnect();
+    }, []);
 
     useLayoutEffect(() => {
         const html = document.documentElement;
@@ -603,35 +651,7 @@ export default function Life() {
         <div className='life'>
             <main>
                 <header className='lf-wrap lf-hero'>
-                    <div ref={heroRef} className='lf-rv'>
-                        <span className='lf-hand lf-note'>hi, you made it past the résumé :)</span>
-                        <h1>
-                            outside
-                            <br />
-                            the <i>screen</i>
-                        </h1>
-                        <p>
-                            A little corner for the places I’ve been, things I’ve enjoyed and
-                            moments worth keeping. Some travel memories, a bit of music, good coffee
-                            and whatever else finds its way here. Pull up a chair.
-                        </p>
-                        <p className='lf-daynote'>
-                            <svg
-                                width='38'
-                                height='38'
-                                viewBox='0 0 40 40'
-                                {...doodle}
-                                aria-hidden='true'
-                            >
-                                <circle cx='20' cy='20' r='7' />
-                                <path d='M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5' />
-                            </svg>
-                            <span className='lf-hand'>
-                                bright on purpose: the portfolio is the night desk, this is the
-                                daylight.
-                            </span>
-                        </p>
-                    </div>
+                    <LifeIntro ref={heroRef} />
                     <Polaroids onOpen={open} />
                 </header>
 
@@ -681,6 +701,7 @@ export default function Life() {
                                             )}
                                             <Photo
                                                 item={t}
+                                                load={loadGallery || expanded}
                                                 index={i}
                                                 onOpen={() => open(SORTED, i)}
                                             />
@@ -746,13 +767,13 @@ export default function Life() {
                     </Reveal>
                 </div>
 
-                <PixelBattle />
+                <DesktopBattle />
 
                 <div className='lf-foot'>
                     <Reveal>
                         <p className='lf-bye'>
                             that’s the tour.
-                            <PiixPal pal='capy' src={palScript('capy')} at={0.06} />
+                            {showPals && <PiixPal pal='capy' src={palScript('capy')} at={0.06} />}
                         </p>
                         <div className='lf-doodles'>
                             <svg
@@ -794,13 +815,15 @@ export default function Life() {
             </main>
 
             <div id='lf-progress' className='lf-progress' aria-hidden='true' />
-            <PiixPal
-                pal='scrolly'
-                src={palScript('scrolly')}
-                side='top'
-                color='#4F8F8B'
-                box='#lf-progress'
-            />
+            {showPals && (
+                <PiixPal
+                    pal='scrolly'
+                    src={palScript('scrolly')}
+                    side='top'
+                    color='#4F8F8B'
+                    box='#lf-progress'
+                />
+            )}
 
             <SiteFooter motto='wander · eat · listen · repeat' fixed />
 
