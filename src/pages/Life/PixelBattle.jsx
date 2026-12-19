@@ -25,6 +25,9 @@ const hood = [
 // Transparent sheets from patch-gg/pixelfx 5294518, rendered at 24 fps without actors.
 // Each entry stores frame dimensions, pivot and frame count. See public/pixelfx/LICENSE.txt.
 const sheets = {
+    resurrection: [48, 40, 24, 35, 116, 1],
+    'divine-shield': [44, 42, 22, 34, 58, 1.24],
+    rage: [40, 40, 20, 35, 29, 1.4],
     'sword-combo': [88, 50, 24, 43, 65, 1.15],
     'dash-strike': [124, 52, 22, 45, 56, 1.1],
     'ground-pound': [76, 51, 38, 42, 65, 1.1],
@@ -90,7 +93,8 @@ function finisher(state) {
 
 function paint(ctx, state, images) {
     const { time, move, weapon, hp } = state;
-    const idle = move === 'spawn' || move === 'death';
+    const revival = move === 'resurrection';
+    const idle = revival || move === 'spawn' || move === 'death';
     const lightning = move === 'lightning-strike';
     const ice = move === 'blizzard-vortex';
     const storm = spells.includes(move) && move !== 'fireball';
@@ -135,7 +139,12 @@ function paint(ctx, state, images) {
     const pos = [];
     for (let i = 0; i < 2; i++) {
         const left = i ? 68 : 2;
-        const health = move === 'spawn' ? 100 * ramp(0.45, 0.9) : hp[i];
+        const health =
+            revival && state.revived === i
+                ? hp[i] * ramp(0.32, 0.65)
+                : move === 'spawn'
+                  ? 100 * ramp(0.45, 0.9)
+                  : hp[i];
         const trail =
             !idle && time >= hit
                 ? health + (state.before[i] - health) * (1 - ramp(hit + 0.12, 0.4))
@@ -210,12 +219,39 @@ function paint(ctx, state, images) {
                 : 5 * Math.abs(Math.sin(12 * (time - 1))) * (ramp(0.98, 0.06) - ramp(1.5, 0.15));
         if (move === 'ground-pound' && active) lift = 15 * Math.sin(Math.PI * ramp(0.34, 0.66));
         if (state.blocked && !active && move !== 'dodge') lift = 0;
+        const victory = move === 'death';
+        if (victory)
+            lift = i
+                ? 4 + 2 * Math.sin(time * 5)
+                : 8 * Math.abs(Math.sin(Math.PI * 2 * ramp(0.2, 1)));
         const y = 36 - lift;
         dot(x - 10, 36, '#71402d38', 20, 2);
         dot(x - 6, 36, '#71402d44', 12);
         ctx.save();
+        if (!i && ['phantom-rush', 'dash-strike', 'sword-combo', 'dagger-flurry'].includes(move)) {
+            const trail = ramp(0.32, 0.48) - ramp(hit, 0.52);
+            for (let j = 2; j > 0; j--) {
+                ctx.globalAlpha = trail * (0.85 - j * 0.26);
+                const dx = x - j * 12 * trail;
+                hood.forEach((row, r) =>
+                    [...row].forEach((v, c) => {
+                        if (v !== ' ')
+                            dot(
+                                dx + c - 6,
+                                y + r - 17,
+                                v === '3' ? '#c3fbff' : v === '0' ? '#281949' : '#8364d5'
+                            );
+                    })
+                );
+                dot(dx - 5, y - 4, '#372453', 4, 4);
+                dot(dx + 2, y - 4, '#372453', 4, 4);
+                dot(dx - 13, y - 11, '#ac8ce2', 10, 2);
+            }
+            ctx.globalAlpha = 1;
+        }
         ctx.translate(Math.round(x), Math.round(y));
         ctx.scale(dir, 1);
+        if (revival && i === state.revived) ctx.globalAlpha = ramp(0.32, 0.45);
         if (move === 'spawn') ctx.globalAlpha = ramp(0.54, 0.75);
         if (upper && !active) ctx.rotate(launch * 0.65);
         const bob =
@@ -251,7 +287,11 @@ function paint(ctx, state, images) {
             dot(-6, -6, p[1], 12, 3);
             dot(-7, -3, ink, 14, 2);
             dot(-6, -3, p[3], 12);
-            const cast = active ? ramp(0.15, 0.52) - ramp(storm ? 1.65 : 1.05, 0.42) : 0;
+            const cast = victory
+                ? 1
+                : active
+                  ? ramp(0.15, 0.52) - ramp(storm ? 1.65 : 1.05, 0.42)
+                  : 0;
             const top = -17 - 6 * cast;
             const gem = ice ? '#6ae6ff' : lightning ? '#cfadff' : special ? '#ff743d' : p[3];
             dot(7, top, ink, 3, 17);
@@ -275,6 +315,7 @@ function paint(ctx, state, images) {
             angle = -0.8 + 1.3 * ramp(0.6, 0.3) - 2 * ramp(0.9, 0.14) + 0.7 * ramp(1.3, 0.4);
         if (move === 'sword-combo' && active)
             angle = -0.85 - 1.2 * Math.cos((time - 0.2) * 11) * dash;
+        if (victory) angle = -1.42 + Math.sin(time * 7) * 0.16;
         if (block) angle = -0.98 + 0.52 * dash;
         if (move === 'double-slash' && active) angle -= 1.7 * (ramp(1, 0.11) - ramp(1.15, 0.42));
         if (weapon === 'bow') {
@@ -318,6 +359,25 @@ function paint(ctx, state, images) {
         ctx.restore();
     }
     if (idle) {
+        if (revival)
+            drawEffect(
+                ctx,
+                images.resurrection,
+                'resurrection',
+                time * 1.68,
+                pos[state.revived],
+                1
+            );
+        if (move === 'death') {
+            const x = hp[0] ? pos[0] : pos[1];
+            for (let j = 0; j < 6; j++) {
+                const a = time * 3 + (j * Math.PI) / 3;
+                const xx = x + 15 * Math.cos(a),
+                    yy = 14 + 6 * Math.sin(a);
+                dot(xx - 1, yy, '#ffcf66', 3, 1);
+                dot(xx, yy - 1, '#fff3b4', 1, 3);
+            }
+        }
         if (move === 'spawn')
             for (const x of pos)
                 drawEffect(ctx, images['respawn-beam'], 'respawn-beam', time, x, 1);
@@ -337,6 +397,13 @@ function paint(ctx, state, images) {
         drawEffect(ctx, images['crit-hit'], 'crit-hit', time - hit, target, attacker ? -1 : 1);
     if (state.stun) drawEffect(ctx, images.stunned, 'stunned', time - hit - 0.18, target, 1);
     drawAttack();
+    if (state.berserk) fx('rage', time % 1.2, pos[0]);
+    if (state.manaShield) {
+        ctx.save();
+        ctx.globalAlpha = 1 - ramp(hit + 0.58, 0.36);
+        fx('divine-shield', time - hit + 0.15, pos[1]);
+        ctx.restore();
+    }
     const elapsed = time - hit;
     if (state.perfect && elapsed >= 0) {
         fx('parry', elapsed, target);
@@ -464,6 +531,7 @@ function paint(ctx, state, images) {
 }
 
 const tones = {
+    resurrection: 'ultimate',
     'lightning-strike': 'bolt',
     'earth-stomp': 'earth',
     'hammer-smash': 'earth',
@@ -477,6 +545,7 @@ const tones = {
     smite: 'holy',
 };
 function battleTitle(state) {
+    if (state.move === 'resurrection') return 'Resurrection';
     if (state.move === 'spawn' || state.move === 'death') return state.weapon + ' vs elementalist';
     if (state.time >= state.finishAt) return finisher(state)[0];
     if (state.perfect && state.time >= state.hit) return 'Perfect Parry';
@@ -533,7 +602,13 @@ export default function PixelBattle() {
                           : tones[state.move] || ''
                 );
                 for (const i of [0, 1]) {
-                    const status = ended ? '' : state.notices[i] || state.status[i]?.name || '';
+                    const status = ended
+                        ? ''
+                        : i === 1 && state.manaShield && state.time < state.hit + 0.72
+                          ? 'mana shield'
+                          : i === 0 && state.berserk && state.time < state.hit
+                            ? 'berserk'
+                            : state.notices[i] || state.status[i]?.name || '';
                     if (i === 0) setLeft(status);
                     else setRight(status);
                 }

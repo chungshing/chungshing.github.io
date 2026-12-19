@@ -89,6 +89,10 @@ export function newMatch(previous) {
         blocked: false,
         slowed: false,
         stun: false,
+        berserk: false,
+        shieldUsed: false,
+        manaShield: false,
+        revived: null,
         marks: [null, null],
         reaction: null,
         perfect: false,
@@ -126,6 +130,27 @@ function chooseMove(s) {
     return move;
 }
 
+function resolveKnockout(s) {
+    const fallen = s.hp.indexOf(0);
+    s.hit = s.finishAt = s.counterAt = Infinity;
+    s.berserk = s.stun = s.slowed = s.ultimate = s.critical = s.manaShield = false;
+    s.notices = ['', ''];
+    s.damage = null;
+    if (s.revived === null && Math.random() < 0.15) {
+        s.move = 'resurrection';
+        s.duration = 2.75;
+        s.revived = fallen;
+        s.hp[fallen] = 25;
+        s.status[fallen] = s.marks[fallen] = null;
+        s.notices[fallen] = '+25 HP';
+        // The revived character takes the next turn.
+        s.attacker = 1 - fallen;
+    } else {
+        s.move = 'death';
+        s.duration = 1.85;
+    }
+}
+
 function nextTurn(s) {
     if (s.move === 'death') {
         Object.assign(s, newMatch(s.weapon));
@@ -147,12 +172,9 @@ function nextTurn(s) {
         if (status.name === 'curse') s.notices[i] = 'cursed';
         if (--status.turns === 0) s.status[i] = null;
     }
-    if (s.hp.includes(0)) {
-        s.move = 'death';
-        s.duration = 1.85;
-        s.hit = Infinity;
-        return;
-    }
+    if (s.hp.includes(0)) return resolveKnockout(s);
+    s.berserk = i === 0 && s.hp[0] < 25;
+    s.manaShield = false;
     s.turn++;
     s.move = chooseMove(s);
     const guard = !s.ultimate && !s.stun && !s.cooldowns[target].shield && Math.random() < 0.2;
@@ -173,6 +195,7 @@ function nextTurn(s) {
             ? 0
             : 3
         : base + (s.critical ? 7 : 0) + (status?.name === 'curse' ? -5 : 0);
+    if (s.berserk && !guard) s.damage += 3;
     s.hit =
         arrows.includes(s.move) || ['fireball', 'dodge'].includes(s.move)
             ? 1.43
@@ -199,6 +222,18 @@ function impact(s) {
         s.counterAt = s.hit + 0.38;
         s.notices[target] = 'perfect parry';
     } else {
+        // Spend mana once, only on a hit that would bring the mage below 30 HP.
+        if (
+            target === 1 &&
+            !s.blocked &&
+            !s.shieldUsed &&
+            s.mana[1] >= 25 &&
+            s.hp[1] - s.damage < 30
+        ) {
+            s.shieldUsed = s.manaShield = true;
+            s.mana[1] -= 25;
+            s.damage = Math.max(0, s.damage - 7);
+        }
         s.hp[target] = clamp(s.hp[target] - s.damage);
         if (!s.hp[target]) s.finishAt = s.time;
     }
@@ -233,15 +268,11 @@ function impact(s) {
 
 export function advance(s) {
     const finishing = s.time >= s.finishAt && s.time < s.finishAt + 0.18;
-    s.time += (finishing ? 0.35 : s.slowed ? 0.8 : 1) / 24;
+    s.time += (finishing ? 0.35 : (s.slowed ? 0.8 : 1) * (s.berserk ? 1.35 : 1)) / 24;
     if (s.time >= s.duration) {
         s.time = 0;
-        if (s.hp.includes(0) && s.move !== 'death') {
-            s.finishAt = Infinity;
-            s.move = 'death';
-            s.duration = 1.85;
-            s.hit = Infinity;
-        } else nextTurn(s);
+        if (s.hp.includes(0) && s.move !== 'death') resolveKnockout(s);
+        else nextTurn(s);
     }
     if (s.time >= s.hit && s.damage !== null) impact(s);
     if (s.time >= s.counterAt) {
