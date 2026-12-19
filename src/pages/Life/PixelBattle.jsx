@@ -75,6 +75,19 @@ function drawEffect(ctx, image, move, elapsed, x, dir) {
     ctx.restore();
 }
 
+// Name, effect, time offset and horizontal alignment relative to the defeated character.
+const finishers = {
+    sword: ['Final Cleave', 'heavy-cleave', 0.06, -22],
+    hammer: ['Fault Line', 'earth-stomp', 0.36, -31],
+    scythe: ['Last Reap', 'scythe-reap', 0.02, -22],
+    claw: ['Rending Strike', 'claw-swipe', 0, -19],
+    bow: ['Piercing Shot', 'arrow-shot', 0.63, -66],
+    elementalist: ['Starfall', 'smite', 0.4, 0],
+};
+function finisher(state) {
+    return finishers[state.hp[0] ? state.weapon : 'elementalist'];
+}
+
 function paint(ctx, state, images) {
     const { time, move, weapon, hp } = state;
     const idle = move === 'spawn' || move === 'death';
@@ -319,79 +332,133 @@ function paint(ctx, state, images) {
     for (let i = 0; i < 2; i++) {
         if (state.status[i]?.name === 'burn') fx('burning', time % 1.2, pos[i]);
     }
-    if (ice && !state.blocked) fx('frozen', time - hit, target);
+    if (ice && !state.blocked && !state.reaction) fx('frozen', time - hit, target);
     if (state.critical)
         drawEffect(ctx, images['crit-hit'], 'crit-hit', time - hit, target, attacker ? -1 : 1);
     if (state.stun) drawEffect(ctx, images.stunned, 'stunned', time - hit - 0.18, target, 1);
-    if (arrow) {
-        fx('arrow-shot', time - 0.63, 23);
-        if (move === 'arrow-volley') {
-            for (const offset of [-5, 5]) {
-                ctx.save();
-                ctx.translate(0, offset);
-                fx('arrow-shot', time - 0.63 - offset * 0.024, 23);
-                ctx.restore();
+    drawAttack();
+    const elapsed = time - hit;
+    if (state.perfect && elapsed >= 0) {
+        fx('parry', elapsed, target);
+        if (elapsed < 0.38) {
+            for (let k = 0; k < 10; k++) {
+                const t = Math.max(0, elapsed / 0.38 - k * 0.028);
+                dot(
+                    target + (pos[attacker] - target) * t,
+                    25 - 13 * Math.sin(Math.PI * t),
+                    k < 3 ? '#fff8bb' : '#69fff1',
+                    k < 3 ? 3 : 1,
+                    2
+                );
             }
-        }
-        if (move === 'frost-shot' && !state.blocked) fx('frozen', time - hit, target);
-        if ((move === 'flame-shot' || move === 'frost-shot') && time > 1.18 && time < hit) {
-            dot(32 + (time - 1.18) * 245, 25, move === 'flame-shot' ? '#ff7133' : '#51c9ff', 6, 3);
-        }
-        return;
+        } else fx('crit-hit', elapsed - 0.38, pos[attacker], attacker ? 1 : -1);
     }
-    const p = [ink, '#843d43', '#d75c39', '#ffbc52', '#fff4cc'],
-        dir = attacker ? -1 : 1;
-    if (storm) {
+    if (state.reaction && elapsed < 0.7) {
+        const color = {
+            shatter: '#99eeff',
+            melt: '#ffdfbf',
+            overload: '#ff984e',
+            eclipse: '#d697ff',
+        }[state.reaction];
         ctx.save();
-        if (ice) ctx.globalAlpha = ramp(0.16, 0.24) * (1 - ramp(1.8, 0.36));
-        const elapsed = {
-            meteor: time - 0.38,
-            'dark-explosion': time * 1.84,
-            smite: time - 0.46,
-            'mana-burst': time - 0.78,
-            'lightning-strike': time - 0.24,
-            'blizzard-vortex': time - 0.16,
-        };
-        drawEffect(ctx, images[move], move, elapsed[move], 30, 1);
+        ctx.globalAlpha = 1 - elapsed / 0.7;
+        for (let k = 0; k < 20; k++) {
+            const a = (k * Math.PI) / 10;
+            const r = 4 + elapsed * (k % 2 ? 38 : 24);
+            const x = target + r * Math.cos(a);
+            const y =
+                state.reaction === 'melt'
+                    ? 24 - elapsed * 28 + Math.sin(a) * 5
+                    : 23 + r * Math.sin(a) * 0.68;
+            dot(x, y, k % 3 ? color : '#fff', 2, state.reaction === 'shatter' ? 4 : 2);
+        }
         ctx.restore();
-        return;
     }
-    if (!special) {
-        if (move === 'sword-combo') return fx(move, time - 0.275, 48);
-        if (move === 'dash-strike') return fx(move, time - 0.78, 22);
-        if (move === 'ground-pound') return fx(move, time - 0.38, 55);
-        if (move === 'earth-stomp') return fx(move, time - 0.51, 44);
-        if (move === 'soul-harvest') {
-            fx('scythe-reap', time - 0.86, 55);
-            return fx('dark-explosion', time * 1.84, 76);
-        }
-        if (move === 'phantom-rush') {
-            fx('dagger-flurry', time - 0.42, 55);
-            return fx('claw-swipe', time - 0.87, 55);
-        }
-        const start = block ? 1 : upper ? 0.924 : 0.84;
-        const origin = block ? 56 : upper ? 61 : 55;
-        drawEffect(ctx, images[move], move, time - start, origin, dir);
-        return;
+    if (time >= state.finishAt) {
+        const loser = hp.indexOf(0);
+        const age = time - state.finishAt;
+        const [, effect, offset, shift] = finisher(state);
+        fx(effect, age + offset, pos[loser] + shift);
     }
-    const dodge = move === 'dodge';
-    if (time >= 0.96 && time < (dodge ? 1.8 : hit)) {
-        const ball = pos[attacker] + dir * 140 * (time - 0.96);
-        for (let k = 0; k < 22; k++) {
-            const h = Math.ceil((22 - k) / 5);
-            dot(ball - dir * k, 26 - h + Math.sin(k * 0.6 + time * 40), p[2], 2, h * 2);
-            dot(ball - dir * k, 26 - h / 2, p[3], 2, h);
+
+    function drawAttack() {
+        if (arrow) {
+            fx('arrow-shot', time - 0.63, 23);
+            if (move === 'arrow-volley') {
+                for (const offset of [-5, 5]) {
+                    ctx.save();
+                    ctx.translate(0, offset);
+                    fx('arrow-shot', time - 0.63 - offset * 0.024, 23);
+                    ctx.restore();
+                }
+            }
+            if (move === 'frost-shot' && !state.blocked && !state.reaction)
+                fx('frozen', time - hit, target);
+            if ((move === 'flame-shot' || move === 'frost-shot') && time > 1.18 && time < hit) {
+                dot(
+                    32 + (time - 1.18) * 245,
+                    25,
+                    move === 'flame-shot' ? '#ff7133' : '#51c9ff',
+                    6,
+                    3
+                );
+            }
+            return;
         }
-        dot(ball - 2, 24, p[4], 5, 5);
-    }
-    if (dodge) return;
-    const burst = ramp(hit, 0.32);
-    if (burst > 0 && burst < 1) {
-        for (let k = 0; k < 14; k++) {
-            const radius = 4 + burst * (k % 2 ? 19 : 10);
-            const x = pos[1 - attacker] - dir * 5 + Math.cos(k * 2.4) * radius;
-            const y = 23 + Math.sin(k * 2.4) * radius * 0.68;
-            dot(x, y, p[(k % 3) + 2], Math.ceil(3 * (1 - burst)), 2);
+        const p = [ink, '#843d43', '#d75c39', '#ffbc52', '#fff4cc'],
+            dir = attacker ? -1 : 1;
+        if (storm) {
+            ctx.save();
+            if (ice) ctx.globalAlpha = ramp(0.16, 0.24) * (1 - ramp(1.8, 0.36));
+            const elapsed = {
+                meteor: time - 0.38,
+                'dark-explosion': time * 1.84,
+                smite: time - 0.46,
+                'mana-burst': time - 0.78,
+                'lightning-strike': time - 0.24,
+                'blizzard-vortex': time - 0.16,
+            };
+            drawEffect(ctx, images[move], move, elapsed[move], 30, 1);
+            ctx.restore();
+            return;
+        }
+        if (!special) {
+            if (move === 'sword-combo') return fx(move, time - 0.275, 48);
+            if (move === 'dash-strike') return fx(move, time - 0.78, 22);
+            if (move === 'ground-pound') return fx(move, time - 0.38, 55);
+            if (move === 'earth-stomp') return fx(move, time - 0.51, 44);
+            if (move === 'soul-harvest') {
+                fx('scythe-reap', time - 0.86, 55);
+                return fx('dark-explosion', time * 1.84, 76);
+            }
+            if (move === 'phantom-rush') {
+                fx('dagger-flurry', time - 0.42, 55);
+                return fx('claw-swipe', time - 0.87, 55);
+            }
+            const start = block ? 1 : upper ? 0.924 : 0.84;
+            const origin = block ? 56 : upper ? 61 : 55;
+            drawEffect(ctx, images[move], move, time - start, origin, dir);
+            return;
+        }
+        const dodge = move === 'dodge';
+        if (time >= 0.96 && time < (dodge ? 1.8 : hit)) {
+            const ball = pos[attacker] + dir * 140 * (time - 0.96);
+            for (let k = 0; k < 22; k++) {
+                const h = Math.ceil((22 - k) / 5);
+                dot(ball - dir * k, 26 - h + Math.sin(k * 0.6 + time * 40), p[2], 2, h * 2);
+                dot(ball - dir * k, 26 - h / 2, p[3], 2, h);
+            }
+            dot(ball - 2, 24, p[4], 5, 5);
+        }
+        if (dodge) return;
+        const burst = ramp(hit, 0.32);
+        if (burst > 0 && burst < 1) {
+            for (let k = 0; k < 14; k++) {
+                const radius = 4 + burst * (k % 2 ? 19 : 10);
+                const x = pos[1 - attacker] - dir * 5 + Math.cos(k * 2.4) * radius;
+                const y = 23 + Math.sin(k * 2.4) * radius * 0.68;
+                dot(x, y, p[(k % 3) + 2], Math.ceil(3 * (1 - burst)), 2);
+            }
         }
     }
 }
@@ -411,6 +478,9 @@ const tones = {
 };
 function battleTitle(state) {
     if (state.move === 'spawn' || state.move === 'death') return state.weapon + ' vs elementalist';
+    if (state.time >= state.finishAt) return finisher(state)[0];
+    if (state.perfect && state.time >= state.hit) return 'Perfect Parry';
+    if (state.reaction) return state.reaction;
     return state.move.replaceAll('-', ' ');
 }
 export default function PixelBattle() {
@@ -455,7 +525,13 @@ export default function PixelBattle() {
                     state.time < state.hit + 0.7;
                 setLabel(ended ? 'KO' : critical ? 'CRIT' : 'VS');
                 setCaption(battleTitle(state));
-                setTone(ended ? '' : state.ultimate ? 'ultimate' : tones[state.move] || '');
+                setTone(
+                    ended
+                        ? ''
+                        : state.ultimate || state.time >= state.finishAt
+                          ? 'ultimate'
+                          : tones[state.move] || ''
+                );
                 for (const i of [0, 1]) {
                     const status = ended ? '' : state.notices[i] || state.status[i]?.name || '';
                     if (i === 0) setLeft(status);

@@ -32,6 +32,39 @@ const effects = {
     'dagger-flurry': 'bleed',
     'phantom-rush': 'bleed',
 };
+// A mark lasts until the next incoming attack, independently of turn-based debuffs.
+const marks = {
+    'blizzard-vortex': 'ice',
+    'frost-shot': 'ice',
+    fireball: 'fire',
+    'flame-shot': 'fire',
+    meteor: 'fire',
+    'dark-explosion': 'shadow',
+    'scythe-reap': 'shadow',
+};
+const reactions = {
+    ice: {
+        'lightning-strike': 'shatter',
+        'arrow-shot': 'shatter',
+        'arrow-volley': 'shatter',
+        fireball: 'melt',
+        meteor: 'melt',
+        'flame-shot': 'melt',
+    },
+    fire: {
+        'blizzard-vortex': 'melt',
+        'frost-shot': 'melt',
+        'lightning-strike': 'overload',
+        'arrow-volley': 'overload',
+    },
+    shadow: {
+        smite: 'eclipse',
+        'mana-burst': 'eclipse',
+        'heavy-cleave': 'eclipse',
+        'soul-harvest': 'eclipse',
+    },
+};
+
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (n) => Math.max(0, Math.min(100, n));
 
@@ -56,6 +89,11 @@ export function newMatch(previous) {
         blocked: false,
         slowed: false,
         stun: false,
+        marks: [null, null],
+        reaction: null,
+        perfect: false,
+        counterAt: Infinity,
+        finishAt: Infinity,
         notices: ['', ''],
     };
 }
@@ -119,9 +157,13 @@ function nextTurn(s) {
     s.move = chooseMove(s);
     const guard = !s.ultimate && !s.stun && !s.cooldowns[target].shield && Math.random() < 0.2;
     s.blocked = guard;
+    s.perfect = guard && Math.random() < 0.45;
+    s.reaction = null;
+    s.counterAt = Infinity;
     if (guard) s.cooldowns[target].shield = 2;
-    if (guard && s.move === 'fireball') s.move = 'dodge';
-    if (guard && !i && s.weapon !== 'bow' && s.move === kits[s.weapon][0]) s.move = 'parry';
+    if (guard && !s.perfect && s.move === 'fireball') s.move = 'dodge';
+    if (guard && !s.perfect && !i && s.weapon !== 'bow' && s.move === kits[s.weapon][0])
+        s.move = 'parry';
     s.critical = !guard && !s.ultimate && Math.random() < 0.2;
     s.stun = false;
     const bonus = i ? 0 : s.weapon === 'sword' ? 6 : s.weapon === 'bow' ? 4 : 2;
@@ -144,10 +186,30 @@ function nextTurn(s) {
 function impact(s) {
     const i = s.attacker,
         target = 1 - i;
-    s.hp[target] = clamp(s.hp[target] - s.damage);
+    const mark = s.marks[target];
+    s.marks[target] = null;
+    if (!s.blocked) {
+        s.reaction = reactions[mark]?.[s.move] ?? null;
+        if (s.reaction) {
+            s.damage += 6;
+            s.status[target] = null;
+        } else s.marks[target] = marks[s.move] ?? null;
+    }
+    if (s.perfect) {
+        s.counterAt = s.hit + 0.38;
+        s.notices[target] = 'perfect parry';
+    } else {
+        s.hp[target] = clamp(s.hp[target] - s.damage);
+        if (!s.hp[target]) s.finishAt = s.time;
+    }
     s.damage = null;
     if (!s.ultimate) s.mana[i] = clamp(s.mana[i] + (s.slowed ? 12 : i ? 24 : 32));
     s.mana[target] = clamp(s.mana[target] + 10);
+    if (s.perfect) return;
+    if (s.reaction) {
+        s.notices[target] = s.reaction + ' +6';
+        return;
+    }
     if (s.blocked) {
         s.notices[target] = ['dodge', 'parry'].includes(s.move) ? 'evaded' : 'shield block';
         return;
@@ -170,14 +232,22 @@ function impact(s) {
 }
 
 export function advance(s) {
-    s.time += (s.slowed ? 0.8 : 1) / 24;
+    const finishing = s.time >= s.finishAt && s.time < s.finishAt + 0.18;
+    s.time += (finishing ? 0.35 : s.slowed ? 0.8 : 1) / 24;
     if (s.time >= s.duration) {
         s.time = 0;
         if (s.hp.includes(0) && s.move !== 'death') {
+            s.finishAt = Infinity;
             s.move = 'death';
             s.duration = 1.85;
             s.hit = Infinity;
         } else nextTurn(s);
     }
     if (s.time >= s.hit && s.damage !== null) impact(s);
+    if (s.time >= s.counterAt) {
+        s.counterAt = Infinity;
+        s.hp[s.attacker] = clamp(s.hp[s.attacker] - 9);
+        s.notices[s.attacker] = 'reflected −9';
+        if (!s.hp[s.attacker]) s.finishAt = s.time;
+    }
 }
