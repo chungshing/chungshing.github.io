@@ -1,5 +1,14 @@
 export const EXPERIENCE = [
     {
+        role: 'Associate Developer',
+        company: 'Thoughtworks',
+        type: 'Full-time',
+        location: 'Singapore',
+        mode: 'Hybrid',
+        period: 'Jan 2027 — Present',
+        description: 'Building software and solving problems alongside cross-functional teams.',
+    },
+    {
         role: 'MES Software Engineer',
         company: 'STMicroelectronics',
         type: 'Internship',
