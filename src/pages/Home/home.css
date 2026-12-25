@@ -305,36 +305,63 @@
     border-color: rgba(214, 153, 54, 0.25);
 }
 
-/* spiral binding between hero column and content */
+/* spiral binding attached to the notebook's left edge */
 .spine {
     width: 28px;
     flex-shrink: 0;
-    margin: 52px 0 52px;
+    margin: 52px -36px 52px 36px;
     height: calc(100% - 104px);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-evenly;
     position: relative;
+    z-index: 2;
+    pointer-events: none;
 }
 
 .spine::before {
     content: '';
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 1px;
-    background: var(--border);
+    top: 12px;
+    bottom: 12px;
+    right: -8px;
+    width: 12px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #211710, #49382a 45%, #241a13);
+    box-shadow: 2px 0 5px #100a0759;
 }
 
 .spine-ring {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid var(--border);
+    position: relative;
+    width: 30px;
+    height: 10px;
+    margin-right: -17px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #40382f, #a69a83 28%, #655b4c 55%, #211c17 85%);
+    box-shadow: 0 2px 3px #100a0799;
     z-index: 1;
+}
+
+.spine-ring::before {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 10px;
+    height: 16px;
+    border-radius: 4px;
+    background: #211810;
+    box-shadow: inset 1px 2px 3px #100a07, 0 0 0 1px #a68b6259;
+    z-index: -1;
+}
+
+.spine-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
 }
 
 /* right: nav — same vertical span as the content box */
