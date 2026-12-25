@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pin } from 'lucide-react';
 
-const CURRENTLY = [
-    '→ looking for my next SWE role',
-    '→ exploring AI agents',
-    '→ chasing new ideas',
-    '→ thinking what to build next',
+const INTERESTS = [
+    '→ experimenting with AI agents & automation',
+    '→ building things people can actually use',
+    '→ gaming & following sports',
+    '→ travelling & taking photos',
 ];
 
 export default React.memo(function CoderCard() {
@@ -23,10 +23,10 @@ export default React.memo(function CoderCard() {
                 decoding='sync'
             />
 
-            <p className='coder-card-label mono'>currently</p>
+            <p className='coder-card-label mono'>interests</p>
 
-            <ul className='coder-card-list' tabIndex={0} aria-label='Currently working on'>
-                {CURRENTLY.map((line) => (
+            <ul className='coder-card-list' tabIndex={0} aria-label='Interests'>
+                {INTERESTS.map((line) => (
                     <li key={line} className='mono'>
                         {line}
                     </li>
