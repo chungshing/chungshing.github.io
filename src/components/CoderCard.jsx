@@ -3,7 +3,7 @@ import { Pin } from 'lucide-react';
 
 const INTERESTS = [
     '→ experimenting with AI agents & automation',
-    '→ building things people can actually use',
+    '→ building practical software',
     '→ gaming & following sports',
     '→ travelling & taking photos',
 ];
