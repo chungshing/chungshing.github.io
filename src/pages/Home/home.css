@@ -352,7 +352,9 @@
     height: 16px;
     border-radius: 4px;
     background: #211810;
-    box-shadow: inset 1px 2px 3px #100a07, 0 0 0 1px #a68b6259;
+    box-shadow:
+        inset 1px 2px 3px #100a07,
+        0 0 0 1px #a68b6259;
     z-index: -1;
 }
 
