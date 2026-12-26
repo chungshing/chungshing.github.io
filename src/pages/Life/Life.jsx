@@ -1,19 +1,10 @@
 import { LifeShell, doodle } from './LifeIntro.jsx';
 import usePals from '../../lib/usePals.js';
-import {
-    lazy,
-    Suspense,
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { Link } from '../../lib/router.jsx';
 import { ASSETS } from '../../data/site.js';
-import { HERO, LINKS, RECEIPT, TRACKS, TRIPS } from './content.js';
+import { COLLECTIONS, HERO, LINKS, RECEIPT, TRACKS } from './content.js';
 import './life.css';
 const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
 
@@ -49,6 +40,12 @@ function fallbackToOriginal(event) {
     event.currentTarget.removeAttribute('srcset');
 }
 
+const COLLECTION_PAGE_SIZE = 3;
+const collections = COLLECTIONS.map((collection) => ({
+    ...collection,
+    photos: collection.photos.map((photo) => ({ ...photo, date: collection.date })),
+})).sort((a, b) => b.month.localeCompare(a.month));
+
 const GRID_SIZES = '(max-width: 659px) calc(50vw - 40px), (max-width: 1080px) 28vw, 310px';
 
 const TONES = [
@@ -61,24 +58,6 @@ const TONES = [
 ];
 
 // Newest first by `date` ('Mar 2026'); ties keep the order in content.js. Year-only dates count as January.
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const when = (d = '') => {
-    const y = Number((d.match(/\d{4}/) || [0])[0]);
-    const m = MONTHS.indexOf(((d.match(/[A-Za-z]{3}/) || [''])[0] || '').toLowerCase());
-    return y * 12 + Math.max(m, 0);
-};
-const SORTED = TRIPS.map((t, i) => [t, i])
-    .sort((a, b) => when(b[0].date) - when(a[0].date) || a[1] - b[1])
-    .map(([t]) => t);
-
-// Rough card height (in column widths) used to drop each photo into the shortest column.
-const heightOf = (t) => {
-    const [a, b] = String(t.crop || t.ratio || '3/4')
-        .split('/')
-        .map(Number);
-    return b / a + 0.3;
-};
-
 const urlFor = (src) => {
     if (!src) return null;
     return /^https?:/.test(src) ? src : `${ASSETS}/life/${src}`;
@@ -116,7 +95,7 @@ function Reveal({ className = '', children }) {
     );
 }
 
-function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = true }) {
+function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = true, openLabel }) {
     const [natural, setNatural] = useState(null);
     const url = urlFor(item.src);
     const [a, b] = tone(index);
@@ -126,7 +105,7 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = 
             className='lf-ph'
             style={{ aspectRatio: item.crop || natural || item.ratio || '3/4', '--a': a, '--b': b }}
             onClick={onOpen}
-            aria-label={`Enlarge: ${item.alt || label(item)}`}
+            aria-label={openLabel || `Enlarge: ${item.alt || label(item)}`}
         >
             {url && load && (
                 <img
@@ -150,7 +129,11 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = 
 }
 
 const destinations = { SG: 'Singapore', JP: 'Japan', MY: 'Malaysia' };
-const countries = [...new Set(TRIPS.map((item) => item.country).filter(Boolean))];
+const countries = [
+    ...new Set(
+        COLLECTIONS.flatMap(({ photos }) => photos.map(({ country }) => country)).filter(Boolean)
+    ),
+];
 
 function Stamp({ code, collected }) {
     return (
@@ -188,7 +171,7 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
             className='lf-lb'
             onClose={onClose}
             onClick={(e) => e.target === ref.current && onClose()}
-            aria-label='Photo viewer'
+            aria-label={view?.title || 'Photo viewer'}
         >
             {item && (
                 <>
@@ -212,6 +195,11 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
                         )}
                     </div>
                     <p className='lf-lb-cap' role='status'>
+                        {view.title && view.list.length > 1 && (
+                            <span className='lf-slide-count'>
+                                {view.i + 1} / {view.list.length}
+                            </span>
+                        )}
                         {label(item)}
                     </p>
                     {view.list.length > 1 && (
@@ -526,7 +514,6 @@ function Cassette() {
 }
 
 export default function Life({ ready }) {
-    const [cols, setCols] = useState(() => (window.innerWidth < 660 ? 2 : 3));
     // On phones the scroll indicator and closing mascot can wait for the first scroll.
     const [showPals, setShowPals] = useState(() => window.innerWidth > 760 || window.scrollY > 0);
     useEffect(() => {
@@ -540,10 +527,9 @@ export default function Life({ ready }) {
         };
     }, [showPals]);
     const palsReady = usePals(showPals);
-    const [expanded, setExpanded] = useState(false);
-    const [overflowing, setOverflowing] = useState(true);
-    const clipRef = useRef(null);
-    const logRef = useRef(null);
+    const [category, setCategory] = useState('All');
+    const [visibleCount, setVisibleCount] = useState(COLLECTION_PAGE_SIZE);
+    const galleryRef = useRef(null);
     const [view, setView] = useState(null);
     const heroRef = useReveal();
     const [loadGallery, setLoadGallery] = useState(false);
@@ -559,7 +545,7 @@ export default function Life({ ready }) {
             },
             { rootMargin: '260px 0px' }
         );
-        observer.observe(clipRef.current);
+        observer.observe(galleryRef.current);
         return () => observer.disconnect();
     }, [ready]);
 
@@ -577,41 +563,6 @@ export default function Life({ ready }) {
             if (meta) meta.content = prevColor;
         };
     }, []);
-
-    useEffect(() => {
-        const el = logRef.current;
-        if (!el) return;
-        const ro = new ResizeObserver(([e]) => setCols(e.contentRect.width < 620 ? 2 : 3));
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, [ready]);
-
-    // Pinterest-style placement: each photo goes into the shortest column, in date order,
-    // so the first row reads left to right and so on down the page.
-    const columns = useMemo(() => {
-        const out = Array.from({ length: cols }, () => ({ h: 0, items: [] }));
-        SORTED.forEach((t, i) => {
-            const c = out.reduce((a, b) => (b.h < a.h ? b : a));
-            c.items.push([t, i]);
-            c.h += heightOf(t);
-        });
-        return out;
-    }, [cols]);
-
-    useEffect(() => {
-        const inner = logRef.current;
-        const clip = clipRef.current;
-        if (!inner || !clip || expanded) return;
-        const check = () => setOverflowing(clip.scrollHeight > clip.clientHeight + 8);
-        check();
-        const ro = new ResizeObserver(check);
-        ro.observe(inner);
-        window.addEventListener('resize', check);
-        return () => {
-            ro.disconnect();
-            window.removeEventListener('resize', check);
-        };
-    }, [expanded, ready]);
 
     const [stamps, setStamps] = useState(() => {
         try {
@@ -638,7 +589,7 @@ export default function Life({ ready }) {
         return () => clearTimeout(timer);
     }, [newStamp]);
 
-    const open = (list, i) => setView({ list, i });
+    const open = (list, i, title) => setView({ list, i, title });
     const nav = useCallback((d) => {
         setNewStamp(null);
         setView((v) => (v ? { ...v, i: (v.i + d + v.list.length) % v.list.length } : v));
@@ -647,7 +598,9 @@ export default function Life({ ready }) {
         setNewStamp(null);
         setView(null);
     }, []);
-    const rot = [-2, 1.5, -1, 2.5];
+    const filtered = collections.filter(
+        (collection) => category === 'All' || collection.category === category
+    );
 
     if (!ready) return <LifeShell heroRef={heroRef} />;
     return (
@@ -682,55 +635,55 @@ export default function Life({ ready }) {
                         ))}
                     </div>
                 </Reveal>
-                <div
-                    ref={clipRef}
-                    className={`lf-clip ${expanded ? '' : 'is-collapsed'} ${overflowing && !expanded ? 'is-clipped' : ''}`}
-                    onFocus={(e) => {
-                        if (expanded) return;
-                        const clip = clipRef.current.getBoundingClientRect();
-                        if (e.target.getBoundingClientRect().top > clip.bottom - 60)
-                            setExpanded(true);
-                    }}
-                >
-                    <div ref={logRef} className='lf-log'>
-                        {columns.map((col, ci) => (
-                            <div key={ci} className='lf-col'>
-                                {col.items.map(([t, i]) => (
-                                    <figure
-                                        key={`${t.src}-${i}`}
-                                        className='lf-pol'
-                                        style={{ '--rot': `${rot[i % 4]}deg` }}
-                                    >
-                                        <span className='lf-meta'>
-                                            {t.place} · {t.date}
-                                        </span>
-                                        {t.stamp && (
-                                            <span className='lf-stampc'>
-                                                {t.stamp}
-                                                <br />
-                                                {t.date.slice(-4)}
-                                            </span>
-                                        )}
-                                        <Photo
-                                            item={t}
-                                            load={loadGallery || expanded}
-                                            index={i}
-                                            onOpen={() => open(SORTED, i)}
-                                        />
-                                        <figcaption>{t.cap}</figcaption>
-                                    </figure>
-                                ))}
-                            </div>
+                <div className='lf-gallery' ref={galleryRef}>
+                    <div className='lf-filters' role='group' aria-label='Filter photo collections'>
+                        {['All', 'Travel', 'Events'].map((filter) => (
+                            <button
+                                type='button'
+                                key={filter}
+                                aria-pressed={category === filter}
+                                onClick={() => {
+                                    setCategory(filter);
+                                    setVisibleCount(COLLECTION_PAGE_SIZE);
+                                }}
+                            >
+                                {filter}
+                            </button>
                         ))}
                     </div>
+                    <div className='lf-collections'>
+                        {filtered
+                            .slice(0, visibleCount)
+                            .map(({ id, title, category, month, date, photos }, index) => (
+                                <article className='lf-collection' key={id}>
+                                    <Photo
+                                        item={{ ...photos[0], crop: '4/3' }}
+                                        index={index}
+                                        load={loadGallery}
+                                        openLabel={'Open ' + title + ' photo collection'}
+                                        onOpen={() => open(photos, 0, title)}
+                                    />
+                                    <div className='lf-collection-details'>
+                                        <h3>{title}</h3>
+                                        <p>
+                                            {category} · <time dateTime={month}>{date}</time>
+                                        </p>
+                                    </div>
+                                </article>
+                            ))}
+                    </div>
+                    {visibleCount < filtered.length && (
+                        <p className='lf-morewrap'>
+                            <button
+                                type='button'
+                                className='lf-more'
+                                onClick={() => setVisibleCount(visibleCount + COLLECTION_PAGE_SIZE)}
+                            >
+                                Older collections
+                            </button>
+                        </p>
+                    )}
                 </div>
-                {overflowing && !expanded && (
-                    <p className='lf-morewrap'>
-                        <button type='button' className='lf-more' onClick={() => setExpanded(true)}>
-                            more from the roll
-                        </button>
-                    </p>
-                )}
             </div>
 
             <div className='lf-wrap lf-sec'>

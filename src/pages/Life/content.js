@@ -11,101 +11,116 @@ export const HERO = [
     { src: 'hero-pizza.webp', cap: 'carb loading', ratio: '1/1', crop: '1/1' },
 ];
 
-// Postcards + camera roll, newest first. To add a photo, copy one line.
-//   src    image path (see above)
-//   country  two-letter passport code
-//   place  short place name           date  e.g. 'Mar 2026'
-//   cap    handwritten caption
-//   stamp  optional: 'JP' turns it into a stamped postcard
-//   ratio  optional: placeholder shape before the photo loads (default '3/4', i.e. phone portrait)
-//   crop   optional: force a shape, e.g. '1/1' or '3/2' (otherwise the photo keeps its own shape)
-//   alt    optional: screen-reader description (defaults to the caption)
-export const TRIPS = [
-    // December 2026
+// Each collection uses its first photo as the cover and slideshow opener.
+export const COLLECTIONS = [
     {
-        src: '2026-12-singapore-codex-meetup.webp',
-        place: 'Singapore',
-        country: 'SG',
+        id: 'codex-meetup',
+        title: 'Codex Community meetup',
+        category: 'Events',
+        month: '2026-12',
         date: 'Dec 2026',
-        cap: 'My first Codex Community meetup',
-        alt: 'Attendees in a lecture theatre watching a speaker present slides about early Codex meetups.',
-        crop: '3/2',
+        photos: [
+            {
+                src: '2026-12-singapore-codex-meetup.webp',
+                place: 'Singapore',
+                country: 'SG',
+                cap: 'My first Codex Community meetup',
+                alt: 'Attendees in a lecture theatre watching a speaker present slides about early Codex meetups.',
+                crop: '3/2',
+            },
+        ],
     },
-
-    // August 2026
     {
-        src: '2026-08-singapore-suits.webp',
-        place: 'Singapore',
-        country: 'SG',
+        id: 'singapore-reunion',
+        title: '2021 flashbacks',
+        category: 'Events',
+        month: '2026-08',
         date: 'Aug 2026',
-        cap: '2021 flashbacks',
+        photos: [
+            {
+                src: '2026-08-singapore-suits.webp',
+                place: 'Singapore',
+                country: 'SG',
+                cap: '2021 flashbacks',
+            },
+        ],
     },
-
-    // May 2026
     {
-        src: '2026-05-shiinamachi-porsche.webp',
-        place: 'Tokyo',
-        country: 'JP',
+        id: 'japan-may-2026',
+        title: 'Japan in May',
+        category: 'Travel',
+        month: '2026-05',
         date: 'May 2026',
-        cap: 'uonami fish bar, blue hour',
-        stamp: 'JP',
+        photos: [
+            {
+                src: '2026-05-shiinamachi-porsche.webp',
+                place: 'Tokyo',
+                country: 'JP',
+                cap: 'uonami fish bar, blue hour',
+            },
+            {
+                src: '2026-05-hiroshima-torii.webp',
+                place: 'Hiroshima',
+                country: 'JP',
+                cap: 'gate in the ocean, no big deal',
+                ratio: '9/16',
+            },
+            {
+                src: '2026-05-enoshima-sunset.webp',
+                place: 'Enoshima',
+                country: 'JP',
+                cap: 'golden hour melt',
+            },
+            {
+                src: '2026-05-omurice-burger.webp',
+                place: 'Japan',
+                country: 'JP',
+                cap: 'perfectly balanced yin and yang',
+            },
+        ],
     },
     {
-        src: '2026-05-hiroshima-torii.webp',
-        place: 'Hiroshima',
-        country: 'JP',
-        date: 'May 2026',
-        cap: 'gate in the ocean, no big deal',
-        ratio: '9/16',
-    },
-    {
-        src: '2026-05-enoshima-sunset.webp',
-        place: 'Enoshima',
-        country: 'JP',
-        date: 'May 2026',
-        cap: 'golden hour melt',
-    },
-    {
-        src: '2026-05-omurice-burger.webp',
-        place: 'Japan',
-        country: 'JP',
-        date: 'May 2026',
-        cap: 'perfectly balanced yin and yang',
-    },
-
-    // April 2025
-    {
-        src: '2025-04-himeji-castle.webp',
-        place: 'Himeji',
-        country: 'JP',
+        id: 'japan-april-2025',
+        title: 'Spring in Japan',
+        category: 'Travel',
+        month: '2025-04',
         date: 'Apr 2025',
-        cap: 'sakura season peak',
+        photos: [
+            {
+                src: '2025-04-himeji-castle.webp',
+                place: 'Himeji',
+                country: 'JP',
+                cap: 'sakura season peak',
+            },
+            {
+                src: '2025-04-kyoto-fushimi-inari.webp',
+                place: 'Kyoto',
+                country: 'JP',
+                cap: '10,000 gates, zero cardio left',
+            },
+            {
+                src: '2025-04-kyoto-kiyomizudera.webp',
+                place: 'Kyoto',
+                country: 'JP',
+                cap: 'main character sky',
+            },
+        ],
     },
     {
-        src: '2025-04-kyoto-fushimi-inari.webp',
-        place: 'Kyoto',
-        country: 'JP',
-        date: 'Apr 2025',
-        cap: '10,000 gates, zero cardio left',
-    },
-    {
-        src: '2025-04-kyoto-kiyomizudera.webp',
-        place: 'Kyoto',
-        country: 'JP',
-        date: 'Apr 2025',
-        cap: 'main character sky',
-        stamp: 'JP',
-    },
-
-    // August 2022
-    {
-        src: '2022-08-langkawi-skybridge.webp',
-        place: 'Langkawi',
-        country: 'MY',
+        id: 'langkawi-2022',
+        title: 'Langkawi',
+        category: 'Travel',
+        month: '2022-08',
         date: 'Aug 2022',
-        cap: 'paid for the view, got clouds',
-        stamp: 'MY',
-        ratio: '9/16',
+        photos: [
+            {
+                src: '2022-08-langkawi-skybridge.webp',
+                place: 'Langkawi',
+                country: 'MY',
+                cap: 'paid for the view, got clouds',
+                ratio: '9/16',
+            },
+        ],
     },
 ];
 
