@@ -271,13 +271,30 @@ html.life-route body {
 }
 .life .lf-collection {
     min-width: 0;
+    display: grid;
+    position: relative;
+    isolation: isolate;
+}
+.life .lf-collection[data-stacked]::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0 -6px;
+    z-index: -1;
+    background: #e9d8b5;
+    border: 1px solid #cdb88e;
+    border-radius: 5px;
+    box-shadow: 0 3px 7px var(--shadow);
+    transform: rotate(2.25deg);
+    pointer-events: none;
+}
+.life .lf-collection-front {
     background: #fbf5e6;
     color: #3a2819;
     border-radius: 5px;
     box-shadow: 0 5px 12px var(--shadow);
     padding: 0.55rem;
 }
-.life .lf-collection > .lf-ph {
+.life .lf-collection-front > .lf-ph {
     border-radius: 3px;
 }
 .life .lf-collection-details {

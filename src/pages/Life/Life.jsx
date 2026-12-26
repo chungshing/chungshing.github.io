@@ -698,19 +698,25 @@ export default function Life({ ready }) {
                         {filtered
                             .slice(0, visibleCount)
                             .map(({ id, title, category, month, date, photos }, index) => (
-                                <article className='lf-collection' key={id}>
-                                    <Photo
-                                        item={{ ...photos[0], crop: '4/3' }}
-                                        index={index}
-                                        load={loadGallery}
-                                        openLabel={'Open ' + title + ' photo collection'}
-                                        onOpen={() => open(photos, 0, title)}
-                                    />
-                                    <div className='lf-collection-details'>
-                                        <h3>{title}</h3>
-                                        <p>
-                                            {category} · <time dateTime={month}>{date}</time>
-                                        </p>
+                                <article
+                                    className='lf-collection'
+                                    data-stacked={photos.length > 1 || undefined}
+                                    key={id}
+                                >
+                                    <div className='lf-collection-front'>
+                                        <Photo
+                                            item={{ ...photos[0], crop: '4/3' }}
+                                            index={index}
+                                            load={loadGallery}
+                                            openLabel={'Open ' + title + ' photo collection'}
+                                            onOpen={() => open(photos, 0, title)}
+                                        />
+                                        <div className='lf-collection-details'>
+                                            <h3>{title}</h3>
+                                            <p>
+                                                {category} · <time dateTime={month}>{date}</time>
+                                            </p>
+                                        </div>
                                     </div>
                                 </article>
                             ))}
@@ -810,8 +816,8 @@ export default function Life({ ready }) {
                         </svg>
                     </div>
                     <p className='lf-back'>
-                        back to the <Link to={LINKS.portfolio}>café desk (portfolio)</Link> · say
-                        hi on{' '}
+                        back to the <Link to={LINKS.portfolio}>café desk (portfolio)</Link> · say hi
+                        on{' '}
                         <a href={LINKS.linkedin} target='_blank' rel='noopener noreferrer'>
                             LinkedIn
                         </a>
