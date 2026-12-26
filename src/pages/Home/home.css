@@ -307,6 +307,7 @@
 
 /* spiral binding attached to the notebook's left edge */
 .spine {
+    view-transition-name: notebook-binding;
     width: 28px;
     flex-shrink: 0;
     margin: 52px -36px 52px 36px;
@@ -1326,6 +1327,22 @@ html:has(.page.cafe) {
     pointer-events: none;
 }
 
+::view-transition-group(notebook-binding) {
+    /* Keep the rings in front of both sheets while the page turns. */
+    z-index: 1;
+    animation: none;
+    pointer-events: none;
+}
+
+::view-transition-old(notebook-binding) {
+    display: none;
+}
+
+::view-transition-new(notebook-binding) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
 ::view-transition-old(page-next),
 ::view-transition-new(page-back) {
     z-index: 2;
@@ -1370,10 +1387,8 @@ html:has(.page.cafe) {
 @keyframes reveal-sheet {
     from {
         filter: brightness(0.86);
-        transform: translateX(1.25%);
     }
     to {
         filter: brightness(1);
-        transform: translateX(0);
     }
 }
