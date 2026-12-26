@@ -19,13 +19,12 @@
     width: 320px;
     height: 64px;
     border: 0;
-    background: transparent;
+    background: var(--lofi-bg, var(--bg, #282828));
 
     transform: scale(0.8125);
     transform-origin: top left;
 
-    filter: var(--lofi-filter, none);
-    transition: filter 0.3s;
+    color-scheme: normal;
 }
 
 @media (max-width: 600px) {

@@ -73,7 +73,7 @@ function fallbackToOriginal(event) {
     event.currentTarget.removeAttribute('srcset');
 }
 
-const COLLECTION_PAGE_SIZE = 3;
+const compactGallery = window.matchMedia('(max-width: 760px)');
 const collections = COLLECTIONS.map((collection) => ({
     ...collection,
     photos: collection.photos.map((photo) => ({ ...photo, date: collection.date })),
@@ -561,7 +561,14 @@ export default function Life({ ready }) {
     }, [showPals]);
     const palsReady = usePals(showPals);
     const [category, setCategory] = useState('All');
-    const [visibleCount, setVisibleCount] = useState(COLLECTION_PAGE_SIZE);
+    const [compact, setCompact] = useState(compactGallery.matches);
+    const [pages, setPages] = useState(1);
+    const visibleCount = pages * (compact ? 4 : 3);
+    useEffect(() => {
+        const resize = (event) => setCompact(event.matches);
+        compactGallery.addEventListener('change', resize);
+        return () => compactGallery.removeEventListener('change', resize);
+    }, []);
     const galleryRef = useRef(null);
     const [view, setView] = useState(null);
     const heroRef = useReveal();
@@ -677,7 +684,7 @@ export default function Life({ ready }) {
                                 aria-pressed={category === filter}
                                 onClick={() => {
                                     setCategory(filter);
-                                    setVisibleCount(COLLECTION_PAGE_SIZE);
+                                    setPages(1);
                                 }}
                             >
                                 {filter}
@@ -710,7 +717,7 @@ export default function Life({ ready }) {
                             <button
                                 type='button'
                                 className='lf-more'
-                                onClick={() => setVisibleCount(visibleCount + COLLECTION_PAGE_SIZE)}
+                                onClick={() => setPages((count) => count + 1)}
                             >
                                 Older collections
                             </button>

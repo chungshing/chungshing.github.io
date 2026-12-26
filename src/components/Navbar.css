@@ -61,7 +61,18 @@
     color: var(--accent-amber);
 }
 
+.nav-short {
+    display: none;
+}
+
 @media (max-width: 900px) {
+    .nav-wide {
+        display: none;
+    }
+    .nav-short {
+        display: inline;
+    }
+
     .navbar-link--out {
         margin-top: 0;
         white-space: nowrap;

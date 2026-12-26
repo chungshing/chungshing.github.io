@@ -3,32 +3,16 @@ import { Link } from '../lib/router.jsx';
 import './Navbar.css';
 
 const LINKS = [
-    { id: 'about', label: 'About Me' },
+    { id: 'about', label: 'About Me', short: 'About' },
     { id: 'experience', label: 'Journey' },
-    { id: 'projects', label: 'Featured Work' },
+    { id: 'projects', label: 'Featured Work', short: 'Work' },
     { id: 'skills', label: 'Toolbox' },
-    { id: 'contact', label: "Let's Connect" },
+    { id: 'contact', label: "Let's Connect", short: 'Connect' },
 ];
 
 export default function Navbar({ scrollRef }) {
     const [active, setActive] = useState('about');
-    const navRef = useRef(null);
     const turn = useRef(null);
-
-    // On phones the nav is a horizontal strip: keep the active link scrolled into view.
-    useEffect(() => {
-        const nav = navRef.current;
-        if (active === 'about' && !nav?.scrollLeft) return;
-        const el = nav?.querySelector('.is-active');
-        if (!nav || !el || nav.scrollWidth <= nav.clientWidth + 2) return;
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const offset =
-            el.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
-        nav.scrollTo({
-            left: offset - (nav.clientWidth - el.offsetWidth) / 2,
-            behavior: reduced ? 'auto' : 'smooth',
-        });
-    }, [active]);
 
     useEffect(() => {
         const root = scrollRef?.current;
@@ -94,7 +78,7 @@ export default function Navbar({ scrollRef }) {
     };
 
     return (
-        <nav className='navbar' ref={navRef} aria-label='Main navigation'>
+        <nav className='navbar' aria-label='Main navigation'>
             {LINKS.map((l) => (
                 <button
                     key={l.id}
@@ -103,11 +87,19 @@ export default function Navbar({ scrollRef }) {
                     onClick={() => goTo(l.id)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >
-                    {l.label}
+                    {l.short ? (
+                        <>
+                            <span className='nav-wide'>{l.label}</span>
+                            <span className='nav-short'>{l.short}</span>
+                        </>
+                    ) : (
+                        l.label
+                    )}
                 </button>
             ))}
             <Link to='/life' className='mono navbar-link navbar-link--out'>
-                Outside the Screen →
+                <span className='nav-wide'>Outside the Screen →</span>
+                <span className='nav-short'>Life ↗</span>
             </Link>
         </nav>
     );

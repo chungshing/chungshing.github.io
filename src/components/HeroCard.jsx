@@ -1,6 +1,6 @@
-import { ArrowRight, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowRight, Github, Linkedin } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { EMAIL } from '../data/site.js';
+import { LINKEDIN } from '../data/site.js';
 
 const PHRASES = ['coffee brewing...', 'late night debugging...', 'ideas becoming reality...'];
 
@@ -40,11 +40,9 @@ const LINKS = [
     {
         icon: Linkedin,
         label: 'linkedin',
-        href: 'https://www.linkedin.com/in/chungshinglai/',
-        external: true,
+        href: LINKEDIN,
     },
-    { icon: Github, label: 'github', href: 'https://github.com/chungshing', external: true },
-    { icon: Mail, label: 'email', href: `mailto:${EMAIL}`, external: false },
+    { icon: Github, label: 'github', href: 'https://github.com/chungshing' },
 ];
 
 const reactions = ['prrr…', 'you found my spot ♡', 'five more minutes…'];
@@ -114,13 +112,13 @@ export default function HeroCard({ ready }) {
             </p>
             <HeroStatus reaction={reaction} />
             <div className='hero-links'>
-                {LINKS.map(({ icon: Icon, label, href, external }) => (
+                {LINKS.map(({ icon: Icon, label, href }) => (
                     <a
                         key={label}
                         className='hero-link-row'
                         href={href}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noreferrer' : undefined}
+                        target='_blank'
+                        rel='noreferrer'
                     >
                         <Icon size={15} strokeWidth={1.75} />
                         <span className='mono'>{label}</span>

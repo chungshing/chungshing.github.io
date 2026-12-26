@@ -30,10 +30,7 @@ function DreamTrips() {
                         <h3>{group}</h3>
                         <ul>
                             {trips.map((trip) => (
-                                <li key={trip}>
-                                    <span aria-hidden='true'>☐</span>
-                                    {trip}
-                                </li>
+                                <li key={trip}>{trip}</li>
                             ))}
                         </ul>
                     </div>

@@ -5,9 +5,8 @@ html.life-route {
     /* page still scrolls, but no scrollbar takes width: content centres on the full window, like the portfolio */
     scrollbar-width: none;
     -ms-overflow-style: none;
-    --lofi-bg: #e9ddc3;
+    --lofi-bg: #392c23;
     --lofi-border: #c9a57a;
-    --lofi-filter: invert(1) hue-rotate(-20deg) saturate(0.8);
 }
 html.life-route::-webkit-scrollbar,
 html.life-route body::-webkit-scrollbar {
@@ -40,7 +39,7 @@ html.life-route body {
     --tan: #c9a57a;
     --shadow: rgba(58, 40, 25, 0.28);
     min-height: 100vh;
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: calc(36px + env(safe-area-inset-top, 0px));
     padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     background-color: var(--bg);
     background-image:
@@ -469,8 +468,17 @@ html.life-route body {
     min-height: 2.25rem;
     font-size: 0.9rem;
 }
-.life .lf-dreams li span {
-    color: var(--accent-text);
+.life .lf-dreams li::before {
+    content: '';
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1.5px solid var(--accent-text);
+    border-radius: 20% 12% 25% 10%;
+    transform: rotate(-6deg);
+}
+
+.life .lf-dreams li:nth-child(even)::before {
+    transform: rotate(5deg);
 }
 .life .lf-dreams .lf-dream-note {
     margin: 0.6rem 0 0;
@@ -481,6 +489,11 @@ html.life-route body {
 }
 
 @media (max-width: 650px) {
+    .life .lf-globe-countries {
+        display: grid;
+        grid-template-columns: repeat(3, max-content);
+        justify-content: space-evenly;
+    }
     .life .lf-globe-layout {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -492,7 +505,8 @@ html.life-route body {
     right: 0;
     top: 0;
     height: 4px;
-    z-index: 40;
+    box-shadow: 0 18px 0 18px var(--bg);
+    z-index: 9;
     pointer-events: none;
 }
 

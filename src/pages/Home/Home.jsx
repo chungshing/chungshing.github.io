@@ -1,7 +1,8 @@
 import usePals from '../../lib/usePals.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import ContactForm from '../../components/ContactForm.jsx';
+import { ArrowUpRight } from 'lucide-react';
+import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
 import Navbar from '../../components/Navbar.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
@@ -416,12 +417,21 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='contact'>
-                        <p className='eyebrow'>leave a note</p>
                         <h2>Let's Connect</h2>
-                        <p className='subtitle'>Coffee's on me. Let's build something.</p>
-                        <div className='card'>
-                            <ContactForm />
-                        </div>
+                        <p className='contact-note'>
+                            What are you building these days?
+                            <br />
+                            Tell me on{' '}
+                            <a
+                                className='linkedin-contact'
+                                href={LINKEDIN}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                            >
+                                LinkedIn
+                                <ArrowUpRight size={18} aria-hidden='true' />
+                            </a>
+                        </p>
                     </section>
                 </main>
             </div>
