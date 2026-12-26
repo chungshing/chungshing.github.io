@@ -13,6 +13,40 @@ import Coffee from './Coffee.jsx';
 import leaves from './leaves.svg';
 import './home.css';
 
+// Repeat the same café palette each year using the visitor's local calendar.
+function useCafeClock() {
+    const [clock, setClock] = useState({});
+    useEffect(() => {
+        const previewLight = import.meta.env.DEV
+            ? new URLSearchParams(window.location.search).get('cafe-light')
+            : null;
+        let timer;
+        function update() {
+            clearTimeout(timer);
+            const now = new Date();
+            const month = now.getMonth();
+            const seasons = ['winter', 'spring', 'summer', 'autumn'];
+            const hour = now.getHours();
+            const localLight = hour < 6 || hour >= 20 ? 'night' : hour >= 17 ? 'dusk' : 'day';
+            const light = ['day', 'dusk', 'night'].includes(previewLight)
+                ? previewLight
+                : localLight;
+            setClock({ season: seasons[Math.floor(((month + 1) % 12) / 3)], light });
+            const nextHour = new Date(now);
+            nextHour.setMinutes(60, 0, 0);
+            timer = setTimeout(update, nextHour - now);
+        }
+
+        update();
+        window.addEventListener('focus', update);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('focus', update);
+        };
+    }, []);
+    return clock;
+}
+
 function currentTenure(started) {
     const [year, month] = started.split('-').map(Number);
     const today = new Date();
@@ -37,6 +71,7 @@ function currentTenure(started) {
 
 export default function Home({ ready }) {
     const catReady = usePals();
+    const { season, light } = useCafeClock();
     const toolboxRef = useRef(null);
     const [loadIcons, setLoadIcons] = useState(false);
     useEffect(() => {
@@ -84,10 +119,11 @@ export default function Home({ ready }) {
     return (
         <HomeShell
             catReady={catReady}
+            light={light}
             table={
                 <>
                     <img className='leaf-shadow' src={leaves} alt='' />
-                    <Coffee />
+                    <Coffee season={season} />
                 </>
             }
             footer={

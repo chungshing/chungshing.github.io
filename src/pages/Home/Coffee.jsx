@@ -3,7 +3,13 @@ import ring from './coffee-ring.svg';
 
 const notes = ['', 'just a sip…', 'one more?', 'another cup?', 'fresh brew!'];
 
-export default function Coffee() {
+const seasonalFoam = {
+    spring: 'M0 46V-15 M0 17C-29 13-43-1-42-23C-17-23-4-9 0 17 M0 4C2-25 19-41 42-42C43-15 24 2 0 4',
+    summer: 'M23 0a23 23 0 1 1-46 0 23 23 0 0 1 46 0 M0-37v-11 M26-26l8-8 M37 0h11 M26 26l8 8 M0 37v11 M-26 26l-8 8 M-37 0h-11 M-26-26l-8-8',
+    winter: 'M0-45v90 M-39-22.5l78 45 M-39 22.5l78-45 M-10-35L0-25l10-10 M-10 35L0 25l10 10 M-35-9l13-4-3-13 M35 9l-13 4 3 13 M-35 9l13 4-3 13 M35-9l-13-4 3-13',
+};
+
+export default function Coffee({ season }) {
     const [clicks, setClicks] = useState(0);
     const sips = clicks % 4;
     return (
@@ -77,14 +83,27 @@ export default function Coffee() {
                             strokeDasharray='110 20 30 2 80 40'
                             opacity='.5'
                         />
-                        <g transform='rotate(-60)'>
-                            <use href='#leaf' />
-                            <use href='#leaf' transform='scale(-1 1)' />
+                        {seasonalFoam[season] ? (
                             <path
-                                fill='#f2dcb7'
-                                d='M0 -4 C-40 -40 -11 -48 0 -33 C14 -49 39 -35 0 -4 L3 34 L0 57 L-2 36 Z'
+                                className='coffee-seasonal-foam'
+                                transform='rotate(-38)'
+                                d={seasonalFoam[season]}
+                                fill='none'
+                                stroke='#efd6ab'
+                                strokeWidth='5.5'
+                                strokeLinecap='round'
+                                strokeLinejoin='round'
                             />
-                        </g>
+                        ) : (
+                            <g transform='rotate(-60)'>
+                                <use href='#leaf' />
+                                <use href='#leaf' transform='scale(-1 1)' />
+                                <path
+                                    fill='#f2dcb7'
+                                    d='M0 -4 C-40 -40 -11 -48 0 -33 C14 -49 39 -35 0 -4 L3 34 L0 57 L-2 36 Z'
+                                />
+                            </g>
+                        )}
                     </g>
                 </g>
             </svg>

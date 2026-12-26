@@ -18,9 +18,27 @@
 .page.cafe {
     --paper-grain: url('./paper-grain.svg');
     background:
-        radial-gradient(ellipse 60% 78% at 7% 0%, #ffc27338, transparent 78%),
-        radial-gradient(ellipse 50% 70% at 97% 34%, #ba61251c, transparent),
+        radial-gradient(ellipse 60% 78% at 7% 0%, var(--cafe-light, #ffc27338), transparent 78%),
+        radial-gradient(ellipse 50% 70% at 97% 34%, var(--cafe-reflection, #ba61251c), transparent),
         linear-gradient(160deg, #302115, #211910 46%, #130f0d 95%);
+}
+
+.page.cafe[data-light='day'] {
+    --cafe-light: #ffe0a663;
+    --cafe-reflection: #fbcd8e36;
+    --cafe-window: #fff1c34a;
+}
+
+.page.cafe[data-light='dusk'] {
+    --cafe-light: #f2a15744;
+    --cafe-reflection: #df75344a;
+    --cafe-window: #f19a5d45;
+}
+
+.page.cafe[data-light='night'] {
+    --cafe-light: #d3894827;
+    --cafe-reflection: #6a86b039;
+    --cafe-window: #7998c442;
 }
 
 .cafe :is(.hero-card, .content-col) {
@@ -1088,7 +1106,7 @@ html:has(dialog[open]) {
     overflow: hidden;
     pointer-events: none;
     background-image:
-        radial-gradient(ellipse 26% 65% at 100% 8%, #ffac5436, transparent),
+        radial-gradient(ellipse 26% 65% at 100% 8%, var(--cafe-window, #ffac5436), transparent),
         radial-gradient(ellipse 44% 68% at 0% 20%, #ffab4a27, transparent);
 }
 .cafe-table::before {
