@@ -179,6 +179,7 @@ function Stamp({ code, collected }) {
 
 function Lightbox({ view, onClose, onNav, newStamp }) {
     const ref = useRef(null);
+    const swipe = useRef(null);
     const open = view !== null;
     useEffect(() => {
         const d = ref.current;
@@ -198,6 +199,17 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
     const item = open ? view.list[view.i] : null;
     const url = item && urlFor(item.src);
     const [a, b] = tone(open ? view.i : 0);
+
+    function finishSwipe(event) {
+        const start = swipe.current;
+        swipe.current = null;
+        if (start?.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            onNav(dx < 0 ? 1 : -1);
+        }
+    }
     return (
         <dialog
             ref={ref}
@@ -208,7 +220,28 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
         >
             {item && (
                 <>
-                    <div className='lf-lb-stage'>
+                    <div
+                        className='lf-lb-stage'
+                        data-swipeable={view.list.length > 1 || undefined}
+                        onPointerDown={(event) => {
+                            if (
+                                event.pointerType !== 'touch' ||
+                                !event.isPrimary ||
+                                view.list.length < 2
+                            )
+                                return;
+                            swipe.current = {
+                                id: event.pointerId,
+                                x: event.clientX,
+                                y: event.clientY,
+                            };
+                            event.currentTarget.setPointerCapture(event.pointerId);
+                        }}
+                        onPointerUp={finishSwipe}
+                        onPointerCancel={() => {
+                            swipe.current = null;
+                        }}
+                    >
                         {newStamp && (
                             <span className='lf-arrival' key={newStamp} role='status'>
                                 Stamp collected <Stamp code={newStamp} collected />

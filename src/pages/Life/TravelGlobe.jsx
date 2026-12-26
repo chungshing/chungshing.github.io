@@ -26,6 +26,20 @@ const graticule = geoGraticule10();
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2;
+const MAP_LABELS = [
+    ['Africa', [20, 5]],
+    ['Antarctica', [0, -82]],
+    ['Asia', [91, 51]],
+    ['Europe', [18, 53]],
+    ['North America', [-104, 49]],
+    ['South America', [-60, -15]],
+    ['Australia', [134, -25]],
+    ['Arctic Ocean', [-125, 83]],
+    ['Atlantic Ocean', [-36, 14]],
+    ['Indian Ocean', [78, -21]],
+    ['Pacific Ocean', [-155, 6]],
+    ['Southern Ocean', [100, -56]],
+];
 const home = visits.find(({ id }) => id === '702');
 const stamps = visits
     .slice()
@@ -33,23 +47,34 @@ const stamps = visits
 const FLIGHT_DURATION = 1200;
 
 function DreamTrips() {
+    const [open, setOpen] = useState(false);
     return (
-        <details className='lf-dreams'>
-            <summary>My dream trips</summary>
-            <div className='lf-dream-groups'>
-                {DREAM_TRIPS.map(({ group, trips }) => (
-                    <div key={group}>
-                        <h3>{group}</h3>
-                        <ul>
-                            {trips.map((trip) => (
-                                <li key={trip}>{trip}</li>
-                            ))}
-                        </ul>
-                    </div>
-                ))}
+        <div className='lf-dreams'>
+            <button
+                type='button'
+                className='lf-dream-toggle'
+                aria-expanded={open}
+                aria-controls='lf-dream-list'
+                onClick={() => setOpen(!open)}
+            >
+                <span aria-hidden='true'>{open ? '▼' : '▶'}</span> My dream trips
+            </button>
+            <div id='lf-dream-list' className='lf-dream-list' data-open={open} aria-hidden={!open}>
+                <div className='lf-dream-groups'>
+                    {DREAM_TRIPS.map(({ group, trips }) => (
+                        <div key={group}>
+                            <h3>{group}</h3>
+                            <ul>
+                                {trips.map((trip) => (
+                                    <li key={trip}>{trip}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+                <p className='lf-dream-note'>P.S. More places to come, once I pick them.</p>
             </div>
-            <p className='lf-dream-note'>P.S. More places to come, once I pick them.</p>
-        </details>
+        </div>
     );
 }
 
@@ -61,6 +86,8 @@ export default function TravelGlobe() {
     const drag = useRef(null);
     const hovering = useRef(false);
     const flight = useRef(null);
+    const showLabels = useRef(true);
+    const [labels, setLabels] = useState(true);
     const [hovered, setHovered] = useState(null);
     const [selected, setSelected] = useState(null);
     const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -146,6 +173,26 @@ export default function TravelGlobe() {
             }
 
             const front = map.invert([center, center]);
+            if (showLabels.current) {
+                context.font = '600 11px system-ui';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.lineWidth = 2.5;
+                context.strokeStyle = '#214f51';
+                context.fillStyle = '#fff4d8';
+                for (const [name, coordinates] of MAP_LABELS) {
+                    if (geoDistance(front, coordinates) >= Math.PI / 2) continue;
+                    const [x, y] = map(coordinates);
+                    const halfWidth = context.measureText(name).width / 2;
+                    if (
+                        Math.hypot(Math.abs(x - center) + halfWidth, Math.abs(y - center) + 7) >
+                        radius - 4
+                    )
+                        continue;
+                    context.strokeText(name, x, y);
+                    context.fillText(name, x, y);
+                }
+            }
             for (const { coordinates } of visits) {
                 if (geoDistance(front, coordinates) >= Math.PI / 2) continue;
                 const [x, y] = map(coordinates);
@@ -337,6 +384,18 @@ export default function TravelGlobe() {
                         +
                     </button>
                 </div>
+                <label className='lf-globe-labels'>
+                    <input
+                        type='checkbox'
+                        checked={labels}
+                        onChange={(event) => {
+                            showLabels.current = event.target.checked;
+                            setLabels(event.target.checked);
+                            redraw.current?.();
+                        }}
+                    />
+                    Map labels
+                </label>
             </div>
             <div className='lf-globe-details'>
                 <p className='lf-globe-totals'>

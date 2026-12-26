@@ -435,13 +435,32 @@ html.life-route body {
     border-top: 1px dashed #957e64;
     margin-top: 0.8rem;
 }
-.life .lf-dreams summary {
+.life .lf-globe-labels {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--accent-text);
+}
+.life .lf-globe-labels input {
+    accent-color: var(--accent-text);
+}
+.life .lf-dream-list[data-open='false'] {
+    visibility: hidden;
+}
+.life .lf-dream-toggle {
+    background: transparent;
+    border: 0;
     color: var(--accent-text);
     cursor: pointer;
     padding: 0.55rem 0;
     font:
         700 1.5rem/1.2 'Caveat',
         cursive;
+}
+.life .lf-lb-stage[data-swipeable] {
+    touch-action: pan-y pinch-zoom;
 }
 .life .lf-dream-groups {
     display: grid;
@@ -658,6 +677,14 @@ html.life-route body {
 .life .lf-lb-stage {
     display: flex;
     justify-content: center;
+}
+@media (max-width: 600px) {
+    .life .lf-lb .lf-lb-cap {
+        font-size: 1.1rem;
+    }
+    .life .lf-lb-cap .lf-slide-count {
+        font-size: 0.65rem;
+    }
 }
 .life .lf-lb-stage img {
     display: block;
