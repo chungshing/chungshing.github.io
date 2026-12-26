@@ -898,6 +898,38 @@ html:has(dialog[open]) {
     margin: 0 0 6px;
 }
 
+.journey-timeline {
+    list-style: none;
+    margin: 16px 0 0 4px;
+    padding: 0 0 0 16px;
+    border-left: 1px solid var(--border);
+}
+
+.journey-timeline > li {
+    position: relative;
+}
+
+.journey-timeline > li + li {
+    margin-top: 20px;
+}
+
+.journey-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.55em;
+    left: -20px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-amber);
+}
+
+.journey-period {
+    color: #ffda80;
+    font-size: 0.78rem;
+    margin-bottom: 6px;
+}
+
 [data-journey='education'] .journey-card {
     background-color: #504636;
 }

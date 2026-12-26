@@ -12,6 +12,28 @@ import Coffee from './Coffee.jsx';
 import leaves from './leaves.svg';
 import './home.css';
 
+function currentTenure(started) {
+    const [year, month] = started.split('-').map(Number);
+    const today = new Date();
+    const elapsedMonths = (today.getFullYear() - year) * 12 + today.getMonth() - (month - 1);
+    if (elapsedMonths <= 0) {
+        const startDate = new Date(year, month - 1);
+        const label = new Intl.DateTimeFormat('en-SG', {
+            month: 'short',
+            year: 'numeric',
+        }).format(startDate);
+        return `Since ${label}`;
+    }
+    const years = Math.floor(elapsedMonths / 12);
+    const months = elapsedMonths % 12;
+    return [
+        years && (years === 1 ? '1 year' : years + ' years'),
+        months && (months === 1 ? '1 month' : months + ' months'),
+    ]
+        .filter(Boolean)
+        .join(' ');
+}
+
 export default function Home({ ready }) {
     const catReady = usePals();
     const toolboxRef = useRef(null);
@@ -225,54 +247,74 @@ export default function Home({ ready }) {
                         </div>
 
                         <div className='project-list' data-journey={journeyTab}>
-                            {(journeyTab === 'experience' ? EXPERIENCE : EDUCATION).map((e) => (
-                                <div
-                                    className='card project-card journey-card'
-                                    key={e.role + (e.company || e.org)}
-                                >
-                                    {journeyTab === 'experience' ? (
-                                        <>
-                                            <h3>{e.company}</h3>
-                                            <p className='journey-role'>{e.role}</p>
-                                            <p className='journey-meta mono'>
-                                                {e.type} • {e.location} • {e.mode}
-                                            </p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <h3>{e.role}</h3>
-                                            <p className='journey-org'>{e.org}</p>
-                                        </>
-                                    )}
-                                    <p
-                                        className='mono hero-status'
-                                        style={{ height: 'auto', marginBottom: 6 }}
-                                    >
-                                        {e.period}
-                                    </p>
-                                    <p className='project-description'>{e.description}</p>
-                                    {e.highlights && (
-                                        <ul className='journey-highlights'>
-                                            {e.highlights.map((h, i) => (
-                                                <li key={i}>{renderBold(h)}</li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    {e.link && <p className='project-note mono'>{e.link.title}</p>}
-                                    {e.link && (
-                                        <div className='project-actions'>
-                                            <a
-                                                href={e.link.href}
-                                                target='_blank'
-                                                rel='noreferrer'
-                                                className='project-btn project-btn-primary'
-                                            >
-                                                {e.link.label}
-                                            </a>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
+                            {journeyTab === 'experience'
+                                ? EXPERIENCE.map(({ company, tenure, started, roles }) => (
+                                      <article
+                                          className='card project-card journey-card'
+                                          key={company}
+                                      >
+                                          <h3>{company}</h3>
+                                          <p className='journey-meta mono'>
+                                              {tenure ?? currentTenure(started)}
+                                          </p>
+                                          <ol className='journey-timeline'>
+                                              {roles.map((e) => (
+                                                  <li key={e.role + e.period}>
+                                                      <h4 className='journey-role'>{e.role}</h4>
+                                                      <p className='journey-meta mono'>
+                                                          {e.type} • {e.location} • {e.mode}
+                                                      </p>
+                                                      <p className='journey-period mono'>
+                                                          {e.period}
+                                                      </p>
+                                                      <p className='project-description'>
+                                                          {e.description}
+                                                      </p>
+                                                      {e.highlights && (
+                                                          <ul className='journey-highlights'>
+                                                              {e.highlights.map((highlight) => (
+                                                                  <li key={highlight}>
+                                                                      {renderBold(highlight)}
+                                                                  </li>
+                                                              ))}
+                                                          </ul>
+                                                      )}
+                                                  </li>
+                                              ))}
+                                          </ol>
+                                      </article>
+                                  ))
+                                : EDUCATION.map((e) => (
+                                      <div
+                                          className='card project-card journey-card'
+                                          key={e.role + e.org}
+                                      >
+                                          <h3>{e.role}</h3>
+                                          <p className='journey-org'>{e.org}</p>
+                                          <p
+                                              className='mono hero-status'
+                                              style={{ height: 'auto', marginBottom: 6 }}
+                                          >
+                                              {e.period}
+                                          </p>
+                                          <p className='project-description'>{e.description}</p>
+                                          {e.link && (
+                                              <p className='project-note mono'>{e.link.title}</p>
+                                          )}
+                                          {e.link && (
+                                              <div className='project-actions'>
+                                                  <a
+                                                      href={e.link.href}
+                                                      target='_blank'
+                                                      rel='noreferrer'
+                                                      className='project-btn project-btn-primary'
+                                                  >
+                                                      {e.link.label}
+                                                  </a>
+                                              </div>
+                                          )}
+                                      </div>
+                                  ))}
                         </div>
                     </section>
 
