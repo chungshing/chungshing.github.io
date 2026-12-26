@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
+import {
+    geoContains,
+    geoDistance,
+    geoGraticule10,
+    geoInterpolate,
+    geoOrthographic,
+    geoPath,
+} from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import atlas from 'world-atlas/countries-110m.json';
 import { DREAM_TRIPS } from './content.js';
@@ -19,6 +26,11 @@ const graticule = geoGraticule10();
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2;
+const home = visits.find(({ id }) => id === '702');
+const stamps = visits
+    .slice()
+    .sort((a, b) => Number(b === home) - Number(a === home) || a.name.localeCompare(b.name));
+const FLIGHT_DURATION = 1200;
 
 function DreamTrips() {
     return (
@@ -48,6 +60,7 @@ export default function TravelGlobe() {
     const camera = useRef({ longitude: -116, latitude: -20, zoom: MIN_ZOOM, radius: 0 });
     const drag = useRef(null);
     const hovering = useRef(false);
+    const flight = useRef(null);
     const [hovered, setHovered] = useState(null);
     const [selected, setSelected] = useState(null);
     const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -114,6 +127,24 @@ export default function TravelGlobe() {
             context.fillStyle = shade;
             context.fillRect(0, 0, size, size);
 
+            if (flight.current) {
+                const { interpolate, started } = flight.current;
+                const progress = motion.matches
+                    ? 1
+                    : clamp((performance.now() - started) / FLIGHT_DURATION, 0, 1);
+                const coordinates = Array.from({ length: 33 }, (_, index) =>
+                    interpolate((progress * index) / 32)
+                );
+                context.save();
+                context.lineCap = 'round';
+                context.setLineDash([1, 4]);
+                context.lineWidth = 3.5;
+                paint({ type: 'LineString', coordinates }, '#56391e', true);
+                context.lineWidth = 1.8;
+                paint({ type: 'LineString', coordinates }, '#fff0be', true);
+                context.restore();
+            }
+
             const front = map.invert([center, center]);
             for (const { coordinates } of visits) {
                 if (geoDistance(front, coordinates) >= Math.PI / 2) continue;
@@ -132,9 +163,11 @@ export default function TravelGlobe() {
         function tick(time) {
             const elapsed = time - previous;
             if (elapsed >= 32) {
-                if (!drag.current && !hovering.current) {
+                if (!drag.current && !hovering.current && !flight.current) {
                     const view = camera.current;
                     view.longitude = (view.longitude + Math.min(elapsed, 50) * 0.002) % 360;
+                    draw();
+                } else if (flight.current && previous < flight.current.started + FLIGHT_DURATION) {
                     draw();
                 }
                 previous = time;
@@ -144,6 +177,7 @@ export default function TravelGlobe() {
 
         function syncMotion() {
             cancelAnimationFrame(frame);
+            draw();
             if (visible && !motion.matches) {
                 previous = performance.now();
                 frame = requestAnimationFrame(tick);
@@ -234,7 +268,10 @@ export default function TravelGlobe() {
         const pointer = drag.current;
         if (!pointer || event.pointerId !== pointer.pointerId) return;
         drag.current = null;
-        if (!pointer.moved && event.type === 'pointerup') setSelected(visitAt(event));
+        if (!pointer.moved && event.type === 'pointerup') {
+            selectVisit(visitAt(event));
+            redraw.current?.();
+        }
     }
 
     function changeZoom(step) {
@@ -244,11 +281,21 @@ export default function TravelGlobe() {
         redraw.current?.();
     }
 
+    function selectVisit(visit) {
+        const interpolate =
+            home && visit && visit !== home
+                ? geoInterpolate(home.coordinates, visit.coordinates)
+                : null;
+        flight.current = interpolate ? { interpolate, started: performance.now() } : null;
+        setSelected(visit);
+        return interpolate;
+    }
+
     function focusVisit(visit) {
-        const [longitude, latitude] = visit.coordinates;
+        const interpolate = selectVisit(visit);
+        const [longitude, latitude] = interpolate ? interpolate(0.5) : visit.coordinates;
         camera.current.longitude = -longitude;
         camera.current.latitude = -latitude;
-        setSelected(visit);
         redraw.current?.();
     }
 
@@ -309,7 +356,7 @@ export default function TravelGlobe() {
                     </span>
                 </p>
                 <ul className='lf-globe-countries' aria-label='Home and travel destinations'>
-                    {visits.map((visit) => (
+                    {stamps.map((visit) => (
                         <li key={visit.id}>
                             <button
                                 type='button'
