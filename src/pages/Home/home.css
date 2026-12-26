@@ -101,12 +101,19 @@
 .hero-card::after {
     content: '';
     position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: -8px;
-    height: 14px;
-    background: radial-gradient(circle at 10px 0, transparent 9px, var(--bg) 10px) repeat-x;
-    background-size: 20px 14px;
+    inset: 7px 18px auto;
+    height: 8px;
+    pointer-events: none;
+    background-image: radial-gradient(
+        ellipse 3px 4px at center,
+        #100a07f2 45%,
+        #211810e6 65%,
+        #49382ab3 80%,
+        #a68b6259 87%,
+        transparent 100%
+    );
+    background-size: 18px 8px;
+    background-repeat: space no-repeat;
 }
 
 .hero-card h1 {
@@ -979,10 +986,6 @@ html:has(dialog[open]) {
     }
 
     .spine {
-        display: none;
-    }
-
-    .hero-card::after {
         display: none;
     }
 
