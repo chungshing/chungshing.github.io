@@ -7,6 +7,39 @@ import { ASSETS } from '../../data/site.js';
 import { COLLECTIONS, HERO, LINKS, RECEIPT, TRACKS } from './content.js';
 import './life.css';
 const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
+const TravelGlobe = lazy(() => import('./TravelGlobe.jsx'));
+
+function TravelSection() {
+    const ref = useRef(null);
+    const [nearby, setNearby] = useState(false);
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return;
+                setNearby(true);
+                observer.disconnect();
+            },
+            { rootMargin: '300px 0px' }
+        );
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <section className='lf-wrap lf-sec' ref={ref} aria-labelledby='lf-travel-title'>
+            <div className='lf-head'>
+                <h2 id='lf-travel-title'>travel globe</h2>
+            </div>
+            <div className='lf-globe-panel'>
+                {nearby && (
+                    <Suspense fallback={null}>
+                        <TravelGlobe />
+                    </Suspense>
+                )}
+            </div>
+        </section>
+    );
+}
 
 function DesktopBattle() {
     const [enabled, setEnabled] = useState(false);
@@ -685,6 +718,8 @@ export default function Life({ ready }) {
                     )}
                 </div>
             </div>
+
+            <TravelSection />
 
             <div className='lf-wrap lf-sec'>
                 <Reveal className='lf-head'>

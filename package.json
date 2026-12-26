@@ -16,10 +16,14 @@
         "@fontsource-variable/caveat": "^5.3.1",
         "@fontsource-variable/fira-code": "^5.3.1",
         "@fontsource-variable/lora": "^5.3.1",
+        "d3-geo": "^3.1.2",
+        "flag-icons": "^7.10.0",
         "lucide-react": "^0.383.0",
         "piixpal": "^0.4.0",
         "react": "^18.3.1",
-        "react-dom": "^18.3.1"
+        "react-dom": "^18.3.1",
+        "topojson-client": "^3.1.0",
+        "world-atlas": "^2.0.2"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

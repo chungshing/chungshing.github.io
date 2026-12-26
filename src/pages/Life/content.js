@@ -124,6 +124,12 @@ export const COLLECTIONS = [
     },
 ];
 
+export const DREAM_TRIPS = [
+    { group: 'Europe', trips: ['Spain', 'Italy', 'Portugal', 'London, UK'] },
+    { group: 'USA', trips: ['New York City', 'San Francisco', 'Texas'] },
+    { group: 'Events', trips: ['2030 World Cup'] },
+];
+
 // Cassette label: keep each line under ~28 characters.
 export const TRACKS = [
     { song: 'Show Me How', artist: 'Men I Trust', spotify: '01TyFEZu6mHbffsVfxgrFn' },

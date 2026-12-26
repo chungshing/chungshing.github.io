@@ -324,6 +324,168 @@ html.life-route body {
     transform: rotate(0);
 }
 
+.life .lf-globe-panel {
+    min-height: 290px;
+    padding: clamp(0.85rem, 3vw, 1.6rem);
+    border: 1px solid #3a281933;
+    border-radius: 10px;
+    background: #fbf5e6;
+    color: #3a2819;
+    box-shadow: 0 5px 12px var(--shadow);
+}
+.life .lf-globe-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 4vw, 3rem);
+}
+.life .lf-globe-view {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin-inline: auto;
+}
+.life .lf-globe-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    cursor: grab;
+    touch-action: pan-y;
+}
+.life .lf-globe-canvas:active {
+    cursor: grabbing;
+}
+.life .lf-globe-zoom {
+    display: flex;
+    justify-content: center;
+}
+.life .lf-globe-zoom button {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+}
+.life .lf-globe-zoom button::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid #4f8f8b99;
+    border-radius: 50%;
+}
+.life .lf-globe-zoom button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.life .lf-globe-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.25rem;
+    margin: 0 0 0.5rem;
+}
+.life .lf-globe-totals strong {
+    font-size: 1.5rem;
+    color: var(--accent-text);
+}
+.life .lf-globe-countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.life .lf-globe-countries button {
+    display: block;
+    padding: 4px;
+    background: #fffdf6;
+    border: 1px dashed #957e64;
+    box-shadow: 0 2px 4px var(--shadow);
+    cursor: pointer;
+}
+.life .lf-globe-countries img {
+    display: block;
+}
+.life .lf-globe-countries button:is(:hover, [aria-pressed='true']) {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 2px var(--accent-text);
+}
+.life :is(.lf-globe-zoom, .lf-globe-countries) button:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+.life .lf-globe-visit {
+    font:
+        700 1.45rem/1.4 'Caveat',
+        cursive;
+    color: var(--accent-text);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+    min-height: 1.5em;
+    margin: 0.65rem 0 0;
+}
+.life .lf-globe-visit strong {
+    color: var(--ink);
+}
+.life .lf-dreams {
+    border-top: 1px dashed #957e64;
+    margin-top: 0.8rem;
+}
+.life .lf-dreams summary {
+    color: var(--accent-text);
+    cursor: pointer;
+    padding: 0.55rem 0;
+    font:
+        700 1.5rem/1.2 'Caveat',
+        cursive;
+}
+.life .lf-dream-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.75rem;
+}
+.life .lf-dreams ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.life .lf-dreams h3 {
+    margin: 0;
+    color: var(--accent-text);
+    font:
+        500 0.85rem 'Fira Code',
+        monospace;
+}
+.life .lf-dreams li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    font-size: 0.9rem;
+}
+.life .lf-dreams li span {
+    color: var(--accent-text);
+}
+.life .lf-dreams .lf-dream-note {
+    margin: 0.6rem 0 0;
+    color: var(--accent-text);
+    font:
+        600 1.2rem/1.25 'Caveat',
+        cursive;
+}
+
+@media (max-width: 650px) {
+    .life .lf-globe-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .life .lf-progress {
     position: fixed;
     left: 0;
@@ -874,6 +1036,7 @@ html.life-route body {
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
     .life .lf-battle {
         display: block;
+        position: relative;
         width: 352px;
         margin: 2.5rem auto 0;
         padding: 0 5px;
