@@ -106,8 +106,9 @@
     pointer-events: none;
     background-image: radial-gradient(
         ellipse 3px 4px at center,
-        #211810d9 55%,
-        #49382ab3 78%,
+        #100a07f2 45%,
+        #211810e6 65%,
+        #49382ab3 80%,
         #a68b6259 87%,
         transparent 100%
     );
