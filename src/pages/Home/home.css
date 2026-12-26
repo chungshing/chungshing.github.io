@@ -515,6 +515,21 @@ section h2 {
     width: 1em;
 }
 
+.stack-grid i:not(.colored) {
+    color: var(--text-dim);
+}
+
+.stack-grid .colored::before {
+    color: color-mix(in srgb, currentColor 73%, var(--text-dim));
+    transition: color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .stack-grid .tag:hover .colored::before {
+        color: inherit;
+    }
+}
+
 .stack-grid {
     display: flex;
     flex-wrap: wrap;
