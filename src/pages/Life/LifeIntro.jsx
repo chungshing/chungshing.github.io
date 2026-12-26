@@ -27,7 +27,7 @@ export const LifeIntro = React.forwardRef(function LifeIntro(props, heroRef) {
                     <path d='M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5' />
                 </svg>
                 <span className='lf-hand'>
-                    bright on purpose: the portfolio is the night desk, this is the daylight.
+                    bright on purpose: a little daylight away from the café desk.
                 </span>
             </p>
         </div>

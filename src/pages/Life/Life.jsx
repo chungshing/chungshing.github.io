@@ -810,7 +810,7 @@ export default function Life({ ready }) {
                         </svg>
                     </div>
                     <p className='lf-back'>
-                        back to the <Link to={LINKS.portfolio}>night desk (portfolio)</Link> · say
+                        back to the <Link to={LINKS.portfolio}>café desk (portfolio)</Link> · say
                         hi on{' '}
                         <a href={LINKS.linkedin} target='_blank' rel='noopener noreferrer'>
                             LinkedIn
