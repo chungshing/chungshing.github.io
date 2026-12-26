@@ -692,6 +692,10 @@ html:has(dialog[open]) {
     margin-bottom: 1.5rem;
 }
 
+.viewer-image[data-swipeable] {
+    touch-action: pan-y pinch-zoom;
+}
+
 .viewer-image {
     max-width: 100%;
     display: block;

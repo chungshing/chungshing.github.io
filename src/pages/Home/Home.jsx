@@ -1,4 +1,5 @@
 import usePals from '../../lib/usePals.js';
+import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
 import { ArrowUpRight } from 'lucide-react';
@@ -99,6 +100,10 @@ export default function Home({ ready }) {
     const [media, setMedia] = useState(null);
     const imageGallery = media?.images;
     const [currentImage, setCurrentImage] = useState(0);
+    const screenshotCount = imageGallery?.length ?? 0;
+    const screenshotSwipe = useSwipeNavigation(screenshotCount > 1, (direction) => {
+        setCurrentImage((index) => Math.max(0, Math.min(screenshotCount - 1, index + direction)));
+    });
 
     // **text** in the data files becomes <strong>
     const renderBold = (s) =>
@@ -174,6 +179,8 @@ export default function Home({ ready }) {
                                     src={imageGallery[currentImage].url}
                                     alt={imageGallery[currentImage].alt}
                                     className='viewer-image'
+                                    draggable={false}
+                                    {...screenshotSwipe}
                                 />
 
                                 <div className='viewer-controls'>
@@ -357,7 +364,7 @@ export default function Home({ ready }) {
 
                     <hr className='section-divider' />
 
-                    <section id='projects'>
+                    <section id='projects' data-nosnippet=''>
                         <p className='eyebrow'>pages from the notebook</p>
                         <h2>Featured Work</h2>
                         <p className='subtitle'>Things I built, broke, and fixed.</p>
