@@ -8,7 +8,7 @@ export default function HomeShell({ catReady, light, table, children, footer }) 
             <div className='cafe-table'>{table}</div>
             <div className='layout'>
                 <aside className='hero-col' aria-label='About me'>
-                    <HeroCard ready={catReady} />
+                    <HeroCard ready={catReady} light={light} />
                     <CoderCard />
                 </aside>
                 {children ?? (

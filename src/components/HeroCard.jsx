@@ -2,7 +2,11 @@ import { ArrowRight, Github, Linkedin } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { LINKEDIN } from '../data/site.js';
 
-const PHRASES = ['coffee brewing...', 'late night debugging...', 'ideas becoming reality...'];
+const PHRASES = {
+    day: ['coffee brewing...', 'turning coffee into code...'],
+    dusk: ['one last commit...', 'coffee cooling...'],
+    night: ['late night debugging...', 'wrapping up for tonight...'],
+};
 
 function useTypewriter(phrases, speed = 55, pause = 1400) {
     const [text, setText] = useState('');
@@ -46,8 +50,8 @@ const LINKS = [
 ];
 
 const reactions = ['prrr…', 'you found my spot ♡', 'five more minutes…'];
-function HeroStatus({ reaction }) {
-    const typed = useTypewriter(PHRASES);
+function HeroStatus({ reaction, light }) {
+    const typed = useTypewriter(PHRASES[light] ?? PHRASES.day);
     if (reaction)
         return (
             <p className='hero-status pet-note' role='status'>
@@ -62,7 +66,7 @@ function HeroStatus({ reaction }) {
     );
 }
 
-export default function HeroCard({ ready }) {
+export default function HeroCard({ ready, light }) {
     const [reaction, setReaction] = React.useState('');
     useEffect(() => {
         if (!ready) return;
@@ -110,7 +114,7 @@ export default function HeroCard({ ready }) {
                 <br />
                 enjoying the ride.
             </p>
-            <HeroStatus reaction={reaction} />
+            <HeroStatus key={light} reaction={reaction} light={light} />
             <div className='hero-links'>
                 {LINKS.map(({ icon: Icon, label, href }) => (
                     <a

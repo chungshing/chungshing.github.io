@@ -48,6 +48,17 @@
     padding-left: 18px;
 }
 
+.navbar-bookmark {
+    position: absolute;
+    top: -1px;
+    left: -4px;
+    width: 6px;
+    height: 11px;
+    background: var(--accent-amber);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+    pointer-events: none;
+}
+
 /* link to the other page (a real route, not a scroll target) */
 .navbar-link--out {
     display: block;
@@ -66,6 +77,12 @@
 }
 
 @media (max-width: 900px) {
+    .navbar-bookmark {
+        top: 0;
+        left: calc(50% - 3px);
+        height: 7px;
+    }
+
     .nav-wide {
         display: none;
     }

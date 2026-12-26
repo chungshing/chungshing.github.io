@@ -1146,6 +1146,22 @@ html:has(dialog[open]) {
     height: auto;
     filter: blur(4px);
     opacity: 0.66;
+    transform-origin: 85% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .leaf-shadow {
+        animation: sway-leaf-shadow 22s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes sway-leaf-shadow {
+    from {
+        transform: rotate(-1deg);
+    }
+    to {
+        transform: translate(-4px, 2px) rotate(2deg);
+    }
 }
 .cafe-table {
     --cup: clamp(150px, 12vw, 245px);

@@ -87,6 +87,7 @@ export default function Navbar({ scrollRef }) {
                     onClick={() => goTo(l.id)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >
+                    {active === l.id && <span className='navbar-bookmark' aria-hidden='true' />}
                     {l.short ? (
                         <>
                             <span className='nav-wide'>{l.label}</span>
