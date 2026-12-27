@@ -242,7 +242,7 @@ export default function Home({ ready }) {
                         <h2>About Me</h2>
                         <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
                         <div className='card about-card'>
-                            <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
+                            <p>
                                 I've always been curious about how things work, especially the bits
                                 happening behind the screen. Eventually, that curiosity led me to
                                 programming and the joy of{' '}
@@ -251,13 +251,13 @@ export default function Home({ ready }) {
                                 </strong>
                                 .
                             </p>
-                            <p style={{ marginTop: 0, marginBottom: '1.5rem' }}>
+                            <p>
                                 Most of my projects start with a random idea, something I want to
                                 try, or a problem I think I can make a little easier. I enjoy
                                 figuring things out along the way just as much as seeing the final
                                 result.
                             </p>
-                            <p style={{ marginBottom: 0 }}>
+                            <p>
                                 Outside of coding, I'm usually following some kind of sport, gaming,
                                 planning my next trip, or spending time with friends. There's always
                                 something going on, and I like it that way.
@@ -335,12 +335,7 @@ export default function Home({ ready }) {
                                       >
                                           <h3>{e.role}</h3>
                                           <p className='journey-org'>{e.org}</p>
-                                          <p
-                                              className='mono hero-status'
-                                              style={{ height: 'auto', marginBottom: 6 }}
-                                          >
-                                              {e.period}
-                                          </p>
+                                          <p className='journey-period mono'>{e.period}</p>
                                           <p className='project-description'>{e.description}</p>
                                           {e.link && (
                                               <p className='project-note mono'>{e.link.title}</p>
@@ -408,7 +403,11 @@ export default function Home({ ready }) {
                                             return (
                                                 <a
                                                     key={i}
-                                                    className='project-btn project-btn-primary'
+                                                    className={
+                                                        i === 0
+                                                            ? 'project-btn project-btn-primary'
+                                                            : 'project-btn'
+                                                    }
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noreferrer'

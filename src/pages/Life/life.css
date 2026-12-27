@@ -80,7 +80,7 @@ html.life-route body {
 }
 .life h2 {
     font-family: 'Fira Code', ui-monospace, monospace;
-    font-weight: 500;
+    font-weight: 600;
     font-size: clamp(1.7rem, 4vw, 2.3rem);
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -114,14 +114,14 @@ html.life-route body {
     color: var(--accent-text);
 }
 .life .lf-sec {
-    padding: 4rem 1.25rem;
+    padding: clamp(2.6rem, 6vw, 4rem) 1.25rem;
 }
 .life .lf-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.4rem 1.2rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 /* photos + polaroids */
@@ -256,8 +256,9 @@ html.life-route body {
     border-radius: 999px;
     background: #fbf5e6;
     color: var(--accent-text);
-    padding: 0.45rem 0.9rem;
-    font: inherit;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    font: 550 0.9rem var(--font-display);
     cursor: pointer;
 }
 .life .lf-filters button[aria-pressed='true'] {
@@ -298,7 +299,7 @@ html.life-route body {
     border-radius: 3px;
 }
 .life .lf-collection-details {
-    padding: 0.45rem 0.25rem;
+    padding: 0.55rem 0.35rem;
 }
 .life .lf-collection-details h3 {
     margin: 0 0 0.2rem;
@@ -699,6 +700,11 @@ html.life-route body {
     .life .lf-lb .lf-lb-cap {
         font-size: 1.1rem;
     }
+
+    .life .lf-lb .lf-lb-x {
+        top: 6px;
+        right: 6px;
+    }
     .life .lf-lb-cap .lf-slide-count {
         font-size: 0.65rem;
     }
@@ -732,8 +738,8 @@ html.life-route body {
     border: 0;
     background: #3a2819;
     color: #f5ecd7;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     font-size: 1.6rem;
     line-height: 1;
