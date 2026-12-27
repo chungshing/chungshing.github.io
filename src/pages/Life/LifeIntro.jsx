@@ -34,11 +34,20 @@ export const LifeIntro = React.forwardRef(function LifeIntro(props, heroRef) {
     );
 });
 
+function revealFocusedControl(event) {
+    const control = event.target;
+    if (!control.matches(':focus-visible') || control.closest('dialog')) return;
+    const footer = event.currentTarget.parentElement.querySelector('.site-footer--fixed');
+    if (footer && control.getBoundingClientRect().bottom > footer.getBoundingClientRect().top) {
+        control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+}
+
 // Render the same intro at build time, before the route bundle is ready.
 export function LifeShell({ heroRef, photos, children, footer }) {
     return (
         <div className='life'>
-            <main>
+            <main onFocus={revealFocusedControl}>
                 <header className='lf-wrap lf-hero'>
                     <LifeIntro ref={heroRef} />
                     {photos ?? <div className='lf-stack' aria-hidden='true' />}

@@ -573,6 +573,15 @@ export default function Life({ ready }) {
         return () => compactGallery.removeEventListener('change', resize);
     }, []);
     const galleryRef = useRef(null);
+    const collectionsRef = useRef(null);
+    const firstNewCollection = useRef(null);
+    useLayoutEffect(() => {
+        if (firstNewCollection.current === null) return;
+        collectionsRef.current?.children[firstNewCollection.current]
+            ?.querySelector('button')
+            ?.focus();
+        firstNewCollection.current = null;
+    }, [pages]);
     const [view, setView] = useState(null);
     const heroRef = useReveal();
     const [loadGallery, setLoadGallery] = useState(false);
@@ -694,7 +703,7 @@ export default function Life({ ready }) {
                             </button>
                         ))}
                     </div>
-                    <div className='lf-collections'>
+                    <div className='lf-collections' ref={collectionsRef}>
                         {filtered
                             .slice(0, visibleCount)
                             .map(({ id, title, category, month, date, photos }, index) => (
@@ -726,7 +735,15 @@ export default function Life({ ready }) {
                             <button
                                 type='button'
                                 className='lf-more'
-                                onClick={() => setPages((count) => count + 1)}
+                                onClick={(event) => {
+                                    if (
+                                        event.detail === 0 ||
+                                        visibleCount + (compact ? 4 : 3) >= filtered.length
+                                    ) {
+                                        firstNewCollection.current = visibleCount;
+                                    }
+                                    setPages((count) => count + 1);
+                                }}
                             >
                                 Older collections
                             </button>

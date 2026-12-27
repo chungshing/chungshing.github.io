@@ -52,7 +52,7 @@ export default function Navbar({ scrollRef }) {
         };
     }, [scrollRef]);
 
-    const goTo = (id) => {
+    const goTo = (id, moveFocus) => {
         const target = document.getElementById(id);
         const page = scrollRef.current;
         if (!target || !page) return;
@@ -60,15 +60,18 @@ export default function Navbar({ scrollRef }) {
         turn.current?.skipTransition();
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const mobile = window.matchMedia('(max-width: 900px)').matches;
-        const jump = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const jump = (behavior) => {
+            if (moveFocus) target.querySelector('h2')?.focus({ preventScroll: true });
+            target.scrollIntoView({ behavior, block: 'start' });
+        };
         if (reduced || mobile || !document.startViewTransition || active === id) {
-            target.scrollIntoView({ behavior: reduced ? 'instant' : 'auto', block: 'start' });
+            jump(reduced ? 'instant' : 'auto');
             return;
         }
 
         const index = (key) => LINKS.findIndex((link) => link.id === key);
         page.style.viewTransitionName = index(id) > index(active) ? 'page-next' : 'page-back';
-        const transition = document.startViewTransition(jump);
+        const transition = document.startViewTransition(() => jump('instant'));
         turn.current = transition;
         transition.finished.finally(() => {
             if (turn.current !== transition) return;
@@ -84,7 +87,7 @@ export default function Navbar({ scrollRef }) {
                     key={l.id}
                     type='button'
                     aria-current={active === l.id ? 'location' : undefined}
-                    onClick={() => goTo(l.id)}
+                    onClick={(event) => goTo(l.id, event.detail === 0)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >
                     {active === l.id && <span className='navbar-bookmark' aria-hidden='true' />}
