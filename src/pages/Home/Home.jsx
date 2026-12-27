@@ -186,8 +186,11 @@ export default function Home({ ready }) {
                                 <div className='viewer-controls'>
                                     <button
                                         className='project-btn'
-                                        disabled={currentImage === 0}
-                                        onClick={() => setCurrentImage(currentImage - 1)}
+                                        aria-disabled={currentImage === 0}
+                                        tabIndex={currentImage === 0 ? -1 : undefined}
+                                        onClick={() =>
+                                            setCurrentImage((index) => Math.max(0, index - 1))
+                                        }
                                     >
                                         ← Previous
                                     </button>
@@ -198,8 +201,17 @@ export default function Home({ ready }) {
 
                                     <button
                                         className='project-btn'
-                                        disabled={currentImage === imageGallery.length - 1}
-                                        onClick={() => setCurrentImage(currentImage + 1)}
+                                        aria-disabled={currentImage === imageGallery.length - 1}
+                                        tabIndex={
+                                            currentImage === imageGallery.length - 1
+                                                ? -1
+                                                : undefined
+                                        }
+                                        onClick={() =>
+                                            setCurrentImage((index) =>
+                                                Math.min(screenshotCount - 1, index + 1)
+                                            )
+                                        }
                                     >
                                         Next →
                                     </button>
@@ -239,7 +251,7 @@ export default function Home({ ready }) {
                 <main className='content-col' ref={contentRef}>
                     <section id='about'>
                         <p className='eyebrow'>behind the keyboard</p>
-                        <h2>About Me</h2>
+                        <h2 tabIndex={-1}>About Me</h2>
                         <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
                         <div className='card about-card'>
                             <p>
@@ -270,7 +282,7 @@ export default function Home({ ready }) {
 
                     <section id='experience'>
                         <p className='eyebrow'>learning by building</p>
-                        <h2>Journey</h2>
+                        <h2 tabIndex={-1}>Journey</h2>
                         <p className='subtitle'>A few stops along the way.</p>
 
                         <div className='notebook-tabs mono'>
@@ -361,7 +373,7 @@ export default function Home({ ready }) {
 
                     <section id='projects' data-nosnippet=''>
                         <p className='eyebrow'>pages from the notebook</p>
-                        <h2>Featured Work</h2>
+                        <h2 tabIndex={-1}>Featured Work</h2>
                         <p className='subtitle'>Things I built, broke, and fixed.</p>
                         <div className='project-list'>
                             {PROJECTS.map((p) => (
@@ -432,7 +444,7 @@ export default function Home({ ready }) {
                             />
                         )}
                         <p className='eyebrow'>on the desk</p>
-                        <h2>Toolbox</h2>
+                        <h2 tabIndex={-1}>Toolbox</h2>
                         <p className='subtitle'>Tools I reach for.</p>
                         <div className='stack-columns'>
                             {Object.entries(STACK).map(([group, tools]) => (
@@ -459,7 +471,7 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='contact'>
-                        <h2>Let's Connect</h2>
+                        <h2 tabIndex={-1}>Let's Connect</h2>
                         <p className='contact-note'>
                             What are you building these days?
                             <br />

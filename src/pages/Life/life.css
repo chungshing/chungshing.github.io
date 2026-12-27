@@ -4,6 +4,8 @@ html.life-route {
     color-scheme: light;
     /* page still scrolls, but no scrollbar takes width: content centres on the full window, like the portfolio */
     scrollbar-width: none;
+    --lf-footer-clearance: calc(100px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--lf-footer-clearance);
     -ms-overflow-style: none;
     --lofi-bg: #392c23;
     --lofi-border: #c9a57a;
@@ -24,6 +26,12 @@ html.life-route body {
     background-image: none;
 }
 
+/* piixpal can retain desktop coordinates until a character moves again. */
+html.life-route body > [data-piixpal] {
+    width: 100% !important;
+    overflow-x: clip !important;
+}
+
 .life {
     --bg: #e9ddc3;
     --ink: #3a2819;
@@ -40,7 +48,7 @@ html.life-route body {
     --shadow: rgba(58, 40, 25, 0.28);
     min-height: 100vh;
     padding-top: calc(36px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--lf-footer-clearance);
     background-color: var(--bg);
     background-image:
         repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px),
