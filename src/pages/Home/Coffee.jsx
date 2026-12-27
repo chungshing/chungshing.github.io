@@ -22,22 +22,22 @@ export default function Coffee({ season }) {
             <svg aria-hidden='true' viewBox='-150 -150 300 300'>
                 <defs>
                     <linearGradient id='clay' x2='.75' y2='1'>
-                        <stop stop-color='#e8cfaa' />
-                        <stop offset='.45' stop-color='#b39a77' />
-                        <stop offset='1' stop-color='#635042' />
+                        <stop stopColor='#e8cfaa' />
+                        <stop offset='.45' stopColor='#b39a77' />
+                        <stop offset='1' stopColor='#635042' />
                     </linearGradient>
                     <radialGradient id='plate'>
-                        <stop offset='.55' stop-color='#403022' />
-                        <stop offset='.76' stop-color='#847059' />
-                        <stop offset='.94' stop-color='#baa587' />
-                        <stop offset='1' stop-color='#897157' />
+                        <stop offset='.55' stopColor='#403022' />
+                        <stop offset='.76' stopColor='#847059' />
+                        <stop offset='.94' stopColor='#baa587' />
+                        <stop offset='1' stopColor='#897157' />
                     </radialGradient>
                     <radialGradient id='espresso' cx='.57' cy='.58' r='.58'>
-                        <stop stop-color='#be7c42' />
-                        <stop offset='.7' stop-color='#a85e29' />
-                        <stop offset='.87' stop-color='#783710' />
-                        <stop offset='.94' stop-color='#b06e31' />
-                        <stop offset='1' stop-color='#42220e' />
+                        <stop stopColor='#be7c42' />
+                        <stop offset='.7' stopColor='#a85e29' />
+                        <stop offset='.87' stopColor='#783710' />
+                        <stop offset='.94' stopColor='#b06e31' />
+                        <stop offset='1' stopColor='#42220e' />
                     </radialGradient>
                     <filter id='shadow' x='-50%' y='-50%' width='200%' height='200%'>
                         <feGaussianBlur stdDeviation='8' />
