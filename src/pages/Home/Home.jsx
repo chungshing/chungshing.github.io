@@ -256,18 +256,17 @@ export default function Home({ ready }) {
                         <div className='card about-card'>
                             <p>
                                 I've always been curious about how things work, especially the bits
-                                happening behind the screen. Eventually, that curiosity led me to
-                                programming and the joy of{' '}
+                                happening behind the screen. That curiosity led me to programming
+                                and the joy of{' '}
                                 <strong>
                                     turning random ideas into something that actually works
                                 </strong>
                                 .
                             </p>
                             <p>
-                                Most of my projects start with a random idea, something I want to
-                                try, or a problem I think I can make a little easier. I enjoy
-                                figuring things out along the way just as much as seeing the final
-                                result.
+                                Most of my projects start with something I want to explore or a
+                                problem I think I can make a little easier. I enjoy figuring things
+                                out along the way just as much as seeing the final result.
                             </p>
                             <p>
                                 Outside of coding, I'm usually following some kind of sport, gaming,
