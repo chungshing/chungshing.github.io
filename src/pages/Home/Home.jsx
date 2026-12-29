@@ -243,13 +243,13 @@ export default function Home({ ready }) {
                                 behind the screen. That's how I got into programming.
                             </p>
                             <p>
+                                These days, I'm mostly building web apps, tinkering with AI agents
+                                and finding little ways to automate the repetitive stuff.
+                            </p>
+                            <p>
                                 I still get a kick out of{' '}
                                 <em>turning a random idea into something that actually works</em>.
                                 Half the fun is figuring it out along the way.
-                            </p>
-                            <p>
-                                Outside of coding, I'm usually following some kind of sport, gaming,
-                                planning my next trip or hanging out with friends.
                             </p>
                         </div>
                         <MarginNote>✎ curiosity is where my projects begin</MarginNote>
@@ -448,14 +448,20 @@ export default function Home({ ready }) {
                     <section id='contact'>
                         <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
-                        <p className='subtitle'>What are you building these days?</p>
+                        <p className='subtitle'>Always up for a good conversation.</p>
+                        <div className='about-copy'>
+                            <p>
+                                Got an opportunity in mind, something you're building or a coffee
+                                spot in Singapore I should try? I'd love to hear about it.
+                            </p>
+                        </div>
                         <a
                             className='notebook-link'
                             href={LINKEDIN}
                             target='_blank'
                             rel='noopener noreferrer'
                         >
-                            Tell me on LinkedIn
+                            Say hi on LinkedIn
                             <ArrowUpRight size={16} aria-hidden='true' />
                         </a>
                     </section>

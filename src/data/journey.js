@@ -49,11 +49,11 @@ const PAST_EXPERIENCE = [
                 mode: 'Hybrid',
                 period: 'May 2025 — Apr 2026',
                 description:
-                    'A year of getting familiar with semiconductor workflows and finding ways to make everyday processes a little less manual.',
+                    'A year spent figuring out how semiconductors are made and making everyday tasks a little less manual.',
                 highlights: [
-                    'Shipped **2 manufacturing workflows** to production within the existing MES application, automating **4 out of 5** manual approval steps and saving approximately **8** hours of manual work per week.',
-                    'Extended the MES application functionality with **Java and JavaScript**, implementing backend and frontend enhancements to support manufacturing operations.',
-                    'Owned feature development **end-to-end**, from gathering requirements with process engineers to implementation, testing, and production deployment.',
+                    'Automated **4 out of 5 approval steps**, saving roughly **8 hours a week**.',
+                    'Shipped **2 manufacturing workflows** in the MES using Java and JavaScript.',
+                    'Worked with process engineers to figure out what they needed, then built, tested and shipped the features.',
                 ],
             },
         ],
@@ -71,9 +71,9 @@ const PAST_EXPERIENCE = [
                 description:
                     'Where I first got my hands dirty with real-world software development, from building APIs to testing features and chasing down bugs.',
                 highlights: [
-                    'Spent time building **Java APIs** and figuring out how the backend connects with the rest of the application.',
-                    'Got involved in the frontend too, working with **HTML and JavaScript** on the AGC Intelligent Workspace.',
-                    'Put new features through their paces with **80+ test cases**, catching bugs along the way.',
+                    'Built **Java APIs** for the backend.',
+                    'Worked on the AGC Intelligent Workspace frontend with **HTML and JavaScript**.',
+                    'Ran **80+ test cases** to catch bugs in new features.',
                 ],
             },
         ],
