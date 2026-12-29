@@ -88,7 +88,7 @@ export const EDUCATION = [
         description:
             'Four years of lectures, group projects, late-night coding, and figuring things out along the way. Somewhere in between, I even ended up co-authoring a research paper on vishing attacks.',
         link: {
-            label: 'Read →',
+            label: 'Read paper',
             title: '✦ Published at IEEE SOLI 2023 • Detecting Vishing Attacks...',
             href: 'https://ieeexplore.ieee.org/document/10425272',
         },
