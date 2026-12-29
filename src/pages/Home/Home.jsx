@@ -124,6 +124,7 @@ export default function Home({ ready }) {
     return (
         <HomeShell
             onWheel={scrollFromDesk}
+            navigation={<Navbar scrollRef={contentRef} />}
             catReady={catReady}
             light={light}
             table={
@@ -252,7 +253,7 @@ export default function Home({ ready }) {
             </div>
 
             <div className='content-wrap'>
-                <main className='content-col' ref={contentRef}>
+                <main id='notebook' tabIndex={-1} className='content-col' ref={contentRef}>
                     <section id='about'>
                         <p className='eyebrow'>behind the keyboard</p>
                         <h2 tabIndex={-1}>About Me</h2>
@@ -487,10 +488,6 @@ export default function Home({ ready }) {
                     </section>
                 </main>
             </div>
-
-            <aside className='nav-col' aria-label='Page sections'>
-                <Navbar scrollRef={contentRef} />
-            </aside>
         </HomeShell>
     );
 }

@@ -1,4 +1,6 @@
 import HomeShell from './src/pages/Home/HomeShell.jsx';
+import { coderSizes, coderSrcSet, portraitSizes, portraitSrcSet } from './src/data/images.js';
+import { HERO } from './src/pages/Life/content.js';
 import { renderToString } from 'react-dom/server';
 import { createElement, Suspense } from 'react';
 import { LifeShell } from './src/pages/Life/LifeIntro.jsx';
@@ -40,21 +42,27 @@ const portfolioPages = {
                 file +
                 '" as="font" type="font/woff2" crossorigin />'
         );
+        const preloadImage = (sources, sizes) =>
+            `<link rel="preload" as="image" imagesrcset="${sources}" imagesizes="${sizes}" fetchpriority="high" />`;
+        // Mobile browsers need the viewport before choosing an image candidate.
+        const viewport = /<meta name="viewport"[^>]*>/;
         index.source = html.replace(
-            '<head>',
-            '<head><link rel="preload" href="/coder.webp" as="image" fetchpriority="high" />' +
-                preloads.join('\n')
+            viewport,
+            '$&' + preloadImage(coderSrcSet, coderSizes) + preloads.join('\n')
         );
         index.source = index.source.replace(
             /<div id="root">[\s\S]*?<\/div>/,
             '<div id="root" data-page="home">' + renderToString(createElement(HomeShell)) + '</div>'
         );
         html = html.replace(
-            '<head>',
-            '<head>' + preloads.filter((link) => !link.includes('fira-code')).join('\n')
+            viewport,
+            '$&' +
+                preloadImage(portraitSrcSet(HERO[0].src), portraitSizes) +
+                preloads.filter((link) => !link.includes('fira-code')).join('\n')
         );
         if (life) {
             const hints = [
+                '<link rel="preconnect" href="https://wsrv.nl" />',
                 '<link rel="modulepreload" href="/' + life.fileName + '" />',
                 ...Array.from(
                     life.viteMetadata?.importedCss ?? [],

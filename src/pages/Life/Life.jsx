@@ -5,6 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { Link } from '../../lib/router.jsx';
 import { ASSETS } from '../../data/site.js';
+import { portraitSizes, portraitSrcSet } from '../../data/images.js';
 import { COLLECTIONS, HERO, LINKS, RECEIPT, TRACKS } from './content.js';
 import './life.css';
 const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
@@ -99,7 +100,7 @@ const urlFor = (src) => {
 const tone = (i) => TONES[i % TONES.length];
 const label = (t) => (t.place ? `${t.place}, ${t.date} — ${t.cap}` : t.cap);
 
-function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = true, openLabel }) {
+function Photo({ item, index, onOpen, hero = false, load = true, openLabel }) {
     const [natural, setNatural] = useState(null);
     const url = urlFor(item.src);
     const [a, b] = tone(index);
@@ -109,15 +110,17 @@ function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = 
             className='lf-ph'
             style={{ aspectRatio: item.crop || natural || item.ratio || '3/4', '--a': a, '--b': b }}
             onClick={onOpen}
-            aria-label={openLabel || `Enlarge: ${item.alt || label(item)}`}
+            aria-label={openLabel || `Enlarge: ${label(item)}`}
+            aria-description={item.alt}
         >
             {url && load && (
                 <img
                     src={url}
-                    srcSet={webpSources(url)}
-                    sizes={sizes}
+                    srcSet={hero ? portraitSrcSet(item.src) : webpSources(url)}
+                    sizes={hero ? portraitSizes : GRID_SIZES}
                     alt={item.alt || label(item)}
-                    loading={eager ? 'eager' : 'lazy'}
+                    loading={hero ? 'eager' : 'lazy'}
+                    fetchpriority={hero && index === 0 ? 'high' : undefined}
                     decoding='async'
                     onLoad={(e) =>
                         !item.crop &&
@@ -319,13 +322,7 @@ function Polaroids({ onOpen }) {
                     className={`lf-pol lf-p${i + 1}`}
                 >
                     {i === 0 && <span className='lf-tape' />}
-                    <Photo
-                        item={h}
-                        index={i}
-                        onOpen={() => onOpen(HERO, i)}
-                        eager
-                        sizes='(max-width: 760px) calc(50vw - 42px), (max-width: 1080px) 21vw, 214px'
-                    />
+                    <Photo item={h} index={i} onOpen={() => onOpen(HERO, i)} hero />
                     <figcaption>{h.cap}</figcaption>
                 </figure>
             ))}
@@ -411,19 +408,8 @@ function Cassette() {
     }
     return (
         <>
-            <button
-                type='button'
-                className='lf-tape-button'
-                aria-label={enabled ? 'Toggle playback' : 'Open Spotify player'}
-                onClick={toggle}
-                data-playing={playing}
-            >
-                <svg
-                    viewBox='0 0 360 230'
-                    role='img'
-                    aria-label='Cassette tape'
-                    className='lf-cassette'
-                >
+            <div className='lf-tape-face' data-playing={playing}>
+                <svg viewBox='0 0 360 230' aria-hidden='true' className='lf-cassette'>
                     <rect
                         x='4'
                         y='4'
@@ -452,7 +438,13 @@ function Cassette() {
                     >
                         Side A — late nights
                     </text>
-                    <g fontFamily='Caveat,cursive' fontWeight='700' fontSize='22' fill='#3A2819'>
+                    <g
+                        id='tape-tracks'
+                        fontFamily='Caveat,cursive'
+                        fontWeight='700'
+                        fontSize='22'
+                        fill='#3A2819'
+                    >
                         {TRACKS.slice(0, 3).map((t, i) => (
                             <text
                                 key={i}
@@ -492,7 +484,14 @@ function Cassette() {
                         <circle cx='248' cy='211' r='4' />
                     </g>
                 </svg>
-            </button>
+                <button
+                    type='button'
+                    className='lf-tape-button'
+                    aria-label={`Side A — late nights: ${enabled ? 'Toggle playback' : 'Open Spotify player'}`}
+                    aria-describedby='tape-tracks'
+                    onClick={toggle}
+                />
+            </div>
             <div className='lf-transport'>
                 <button type='button' aria-label='Previous song' onClick={() => select(-1)}>
                     ◀◀
@@ -769,10 +768,10 @@ export default function Life({ ready }) {
 
             <div className='lf-foot'>
                 <div>
-                    <p className='lf-bye'>
+                    <h2 className='lf-bye'>
                         that’s the tour.
                         {palsReady && <piix-pal pal='capy' at={0.06} />}
-                    </p>
+                    </h2>
                     <div className='lf-doodles'>
                         <svg
                             width='54'

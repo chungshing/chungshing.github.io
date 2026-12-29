@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pin } from 'lucide-react';
+import { coderSizes, coderSrcSet } from '../data/images.js';
 
 const INTERESTS = [
     '→ following sports',
@@ -17,10 +18,12 @@ export default React.memo(function CoderCard() {
 
             <img
                 src='/coder.webp'
+                srcSet={coderSrcSet}
+                sizes={coderSizes}
                 fetchpriority='high'
                 alt='Illustration of a developer coding at a desk'
                 className='coder-card-img'
-                decoding='sync'
+                decoding='async'
             />
 
             <p className='coder-card-label mono'>interests</p>
