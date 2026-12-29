@@ -101,9 +101,29 @@ export default function Home({ ready }) {
             setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
     };
 
+    function scrollFromDesk(event) {
+        const notebook = contentRef.current;
+        if (
+            event.ctrlKey ||
+            event.shiftKey ||
+            media ||
+            notebook.contains(event.target) ||
+            window.matchMedia('(max-width: 900px)').matches
+        )
+            return;
+
+        // Short windows can give the profile cards their own scrollable area.
+        const profile = event.target.closest('.hero-col');
+        if (profile && profile.scrollHeight > profile.clientHeight) return;
+
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? notebook.clientHeight : 1;
+        notebook.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+    }
+
     if (!ready) return <HomeShell />;
     return (
         <HomeShell
+            onWheel={scrollFromDesk}
             catReady={catReady}
             light={light}
             table={
@@ -243,16 +263,16 @@ export default function Home({ ready }) {
                                 behind the screen. That's how I got into programming.
                             </p>
                             <p>
+                                These days, I'm mostly building web apps, tinkering with AI agents
+                                and finding little ways to automate the repetitive stuff.
+                            </p>
+                            <p>
                                 I still get a kick out of{' '}
                                 <em>turning a random idea into something that actually works</em>.
                                 Half the fun is figuring it out along the way.
                             </p>
-                            <p>
-                                Outside of coding, I'm usually following some kind of sport, gaming,
-                                planning my next trip or hanging out with friends.
-                            </p>
                         </div>
-                        <MarginNote>✎ curiosity is where my projects begin</MarginNote>
+                        <MarginNote>✎ most of my ideas start with “what if…”</MarginNote>
                     </section>
 
                     <hr className='section-divider' />
@@ -448,14 +468,20 @@ export default function Home({ ready }) {
                     <section id='contact'>
                         <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
-                        <p className='subtitle'>What are you building these days?</p>
+                        <p className='subtitle'>Always up for a good conversation.</p>
+                        <div className='about-copy'>
+                            <p>
+                                Got an opportunity in mind, something you're building or a coffee
+                                spot in Singapore I should try? I'd love to hear about it.
+                            </p>
+                        </div>
                         <a
                             className='notebook-link'
                             href={LINKEDIN}
                             target='_blank'
                             rel='noopener noreferrer'
                         >
-                            Tell me on LinkedIn
+                            Say hi on LinkedIn
                             <ArrowUpRight size={16} aria-hidden='true' />
                         </a>
                     </section>

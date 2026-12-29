@@ -2,10 +2,10 @@ import React from 'react';
 import { Pin } from 'lucide-react';
 
 const INTERESTS = [
-    '→ experimenting with AI agents & automation',
-    '→ building practical software',
-    '→ gaming & following sports',
-    '→ travelling & taking photos',
+    '→ following sports',
+    '→ checking out tech meetups',
+    '→ planning my next trip',
+    '→ taking photos along the way',
 ];
 
 export default React.memo(function CoderCard() {

@@ -11,7 +11,7 @@ export const doodle = {
 const LifeIntro = React.memo(function LifeIntro() {
     return (
         <div>
-            <span className='lf-hand lf-note'>hi, you made it past the résumé :)</span>
+            <span className='lf-hand lf-note'>oh, you found this page :)</span>
             <h1>
                 outside
                 <br />
@@ -20,16 +20,14 @@ const LifeIntro = React.memo(function LifeIntro() {
             <p>
                 A little corner for the places I’ve been, things I’ve enjoyed and moments worth
                 keeping. Some travel memories, a bit of music, good coffee and whatever else finds
-                its way here. Pull up a chair.
+                its way here.
             </p>
             <p className='lf-daynote'>
                 <svg width='38' height='38' viewBox='0 0 40 40' {...doodle} aria-hidden='true'>
                     <circle cx='20' cy='20' r='7' />
                     <path d='M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5' />
                 </svg>
-                <span className='lf-hand'>
-                    bright on purpose: a little daylight away from the café desk.
-                </span>
+                <span className='lf-hand'>pull up a chair.</span>
             </p>
         </div>
     );
