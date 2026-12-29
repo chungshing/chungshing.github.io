@@ -1,20 +1,43 @@
-// List each company's roles from newest to oldest.
-export const EXPERIENCE = [
-    {
-        company: 'Thoughtworks',
-        started: '2027-01',
-        roles: [
-            {
-                role: 'Associate Developer',
-                type: 'Full-time',
-                location: 'Singapore',
-                mode: 'Hybrid',
-                period: 'Jan 2027 — Present',
-                description:
-                    'Building software and solving problems alongside cross-functional teams.',
-            },
-        ],
-    },
+function formatTenure(elapsedMonths) {
+    if (elapsedMonths < 0) return 'Incoming';
+    if (elapsedMonths === 0) return 'Since Jan 2027';
+    const years = Math.floor(elapsedMonths / 12);
+    const months = elapsedMonths % 12;
+    return [
+        years && (years === 1 ? '1 year' : years + ' years'),
+        months && (months === 1 ? '1 month' : months + ' months'),
+    ]
+        .filter(Boolean)
+        .join(' ');
+}
+
+export function getExperience(now = new Date()) {
+    // The role starts at midnight in Singapore (UTC+8), wherever the visitor lives.
+    const local = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    const elapsedMonths = (local.getUTCFullYear() - 2027) * 12 + local.getUTCMonth();
+    const incoming = elapsedMonths < 0;
+    return [
+        {
+            company: 'Thoughtworks',
+            tenure: formatTenure(elapsedMonths),
+            roles: [
+                {
+                    role: 'Associate Developer',
+                    type: 'Full-time',
+                    location: 'Singapore',
+                    mode: 'Hybrid',
+                    period: incoming ? 'Starting Jan 2027' : 'Jan 2027 — Present',
+                    description: incoming
+                        ? null
+                        : 'Building software and solving problems alongside cross-functional teams.',
+                },
+            ],
+        },
+        ...PAST_EXPERIENCE,
+    ];
+}
+
+const PAST_EXPERIENCE = [
     {
         company: 'STMicroelectronics',
         tenure: '1 year',
@@ -37,14 +60,14 @@ export const EXPERIENCE = [
     },
     {
         company: 'NCS Pte Ltd',
-        tenure: '7 months',
+        tenure: '6 months',
         roles: [
             {
                 role: 'Software Developer / Tester',
                 type: 'Internship',
                 location: 'Singapore',
                 mode: 'On-site',
-                period: 'Aug 2019 — Feb 2020',
+                period: 'Sep 2019 — Feb 2020',
                 description:
                     'Where I first got my hands dirty with real-world software development, from building APIs to testing features and chasing down bugs.',
                 highlights: [

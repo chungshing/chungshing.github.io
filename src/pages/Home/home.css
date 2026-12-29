@@ -17,10 +17,13 @@
 
 .page.cafe {
     --paper-grain: url('./paper-grain.svg');
-    --sheet-inset: clamp(28px, 6.5dvh, 52px);
+    --sheet-inset: clamp(32px, 13dvh - 65px, 52px);
     --column-gap: clamp(16px, 2.8vw, 36px);
     --ink-soft: #f1e3c8;
-    --paper-border: #79684d;
+    --ink-gold: #efcb82;
+    --paper-border: #706148;
+    --surface-hover: #504538;
+    --text-dim: #e1d3b9;
     background:
         radial-gradient(ellipse 60% 78% at 7% 0%, var(--cafe-light, #ffc27338), transparent 78%),
         radial-gradient(ellipse 50% 70% at 97% 34%, var(--cafe-reflection, #ba61251c), transparent),
@@ -53,12 +56,8 @@
 
 .cafe .card {
     border-color: var(--paper-border);
-    padding: clamp(16px, 2vw, 24px);
-    transition: border-color 0.2s ease;
+    padding: clamp(16px, 1.6vw, 22px);
     background-image: var(--paper-grain);
-    box-shadow:
-        inset 0 1px #fff5cb24,
-        0 3px 8px #34160012;
 }
 
 .cafe .content-col {
@@ -98,7 +97,12 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    overflow: hidden;
+    /* Leave room for the tilted paper edges without creating scrollbars. */
+    padding-bottom: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--paper-border) transparent;
 }
 
 .hero-card {
@@ -155,15 +159,16 @@
 }
 
 .hero-role {
-    color: var(--text-dim);
-    font-size: 0.82rem;
+    color: var(--accent-amber-strong);
+    font-size: 0.94rem;
+    font-weight: 550;
     line-height: 1.45;
     margin-bottom: 10px;
 }
 
 .hero-status {
-    color: var(--accent-amber);
-    font-size: 0.76rem;
+    color: var(--text-dim);
+    font-size: 0.74rem;
     min-height: 20px;
     line-height: 1.5;
     margin-bottom: 8px;
@@ -258,8 +263,7 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 auto;
     position: relative;
     transform: rotate(1deg);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
@@ -279,17 +283,18 @@
     font-size: 0.75rem;
     font-weight: 650;
     letter-spacing: 0.03em;
-    color: var(--accent-amber-strong);
+    color: var(--ink-gold);
     margin: 8px 0 6px;
 }
 
 .coder-card-img {
     width: 100%;
-    height: clamp(78px, 16dvh, 130px);
+    height: 76px;
+    max-height: 176px;
     object-fit: cover;
     border-radius: 10px;
     display: block;
-    flex-shrink: 0;
+    flex: 1 0 auto;
 }
 
 .coder-card-list {
@@ -299,17 +304,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    overflow-y: auto;
-    scrollbar-width: none;
-}
-
-.coder-card-list:focus-visible {
-    outline: 2px solid var(--accent-amber);
-    outline-offset: 2px;
-}
-
-.coder-card-list::-webkit-scrollbar {
-    display: none;
 }
 
 .coder-card-list li {
@@ -451,7 +445,7 @@
 .cafe .eyebrow {
     font-weight: 500;
     letter-spacing: 0.045em;
-    color: var(--accent-amber-strong);
+    color: var(--ink-gold);
     margin-bottom: 8px;
 }
 
@@ -475,19 +469,24 @@
     margin: 0 0 20px;
 }
 
-.about-card p,
+.about-copy {
+    max-width: 60ch;
+    margin-block: 28px;
+}
+
+.about-copy p {
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
+    line-height: 1.8;
+    text-wrap: pretty;
+}
+
+.about-copy em {
+    color: #f5d69a;
+}
+
 .project-description,
 .journey-highlights {
     color: var(--ink-soft);
-}
-
-.about-card p {
-    line-height: 1.75;
-    margin-bottom: 1em;
-}
-
-.about-card p:last-child {
-    margin-bottom: 0;
 }
 
 .content-col section {
@@ -568,7 +567,7 @@
 .stack-group-label {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--accent-amber-strong);
+    color: var(--text-dim);
     text-transform: lowercase;
     letter-spacing: 0.06em;
     margin-bottom: 10px;
@@ -591,13 +590,8 @@
 }
 
 .cafe .card:hover {
-    border-color: var(--border);
+    border-color: var(--paper-border);
     transform: none;
-}
-
-.cafe .project-card {
-    border-radius: 5px 12px 12px 5px;
-    border-left: 2px solid #c58a48;
 }
 
 .project-card h3 {
@@ -662,7 +656,7 @@
 .project-note {
     font-size: 0.78rem;
     line-height: 1.55;
-    color: var(--accent-amber-strong);
+    color: var(--text-dim);
     margin-bottom: 12px;
     font-weight: 500;
 }
@@ -898,6 +892,18 @@ html:has(dialog[open]) {
     color: var(--text-dim);
 }
 
+.journey-company {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+}
+
+.journey-company h3 {
+    margin: 0;
+}
+
 .journey-role {
     font-size: 1rem;
     font-weight: 600;
@@ -931,21 +937,9 @@ html:has(dialog[open]) {
 }
 
 .journey-period {
-    color: var(--accent-amber-strong);
+    color: var(--ink-gold);
     font-size: 0.78rem;
-    margin-bottom: 6px;
-}
-
-[data-journey='education'] .journey-card {
-    background-color: #504636;
-}
-
-[data-journey='education'] .project-note {
-    color: var(--accent-amber);
-}
-
-[data-journey='education'] .project-description {
-    color: var(--text);
+    margin-bottom: 2px;
 }
 
 .journey-org {
@@ -956,14 +950,20 @@ html:has(dialog[open]) {
 }
 
 .journey-meta {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--text-dim);
     margin-bottom: 8px;
+    text-wrap: balance;
+}
+
+.journey-company .journey-meta,
+.journey-card p:last-child {
+    margin-bottom: 0;
 }
 
 .journey-highlights {
-    margin: 0 0 14px;
-    padding-left: 20px;
+    margin: 0;
+    padding-left: 18px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -981,7 +981,7 @@ html:has(dialog[open]) {
 
 .card strong,
 .journey-role {
-    color: var(--accent-amber-strong);
+    color: var(--text);
 }
 
 .card strong {
@@ -998,16 +998,25 @@ html:has(dialog[open]) {
     }
 }
 
-@media (min-width: 901px) and (max-height: 700px) {
-    .hero-col {
-        overflow-y: auto;
-        padding-inline: 2px;
-        scrollbar-width: thin;
-        scrollbar-color: var(--paper-border) transparent;
+@media (min-width: 901px) and (max-height: 840px) {
+    .hero-card {
+        padding-block: 20px 14px;
     }
-
     .coder-card {
-        flex: 1 0 auto;
+        padding: 12px;
+    }
+    .coder-card-list {
+        gap: 4px;
+    }
+}
+
+@media (min-width: 901px) and (max-height: 745px) {
+    .cafe footer.site-footer {
+        padding-block: 4px;
+        gap: 0;
+    }
+    .cafe .site-footer p {
+        line-height: 1.5;
     }
 }
 
@@ -1035,12 +1044,16 @@ html:has(dialog[open]) {
         width: 100%;
         height: auto;
         margin: 0;
-        padding: 32px var(--pad);
+        padding: 26px var(--pad) 18px;
         flex-direction: column;
         gap: 16px;
         overflow-y: visible;
         border: none;
         border-bottom: 1px solid var(--border);
+    }
+
+    .hero-card {
+        padding-block: 20px 14px;
     }
 
     .hero-name {
@@ -1106,9 +1119,9 @@ html:has(dialog[open]) {
         place-items: center;
         border-left: none;
         border-bottom: 2px solid transparent;
-        padding: 0 clamp(3px, 1vw, 10px);
+        padding: 0 clamp(2px, 2vw - 4px, 10px);
         min-height: 44px;
-        font-size: clamp(0.69rem, 3.1vw, 0.82rem);
+        font-size: clamp(0.6875rem, 3.05vw, 0.82rem);
     }
 
     .nav-col .navbar-link.is-active {
@@ -1133,10 +1146,28 @@ html:has(dialog[open]) {
         height: auto;
         overflow-y: visible;
         border-radius: 0;
-        padding: 8px var(--pad) 40px calc(var(--pad) + 16px);
+        padding: 0 18px 32px 28px;
     }
     .content-col::before {
-        left: 14px;
+        left: 16px;
+    }
+    .content-col::after {
+        content: '';
+        position: absolute;
+        inset: 24px auto 24px -1px;
+        width: 12px;
+        pointer-events: none;
+        background:
+            linear-gradient(
+                    transparent 46px,
+                    #605549 46px,
+                    #b9aa92 48px,
+                    #41382f 50px,
+                    transparent 50px
+                )
+                0 0 / 9px 96px repeat-y,
+            radial-gradient(circle at 8px center, #211810 3px, #a68b6266 3.5px, transparent 4px) 0
+                0 / 12px 96px repeat-y;
     }
     .content-col section {
         scroll-margin-top: 68px;
@@ -1146,13 +1177,26 @@ html:has(dialog[open]) {
         padding-top: 24px;
     }
 
+    .journey-timeline {
+        margin-top: 12px;
+        padding-left: 12px;
+    }
+    .journey-timeline > li::before {
+        left: -16px;
+    }
+    .project-tags,
+    .stack-grid {
+        gap: 6px;
+    }
     .coder-card {
         flex: none;
+        padding: 12px;
     }
 
     .coder-card-img {
         flex: none;
-        height: clamp(130px, 36vw, 180px);
+        max-height: none;
+        height: clamp(96px, 28vw, 160px);
     }
 }
 

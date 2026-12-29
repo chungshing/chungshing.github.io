@@ -5,7 +5,7 @@ import './Navbar.css';
 const LINKS = [
     { id: 'about', label: 'About Me', short: 'About' },
     { id: 'experience', label: 'Journey' },
-    { id: 'projects', label: 'Featured Work', short: 'Work' },
+    { id: 'projects', label: 'Side Projects', short: 'Projects' },
     { id: 'skills', label: 'Toolbox' },
     { id: 'contact', label: "Let's Connect", short: 'Connect' },
 ];

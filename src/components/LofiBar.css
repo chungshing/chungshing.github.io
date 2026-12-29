@@ -8,8 +8,8 @@
     height: 56px;
     overflow: hidden;
 
-    background: var(--lofi-bg, var(--bg, #282828));
-    border: 1px solid var(--lofi-border, var(--border, #504945));
+    background: #30251c;
+    border: 1px solid var(--lofi-border, #8c704b);
     border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
 }
@@ -19,7 +19,8 @@
     width: 320px;
     height: 64px;
     border: 0;
-    background: var(--lofi-bg, var(--bg, #282828));
+    /* Tint the embedded cover, controls and progress bar together. */
+    filter: sepia(1) saturate(2.4) brightness(1.14);
 
     transform: scale(0.8125);
     transform-origin: top left;

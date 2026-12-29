@@ -25,7 +25,7 @@ export default React.memo(function CoderCard() {
 
             <p className='coder-card-label mono'>interests</p>
 
-            <ul className='coder-card-list' tabIndex={0} aria-label='Interests'>
+            <ul className='coder-card-list' aria-label='Interests'>
                 {INTERESTS.map((line) => (
                     <li key={line} className='mono'>
                         {line}

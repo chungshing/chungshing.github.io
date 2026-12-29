@@ -104,9 +104,9 @@ export default function HeroCard({ ready, light }) {
                     <piix-pal id='desk-cat' pal='kitty' edge='box' at='0.85' />
                 </>
             )}
-            <p className='eyebrow'>developer's corner</p>
+            <p className='eyebrow'>based in Singapore</p>
             <h1 className='hero-name'>Chung Shing</h1>
-            <p className='hero-role mono'>Software Engineer, Singapore</p>
+            <p className='hero-role mono'>Software Engineer</p>
             <p className='hero-tagline'>
                 Building things,
                 <br />
