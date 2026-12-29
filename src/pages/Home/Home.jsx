@@ -101,9 +101,29 @@ export default function Home({ ready }) {
             setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
     };
 
+    function scrollFromDesk(event) {
+        const notebook = contentRef.current;
+        if (
+            event.ctrlKey ||
+            event.shiftKey ||
+            media ||
+            notebook.contains(event.target) ||
+            window.matchMedia('(max-width: 900px)').matches
+        )
+            return;
+
+        // Short windows can give the profile cards their own scrollable area.
+        const profile = event.target.closest('.hero-col');
+        if (profile && profile.scrollHeight > profile.clientHeight) return;
+
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? notebook.clientHeight : 1;
+        notebook.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+    }
+
     if (!ready) return <HomeShell />;
     return (
         <HomeShell
+            onWheel={scrollFromDesk}
             catReady={catReady}
             light={light}
             table={
@@ -252,7 +272,7 @@ export default function Home({ ready }) {
                                 Half the fun is figuring it out along the way.
                             </p>
                         </div>
-                        <MarginNote>✎ curiosity is where my projects begin</MarginNote>
+                        <MarginNote>✎ most of my ideas start with “what if…”</MarginNote>
                     </section>
 
                     <hr className='section-divider' />

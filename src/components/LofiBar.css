@@ -28,6 +28,16 @@
     color-scheme: normal;
 }
 
+@media (min-width: 1024px) {
+    .lofi-radio {
+        width: 290px;
+        height: 60px;
+    }
+    .lofi-radio__iframe {
+        transform: scale(0.9);
+    }
+}
+
 @media (max-width: 600px) {
     .lofi-radio {
         display: none;
