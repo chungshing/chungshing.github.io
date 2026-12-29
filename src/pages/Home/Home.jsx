@@ -370,7 +370,7 @@ export default function Home({ ready }) {
                                                 return (
                                                     <button
                                                         key={i}
-                                                        className='project-link'
+                                                        className='notebook-link'
                                                         aria-haspopup='dialog'
                                                         aria-label={`${link.label} for ${p.title}`}
                                                         onClick={() => {
@@ -393,7 +393,7 @@ export default function Home({ ready }) {
                                             return (
                                                 <a
                                                     key={i}
-                                                    className='project-link'
+                                                    className='notebook-link'
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noreferrer'
@@ -448,20 +448,16 @@ export default function Home({ ready }) {
                     <section id='contact'>
                         <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
-                        <p className='contact-note'>
-                            What are you building these days?
-                            <br />
-                            Tell me on{' '}
-                            <a
-                                className='linkedin-contact'
-                                href={LINKEDIN}
-                                target='_blank'
-                                rel='noopener noreferrer'
-                            >
-                                LinkedIn
-                                <ArrowUpRight size={18} aria-hidden='true' />
-                            </a>
-                        </p>
+                        <p className='subtitle'>What are you building these days?</p>
+                        <a
+                            className='notebook-link'
+                            href={LINKEDIN}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                        >
+                            Tell me on LinkedIn
+                            <ArrowUpRight size={16} aria-hidden='true' />
+                        </a>
                     </section>
                 </main>
             </div>
