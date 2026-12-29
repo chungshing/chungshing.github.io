@@ -22,10 +22,15 @@ export default function HomeShell({
                 <aside className='nav-col' aria-label='Page sections'>
                     {navigation}
                 </aside>
-                <aside className='hero-col' aria-label='About me'>
-                    <HeroCard ready={catReady} light={light} />
-                    <CoderCard />
-                </aside>
+                <div className='hero-wrap'>
+                    <aside className='hero-col' aria-label='About me'>
+                        <HeroCard ready={catReady} light={light} />
+                        <CoderCard />
+                    </aside>
+                    <span className='profile-scroll-cue mono' aria-hidden='true'>
+                        ↓ scroll
+                    </span>
+                </div>
                 {children ?? (
                     <React.Fragment>
                         <div className='spine' />

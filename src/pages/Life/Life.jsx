@@ -3,6 +3,7 @@ import { LifeShell, doodle } from './LifeIntro.jsx';
 import usePals from '../../lib/usePals.js';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
+import GalleryImage from '../../components/GalleryImage.jsx';
 import { Link } from '../../lib/router.jsx';
 import { ASSETS } from '../../data/site.js';
 import { portraitSizes, portraitSrcSet } from '../../data/images.js';
@@ -191,7 +192,7 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
                             </span>
                         )}
                         {url ? (
-                            <img src={url} alt={item.alt || label(item)} />
+                            <GalleryImage key={url} src={url} alt={item.alt || label(item)} />
                         ) : (
                             <div
                                 className='lf-lb-ph'

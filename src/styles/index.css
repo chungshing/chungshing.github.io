@@ -212,3 +212,22 @@ p b {
     align-items: center;
     gap: 6px;
 }
+
+/* Shared loading feedback for the notebook and postcard image viewers. */
+.gallery-image-stage {
+    position: relative;
+    min-width: 0;
+}
+
+.gallery-image-stage img:not([data-gallery-state='ready']) {
+    visibility: hidden;
+}
+
+.gallery-image-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font: 500 0.85rem var(--font-display);
+}

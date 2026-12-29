@@ -5,6 +5,7 @@ import HomeShell from './HomeShell.jsx';
 import { ArrowUpRight, Images, Play } from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
+import GalleryImage from '../../components/GalleryImage.jsx';
 import Navbar from '../../components/Navbar.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { EDUCATION, getExperience } from '../../data/journey.js';
@@ -180,11 +181,11 @@ export default function Home({ ready }) {
 
                                 <h3 className='image-title'>{media.title}</h3>
 
-                                <img
+                                <GalleryImage
+                                    key={imageGallery[currentImage].url}
                                     src={imageGallery[currentImage].url}
                                     alt={imageGallery[currentImage].alt}
                                     className='viewer-image'
-                                    draggable={false}
                                     {...screenshotSwipe}
                                 />
 
@@ -318,8 +319,19 @@ export default function Home({ ready }) {
                                                       <p className='journey-period mono'>
                                                           {e.period}
                                                       </p>
-                                                      <p className='journey-meta mono'>
-                                                          {e.type} · {e.location} · {e.mode}
+                                                      <p className='journey-meta journey-role-meta mono'>
+                                                          <span className='journey-meta-type'>
+                                                              {e.type}
+                                                          </span>{' '}
+                                                          <span className='journey-meta-detail'>
+                                                              <span
+                                                                  className='journey-meta-divider'
+                                                                  aria-hidden='true'
+                                                              >
+                                                                  ·{' '}
+                                                              </span>
+                                                              {e.location} · {e.mode}
+                                                          </span>
                                                       </p>
                                                       {e.description && (
                                                           <p className='project-description'>
@@ -358,9 +370,10 @@ export default function Home({ ready }) {
                                                       href={e.link.href}
                                                       target='_blank'
                                                       rel='noreferrer'
-                                                      className='project-btn project-btn-primary'
+                                                      className='notebook-link'
                                                   >
-                                                      {e.link.label}
+                                                      {e.link.label}{' '}
+                                                      <ArrowUpRight size={16} aria-hidden='true' />
                                                   </a>
                                               </div>
                                           )}
