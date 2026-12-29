@@ -7,7 +7,6 @@ html.life-route {
     --lf-footer-clearance: calc(100px + env(safe-area-inset-bottom, 0px));
     scroll-padding-bottom: var(--lf-footer-clearance);
     -ms-overflow-style: none;
-    --lofi-bg: #392c23;
     --lofi-border: #c9a57a;
 }
 html.life-route::-webkit-scrollbar,
@@ -24,12 +23,6 @@ html.life-route #root {
 html.life-route body {
     background: #e9ddc3;
     background-image: none;
-}
-
-/* piixpal can retain desktop coordinates until a character moves again. */
-html.life-route body > [data-piixpal] {
-    width: 100% !important;
-    overflow-x: clip !important;
 }
 
 .life {
@@ -211,12 +204,33 @@ html.life-route body > [data-piixpal] {
 }
 
 /* hero */
+.life .lf-home {
+    min-height: 44px;
+}
+.life .lf-home a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-text);
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 5px;
+}
+.life .lf-home a:is(:hover, :focus-visible) {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+}
+.life :focus-visible {
+    outline-color: var(--accent-text);
+}
 .life .lf-hero {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
     gap: 2rem;
     align-items: center;
-    padding-top: 4.5rem;
+    padding-top: 1.75rem;
     padding-bottom: 3rem;
 }
 .life .lf-note {
@@ -472,9 +486,6 @@ html.life-route body > [data-piixpal] {
 .life .lf-globe-labels input {
     accent-color: var(--accent-text);
 }
-.life .lf-dream-list[data-open='false'] {
-    visibility: hidden;
-}
 .life .lf-dream-toggle {
     background: transparent;
     border: 0;
@@ -672,19 +683,6 @@ html.life-route body > [data-piixpal] {
     color: var(--stamp-ink);
 }
 
-/* reveal */
-.life .lf-rv {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-        opacity 0.7s ease,
-        transform 0.7s ease;
-}
-.life .lf-rv.in {
-    opacity: 1;
-    transform: none;
-}
-
 /* lightbox */
 .life .lf-lb {
     position: fixed;
@@ -776,11 +774,6 @@ html.life-route body > [data-piixpal] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .life .lf-rv {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
     .life .lf-pol,
     .life .lf-more,
     .life .lf-reel,
@@ -790,18 +783,13 @@ html.life-route body > [data-piixpal] {
 }
 
 @media (max-width: 760px) {
-    .life .lf-hero > .lf-rv {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
     .life .lf-hero {
+        padding-bottom: 0;
         display: block;
-        padding-top: 3rem;
+        padding-top: 0.75rem;
     }
     .life .lf-stack {
-        height: 400px;
-        margin: 2rem 0 4.5rem;
+        margin: 2rem 0 3rem;
     }
     .life .lf-collections {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1101,6 +1089,12 @@ html.life-route body > [data-piixpal] {
     }
 }
 @media (max-width: 900px) {
+    html.life-route {
+        --lf-footer-clearance: 0px;
+    }
+    .life footer.site-footer--fixed {
+        position: static;
+    }
     .life .lf-passport {
         width: 100%;
         margin-top: 12px;

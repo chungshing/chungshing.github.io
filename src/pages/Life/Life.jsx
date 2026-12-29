@@ -99,36 +99,6 @@ const urlFor = (src) => {
 const tone = (i) => TONES[i % TONES.length];
 const label = (t) => (t.place ? `${t.place}, ${t.date} — ${t.cap}` : t.cap);
 
-function useReveal() {
-    const ref = useRef(null);
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        if (!('IntersectionObserver' in window)) return el.classList.add('in');
-        const io = new IntersectionObserver(
-            ([e]) => {
-                if (e.isIntersecting) {
-                    el.classList.add('in');
-                    io.disconnect();
-                }
-            },
-            { threshold: 0.12 }
-        );
-        io.observe(el);
-        return () => io.disconnect();
-    }, []);
-    return ref;
-}
-
-function Reveal({ className = '', children }) {
-    const ref = useReveal();
-    return (
-        <div ref={ref} className={`lf-rv ${className}`}>
-            {children}
-        </div>
-    );
-}
-
 function Photo({ item, index, onOpen, eager = false, sizes = GRID_SIZES, load = true, openLabel }) {
     const [natural, setNatural] = useState(null);
     const url = urlFor(item.src);
@@ -583,7 +553,6 @@ export default function Life({ ready }) {
         firstNewCollection.current = null;
     }, [pages]);
     const [view, setView] = useState(null);
-    const heroRef = useReveal();
     const [loadGallery, setLoadGallery] = useState(false);
     useEffect(() => {
         if (!ready) return;
@@ -654,10 +623,10 @@ export default function Life({ ready }) {
         (collection) => category === 'All' || collection.category === category
     );
 
-    if (!ready) return <LifeShell heroRef={heroRef} />;
+    if (!ready) return <LifeShell />;
     return (
         <LifeShell
-            heroRef={heroRef}
+            homeLink={<Link to={LINKS.portfolio}>← café desk</Link>}
             photos={<Polaroids onOpen={open} />}
             footer={
                 <>
@@ -673,7 +642,7 @@ export default function Life({ ready }) {
             }
         >
             <div className='lf-wrap lf-sec'>
-                <Reveal className='lf-head'>
+                <div className='lf-head'>
                     <h2>postcards</h2>
                     <span className='lf-hand'>proof i touch grass</span>
                     <div className='lf-passport'>
@@ -686,7 +655,7 @@ export default function Life({ ready }) {
                             <Stamp key={code} code={code} collected={stamps.includes(code)} />
                         ))}
                     </div>
-                </Reveal>
+                </div>
                 <div className='lf-gallery' ref={galleryRef}>
                     <div className='lf-filters' role='group' aria-label='Filter photo collections'>
                         {['All', 'Travel', 'Events'].map((filter) => (
@@ -755,11 +724,11 @@ export default function Life({ ready }) {
             <TravelSection />
 
             <div className='lf-wrap lf-sec'>
-                <Reveal className='lf-head'>
+                <div className='lf-head'>
                     <h2>analog hours</h2>
                     <span className='lf-hand'>music and coffee</span>
-                </Reveal>
-                <Reveal className='lf-misc'>
+                </div>
+                <div className='lf-misc'>
                     <div className='lf-tapec'>
                         <Cassette />
                     </div>
@@ -793,13 +762,13 @@ export default function Life({ ready }) {
                             </details>
                         </div>
                     </div>
-                </Reveal>
+                </div>
             </div>
 
             <DesktopBattle />
 
             <div className='lf-foot'>
-                <Reveal>
+                <div>
                     <p className='lf-bye'>
                         that’s the tour.
                         {palsReady && <piix-pal pal='capy' at={0.06} />}
@@ -839,7 +808,7 @@ export default function Life({ ready }) {
                             LinkedIn
                         </a>
                     </p>
-                </Reveal>
+                </div>
             </div>
         </LifeShell>
     );

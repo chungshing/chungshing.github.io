@@ -2,12 +2,12 @@ import usePals from '../../lib/usePals.js';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Images, Play } from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
 import Navbar from '../../components/Navbar.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
-import { EDUCATION, EXPERIENCE } from '../../data/journey.js';
+import { EDUCATION, getExperience } from '../../data/journey.js';
 import { PROJECTS } from '../../data/projects.js';
 import { STACK } from '../../data/stack.js';
 import Coffee from './Coffee.jsx';
@@ -34,8 +34,11 @@ function useCafeClock() {
                 : localLight;
             setClock({ season: seasons[Math.floor(((month + 1) % 12) / 3)], light });
             const nextHour = new Date(now);
+            // Refresh at both local and Singapore hour boundaries.
             nextHour.setMinutes(60, 0, 0);
-            timer = setTimeout(update, nextHour - now);
+            const nextUtcHour = new Date(now);
+            nextUtcHour.setUTCMinutes(60, 0, 0);
+            timer = setTimeout(update, Math.min(nextHour, nextUtcHour) - now);
         }
 
         update();
@@ -46,28 +49,6 @@ function useCafeClock() {
         };
     }, []);
     return clock;
-}
-
-function currentTenure(started) {
-    const [year, month] = started.split('-').map(Number);
-    const today = new Date();
-    const elapsedMonths = (today.getFullYear() - year) * 12 + today.getMonth() - (month - 1);
-    if (elapsedMonths <= 0) {
-        const startDate = new Date(year, month - 1);
-        const label = new Intl.DateTimeFormat('en-SG', {
-            month: 'short',
-            year: 'numeric',
-        }).format(startDate);
-        return `Since ${label}`;
-    }
-    const years = Math.floor(elapsedMonths / 12);
-    const months = elapsedMonths % 12;
-    return [
-        years && (years === 1 ? '1 year' : years + ' years'),
-        months && (months === 1 ? '1 month' : months + ' months'),
-    ]
-        .filter(Boolean)
-        .join(' ');
 }
 
 export default function Home({ ready }) {
@@ -140,7 +121,10 @@ export default function Home({ ready }) {
                         className='video-modal-backdrop'
                         aria-label={media?.title}
                         onKeyDown={navigateGallery}
-                        onClose={() => setMedia(null)}
+                        onClose={(event) => {
+                            // A queued close event can arrive after another project has opened.
+                            if (!event.currentTarget.open) setMedia(null);
+                        }}
                         onClick={(event) => {
                             if (event.target === event.currentTarget) dialog.current.close();
                         }}
@@ -253,25 +237,19 @@ export default function Home({ ready }) {
                         <p className='eyebrow'>behind the keyboard</p>
                         <h2 tabIndex={-1}>About Me</h2>
                         <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
-                        <div className='card about-card'>
+                        <div className='about-copy'>
                             <p>
                                 I've always been curious about how things work, especially the bits
-                                happening behind the screen. That curiosity led me to programming
-                                and the joy of{' '}
-                                <strong>
-                                    turning random ideas into something that actually works
-                                </strong>
-                                .
+                                behind the screen. That's how I got into programming.
                             </p>
                             <p>
-                                Most of my projects start with something I want to explore or a
-                                problem I think I can make a little easier. I enjoy figuring things
-                                out along the way just as much as seeing the final result.
+                                I still get a kick out of{' '}
+                                <em>turning a random idea into something that actually works</em>.
+                                Half the fun is figuring it out along the way.
                             </p>
                             <p>
                                 Outside of coding, I'm usually following some kind of sport, gaming,
-                                planning my next trip, or spending time with friends. There's always
-                                something going on, and I like it that way.
+                                planning my next trip or hanging out with friends.
                             </p>
                         </div>
                         <MarginNote>✎ curiosity is where my projects begin</MarginNote>
@@ -303,28 +281,30 @@ export default function Home({ ready }) {
 
                         <div className='project-list' data-journey={journeyTab}>
                             {journeyTab === 'experience'
-                                ? EXPERIENCE.map(({ company, tenure, started, roles }) => (
+                                ? getExperience().map(({ company, tenure, roles }) => (
                                       <article
                                           className='card project-card journey-card'
                                           key={company}
                                       >
-                                          <h3>{company}</h3>
-                                          <p className='journey-meta mono'>
-                                              {tenure ?? currentTenure(started)}
-                                          </p>
+                                          <header className='journey-company'>
+                                              <h3>{company}</h3>
+                                              <span className='journey-meta mono'>{tenure}</span>
+                                          </header>
                                           <ol className='journey-timeline'>
                                               {roles.map((e) => (
                                                   <li key={e.role + e.period}>
                                                       <h4 className='journey-role'>{e.role}</h4>
-                                                      <p className='journey-meta mono'>
-                                                          {e.type} • {e.location} • {e.mode}
-                                                      </p>
                                                       <p className='journey-period mono'>
                                                           {e.period}
                                                       </p>
-                                                      <p className='project-description'>
-                                                          {e.description}
+                                                      <p className='journey-meta mono'>
+                                                          {e.type} · {e.location} · {e.mode}
                                                       </p>
+                                                      {e.description && (
+                                                          <p className='project-description'>
+                                                              {e.description}
+                                                          </p>
+                                                      )}
                                                       {e.highlights && (
                                                           <ul className='journey-highlights'>
                                                               {e.highlights.map((highlight) => (
@@ -372,21 +352,15 @@ export default function Home({ ready }) {
 
                     <section id='projects' data-nosnippet=''>
                         <p className='eyebrow'>pages from the notebook</p>
-                        <h2 tabIndex={-1}>Featured Work</h2>
+                        <h2 tabIndex={-1}>Side Projects</h2>
                         <p className='subtitle'>Things I built, broke, and fixed.</p>
                         <div className='project-list'>
                             {PROJECTS.map((p) => (
-                                <div className='card project-card' key={p.title}>
+                                <article className='card project-card project-entry' key={p.title}>
                                     <h3>{p.title}</h3>
                                     <p className='project-description'>{p.description}</p>
-                                    {p.note && <p className='project-note mono'>{p.note}</p>}
-                                    <div className='project-tags'>
-                                        {p.stack.map((s) => (
-                                            <span className='tag' key={s}>
-                                                {s}
-                                            </span>
-                                        ))}
-                                    </div>
+                                    {p.note && <p className='margin-note'>✎ {p.note}</p>}
+                                    <p className='project-stack mono'>{p.stack.join(' · ')}</p>
                                     <div className='project-actions'>
                                         {p.links.map((link, i) => {
                                             if (
@@ -396,7 +370,7 @@ export default function Home({ ready }) {
                                                 return (
                                                     <button
                                                         key={i}
-                                                        className='project-btn project-btn-primary'
+                                                        className='notebook-link'
                                                         aria-haspopup='dialog'
                                                         aria-label={`${link.label} for ${p.title}`}
                                                         onClick={() => {
@@ -407,28 +381,30 @@ export default function Home({ ready }) {
                                                             });
                                                         }}
                                                     >
-                                                        {link.label} →
+                                                        {link.label}{' '}
+                                                        {link.type === 'video' ? (
+                                                            <Play size={15} aria-hidden='true' />
+                                                        ) : (
+                                                            <Images size={16} aria-hidden='true' />
+                                                        )}
                                                     </button>
                                                 );
                                             }
                                             return (
                                                 <a
                                                     key={i}
-                                                    className={
-                                                        i === 0
-                                                            ? 'project-btn project-btn-primary'
-                                                            : 'project-btn'
-                                                    }
+                                                    className='notebook-link'
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noreferrer'
                                                 >
-                                                    {link.label} →
+                                                    {link.label}{' '}
+                                                    <ArrowUpRight size={16} aria-hidden='true' />
                                                 </a>
                                             );
                                         })}
                                     </div>
-                                </div>
+                                </article>
                             ))}
                         </div>
                     </section>
@@ -470,21 +446,18 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='contact'>
+                        <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
-                        <p className='contact-note'>
-                            What are you building these days?
-                            <br />
-                            Tell me on{' '}
-                            <a
-                                className='linkedin-contact'
-                                href={LINKEDIN}
-                                target='_blank'
-                                rel='noopener noreferrer'
-                            >
-                                LinkedIn
-                                <ArrowUpRight size={18} aria-hidden='true' />
-                            </a>
-                        </p>
+                        <p className='subtitle'>What are you building these days?</p>
+                        <a
+                            className='notebook-link'
+                            href={LINKEDIN}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                        >
+                            Tell me on LinkedIn
+                            <ArrowUpRight size={16} aria-hidden='true' />
+                        </a>
                     </section>
                 </main>
             </div>

@@ -59,7 +59,7 @@ function DreamTrips() {
             >
                 <span aria-hidden='true'>{open ? '▼' : '▶'}</span> My dream trips
             </button>
-            <div id='lf-dream-list' className='lf-dream-list' data-open={open} aria-hidden={!open}>
+            <div id='lf-dream-list' hidden={!open}>
                 <div className='lf-dream-groups'>
                     {DREAM_TRIPS.map(({ group, trips }) => (
                         <div key={group}>

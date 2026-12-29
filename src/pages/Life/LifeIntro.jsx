@@ -1,4 +1,5 @@
 import React from 'react';
+
 export const doodle = {
     fill: 'none',
     stroke: 'currentColor',
@@ -7,9 +8,9 @@ export const doodle = {
     strokeLinejoin: 'round',
 };
 
-export const LifeIntro = React.forwardRef(function LifeIntro(props, heroRef) {
+const LifeIntro = React.memo(function LifeIntro() {
     return (
-        <div ref={heroRef} className='lf-rv'>
+        <div>
             <span className='lf-hand lf-note'>hi, you made it past the résumé :)</span>
             <h1>
                 outside
@@ -38,18 +39,23 @@ function revealFocusedControl(event) {
     const control = event.target;
     if (!control.matches(':focus-visible') || control.closest('dialog')) return;
     const footer = event.currentTarget.parentElement.querySelector('.site-footer--fixed');
-    if (footer && control.getBoundingClientRect().bottom > footer.getBoundingClientRect().top) {
+    if (
+        footer &&
+        getComputedStyle(footer).position === 'fixed' &&
+        control.getBoundingClientRect().bottom > footer.getBoundingClientRect().top
+    ) {
         control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
 }
 
 // Render the same intro at build time, before the route bundle is ready.
-export function LifeShell({ heroRef, photos, children, footer }) {
+export function LifeShell({ homeLink, photos, children, footer }) {
     return (
         <div className='life'>
             <main onFocus={revealFocusedControl}>
+                <div className='lf-wrap lf-home mono'>{homeLink}</div>
                 <header className='lf-wrap lf-hero'>
-                    <LifeIntro ref={heroRef} />
+                    <LifeIntro />
                     {photos ?? <div className='lf-stack' aria-hidden='true' />}
                 </header>
                 {children}

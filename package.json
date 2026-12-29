@@ -10,7 +10,8 @@
         "lint": "eslint .",
         "format": "prettier --write src vite.config.js eslint.config.js",
         "format:check": "prettier --check src vite.config.js eslint.config.js",
-        "check": "npm run lint && npm run format:check && npm run build"
+        "test": "node --test",
+        "check": "npm run lint && npm run format:check && npm test && npm run build"
     },
     "dependencies": {
         "@fontsource-variable/caveat": "^5.3.1",
