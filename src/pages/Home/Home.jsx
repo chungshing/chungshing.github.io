@@ -2,7 +2,7 @@ import usePals from '../../lib/usePals.js';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Images, Play } from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
 import Navbar from '../../components/Navbar.jsx';
@@ -258,6 +258,7 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='experience'>
+                        <p className='eyebrow'>learning by building</p>
                         <h2 tabIndex={-1}>Journey</h2>
                         <p className='subtitle'>A few stops along the way.</p>
 
@@ -350,21 +351,16 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='projects' data-nosnippet=''>
+                        <p className='eyebrow'>pages from the notebook</p>
                         <h2 tabIndex={-1}>Side Projects</h2>
                         <p className='subtitle'>Things I built, broke, and fixed.</p>
                         <div className='project-list'>
                             {PROJECTS.map((p) => (
-                                <div className='card project-card' key={p.title}>
+                                <article className='card project-card project-entry' key={p.title}>
                                     <h3>{p.title}</h3>
                                     <p className='project-description'>{p.description}</p>
-                                    {p.note && <p className='project-note mono'>{p.note}</p>}
-                                    <div className='project-tags'>
-                                        {p.stack.map((s) => (
-                                            <span className='tag' key={s}>
-                                                {s}
-                                            </span>
-                                        ))}
-                                    </div>
+                                    {p.note && <p className='margin-note'>✎ {p.note}</p>}
+                                    <p className='project-stack mono'>{p.stack.join(' · ')}</p>
                                     <div className='project-actions'>
                                         {p.links.map((link, i) => {
                                             if (
@@ -374,7 +370,7 @@ export default function Home({ ready }) {
                                                 return (
                                                     <button
                                                         key={i}
-                                                        className='project-btn project-btn-primary'
+                                                        className='project-link'
                                                         aria-haspopup='dialog'
                                                         aria-label={`${link.label} for ${p.title}`}
                                                         onClick={() => {
@@ -385,28 +381,30 @@ export default function Home({ ready }) {
                                                             });
                                                         }}
                                                     >
-                                                        {link.label} →
+                                                        {link.label}{' '}
+                                                        {link.type === 'video' ? (
+                                                            <Play size={15} aria-hidden='true' />
+                                                        ) : (
+                                                            <Images size={16} aria-hidden='true' />
+                                                        )}
                                                     </button>
                                                 );
                                             }
                                             return (
                                                 <a
                                                     key={i}
-                                                    className={
-                                                        i === 0
-                                                            ? 'project-btn project-btn-primary'
-                                                            : 'project-btn'
-                                                    }
+                                                    className='project-link'
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noreferrer'
                                                 >
-                                                    {link.label} →
+                                                    {link.label}{' '}
+                                                    <ArrowUpRight size={16} aria-hidden='true' />
                                                 </a>
                                             );
                                         })}
                                     </div>
-                                </div>
+                                </article>
                             ))}
                         </div>
                     </section>
@@ -420,6 +418,7 @@ export default function Home({ ready }) {
                                 href='https://cdnjs.cloudflare.com/ajax/libs/devicon/2.16.0/devicon.min.css'
                             />
                         )}
+                        <p className='eyebrow'>on the desk</p>
                         <h2 tabIndex={-1}>Toolbox</h2>
                         <p className='subtitle'>Tools I reach for.</p>
                         <div className='stack-columns'>
@@ -447,6 +446,7 @@ export default function Home({ ready }) {
                     <hr className='section-divider' />
 
                     <section id='contact'>
+                        <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
                         <p className='contact-note'>
                             What are you building these days?

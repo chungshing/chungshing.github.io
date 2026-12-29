@@ -601,11 +601,57 @@
     margin-bottom: 9px;
 }
 
+.cafe .project-entry {
+    box-shadow: inset 3px 0 #c58a48;
+    padding-bottom: 8px;
+}
+
+.project-entry .project-description {
+    max-width: 60ch;
+    text-wrap: pretty;
+}
+
+.project-entry .margin-note {
+    font-size: 1.2rem;
+    max-width: calc(100% - 8px);
+}
+
+.project-stack {
+    font-size: clamp(0.75rem, 3.2vw, 0.8rem);
+    color: var(--text-dim);
+    margin: 0;
+}
+
 .project-actions {
     display: flex;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 8px;
     margin-top: 14px;
+}
+
+.project-entry .project-actions {
+    gap: 0 24px;
+    margin-top: 0;
+}
+
+.project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-gold);
+    font: 550 0.86rem/1.4 var(--font-display);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.project-link:is(:hover, :focus-visible) {
+    color: var(--accent-amber-strong);
+    text-decoration-thickness: 2px;
 }
 
 .project-btn {
@@ -825,12 +871,6 @@ html:has(dialog[open]) {
     margin-bottom: 14px;
     font-size: 1rem;
     line-height: 1.75;
-}
-
-.project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
 }
 
 .cafe .tag {
@@ -1184,7 +1224,6 @@ html:has(dialog[open]) {
     .journey-timeline > li::before {
         left: -16px;
     }
-    .project-tags,
     .stack-grid {
         gap: 6px;
     }

@@ -4,9 +4,9 @@ export const PROJECTS = [
     {
         title: 'F1 Race Intelligence Dashboard',
         description:
-            'A little project born out of my interest in Formula 1 and curiosity about race data. It lets me explore race strategies, compare drivers, replay sessions, and even chat with an AI analyst to uncover insights from the data.',
-        note: '✦ Running live with automated race data updates.',
-        stack: ['Spring Boot', 'Next.js', 'PostgreSQL', 'REST API'],
+            'Watching F1 got me curious about what goes into a race strategy. So I built a dashboard to replay sessions, compare drivers and chat with an AI analyst about the data.',
+        note: 'A little something for race weekends.',
+        stack: ['Spring Boot', 'Next.js', 'PostgreSQL'],
         links: [
             {
                 type: 'demo',
@@ -23,18 +23,9 @@ export const PROJECTS = [
     {
         title: 'Golf Swing AI Analysis',
         description:
-            'What if a golf swing could be broken down frame by frame and explained like a coach would? This project explores that idea using computer vision and machine learning to turn swing videos into actionable feedback.',
-        note: '✦ Built alongside an industry partner through SIT. Code private due to NDA.',
-        stack: [
-            'Python',
-            'Computer Vision',
-            'TensorFlow',
-            'MediaPipe',
-            'OpenCV',
-            'Flask',
-            'MongoDB',
-            'Google Cloud',
-        ],
+            'Could you get feedback on your golf swing just by recording it? I got to explore that with an industry partner at SIT, breaking down swing videos frame by frame.',
+        note: 'The code’s under NDA, but I can show you the demo.',
+        stack: ['Python', 'TensorFlow', 'MediaPipe'],
         links: [
             {
                 type: 'video',
@@ -46,9 +37,9 @@ export const PROJECTS = [
     {
         title: 'Hospitality Booking Platform',
         description:
-            'One of my explorations into building a booking system from scratch. I got to play around with room availability, reservations, and how different parts of an application work together, while experimenting with both SQL and NoSQL databases.',
-        note: '✦ Exploring SQL and NoSQL in one booking platform.',
-        stack: ['Node.js', 'EJS', 'MySQL', 'MongoDB'],
+            'I wanted to know what happens between picking a room and getting a booking confirmation. So I built a little booking site to try it out.',
+        note: 'One booking, two kinds of databases.',
+        stack: ['Node.js', 'MySQL', 'MongoDB'],
         links: [
             {
                 type: 'screenshots',
@@ -85,9 +76,9 @@ export const PROJECTS = [
     {
         title: 'Yelp Big Data Pipeline',
         description:
-            'Wanted to see what happens when datasets get too big for a regular application. So I took the Yelp Open Dataset, played around with Hadoop and Spark, and explored what insights I could find.',
-        note: '✦ From raw JSON to distributed processing and data-driven insights.',
-        stack: ['Java', 'Hadoop', 'HDFS', 'Spark', 'Python', 'Data Visualization'],
+            'What do you do with more reviews than you could ever read? I took the Yelp Open Dataset and played around with Hadoop and Spark to see what I could find.',
+        note: 'A lot of reviews. A lot of JSON.',
+        stack: ['Hadoop', 'Spark', 'Python'],
         links: [
             {
                 type: 'github',
