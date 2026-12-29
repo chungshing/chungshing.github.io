@@ -2,10 +2,26 @@ import React from 'react';
 import CoderCard from '../../components/CoderCard.jsx';
 import HeroCard from '../../components/HeroCard.jsx';
 
-export default function HomeShell({ catReady, light, table, children, footer, onWheel }) {
+export default function HomeShell({
+    catReady,
+    light,
+    table,
+    children,
+    footer,
+    onWheel,
+    navigation,
+}) {
     return (
         <div className='page cafe' data-light={light} onWheel={onWheel}>
+            {navigation && (
+                <a className='skip-notebook' href='#notebook'>
+                    Skip to notebook
+                </a>
+            )}
             <div className='layout'>
+                <aside className='nav-col' aria-label='Page sections'>
+                    {navigation}
+                </aside>
                 <aside className='hero-col' aria-label='About me'>
                     <HeroCard ready={catReady} light={light} />
                     <CoderCard />
@@ -14,7 +30,6 @@ export default function HomeShell({ catReady, light, table, children, footer, on
                     <React.Fragment>
                         <div className='spine' />
                         <div className='content-wrap' />
-                        <div className='nav-col' aria-hidden='true' />
                     </React.Fragment>
                 )}
             </div>

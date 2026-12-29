@@ -31,7 +31,7 @@ html.life-route body {
     --soft: #6f5a45;
     --stamp-ink: #59462f;
     --accent: #3d8176;
-    --accent-text: #2f6b60;
+    --accent-text: #285f56;
     --sf-border: var(--tan);
     --sf-text: var(--soft);
     --sf-bg: var(--bg);
@@ -671,6 +671,7 @@ html.life-route body {
     transform: rotate(-2deg);
 }
 .life .lf-bye {
+    letter-spacing: normal;
     max-width: none;
     margin: 0 auto;
     font:
@@ -891,8 +892,15 @@ html.life-route body {
     gap: 10px;
     min-width: 0;
 }
-.life .lf-tape-button {
+.life .lf-tape-face {
+    position: relative;
     width: 100%;
+}
+.life .lf-tape-button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     background: none;
     padding: 0;
     border: none;
@@ -941,7 +949,7 @@ html.life-route body {
     border: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-    .life .lf-tape-button[data-playing='true'] .lf-reel {
+    .life .lf-tape-face[data-playing='true'] .lf-reel {
         animation: lf-spin 3s linear infinite;
     }
 }

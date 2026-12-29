@@ -6,9 +6,27 @@
 
 // The three polaroids next to the intro.
 export const HERO = [
-    { src: 'hero-me.webp', cap: 'locked in', ratio: '4/5', crop: '4/5' },
-    { src: 'hero-highview.webp', cap: 'enoshima after hours', ratio: '4/5', crop: '4/5' },
-    { src: 'hero-pizza.webp', cap: 'carb loading', ratio: '1/1', crop: '1/1' },
+    {
+        src: 'hero-me.webp',
+        cap: 'locked in',
+        alt: 'Chung Shing standing in front of rows of decorated sake barrels in Japan.',
+        ratio: '4/5',
+        crop: '4/5',
+    },
+    {
+        src: 'hero-highview.webp',
+        cap: 'enoshima after hours',
+        alt: 'Lights tracing the Enoshima coastline at dusk.',
+        ratio: '4/5',
+        crop: '4/5',
+    },
+    {
+        src: 'hero-pizza.webp',
+        cap: 'carb loading',
+        alt: 'A freshly baked pizza on the table.',
+        ratio: '1/1',
+        crop: '1/1',
+    },
 ];
 
 // Each collection uses its first photo as the cover and slideshow opener.

@@ -182,11 +182,12 @@
 }
 
 .cursor {
-    animation: blink 1s step-end infinite;
+    animation: blink 1s step-end 4 forwards;
 }
 
 @keyframes blink {
-    50% {
+    50%,
+    100% {
         opacity: 0;
     }
 }
@@ -392,7 +393,23 @@
 }
 
 /* right: nav — same vertical span as the content box */
+.skip-notebook {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 60;
+    padding: 10px 16px;
+    background: var(--surface);
+    color: var(--ink-gold);
+    border-radius: 6px;
+}
+
+.skip-notebook:not(:focus) {
+    transform: translateY(-150%);
+}
+
 .nav-col {
+    order: 1;
     width: 150px;
     flex-shrink: 0;
     margin-block: var(--sheet-inset);
@@ -1158,6 +1175,7 @@ html:has(dialog[open]) {
 
     .nav-col .navbar {
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: center;
         align-items: center;
         gap: 0;
@@ -1171,7 +1189,7 @@ html:has(dialog[open]) {
         border-bottom: 2px solid transparent;
         flex: 1 0 auto;
         max-width: 118px;
-        padding: 0 2px;
+        padding: 0 clamp(0px, 5vw - 16px, 2px);
         min-height: 44px;
         font-size: clamp(0.6875rem, 3.2vw, 0.9rem);
     }
@@ -1196,6 +1214,7 @@ html:has(dialog[open]) {
 
     .content-col {
         height: auto;
+        scroll-margin-top: 68px;
         overflow-y: visible;
         border-radius: 0;
         padding: 0 18px 32px 28px;

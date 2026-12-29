@@ -21,7 +21,8 @@ function useTypewriter(phrases, speed = 55, pause = 1400) {
             setText(phrases[0]);
             return;
         }
-        const current = phrases[i % phrases.length];
+        const current = phrases[i];
+        if (i === phrases.length - 1 && text === current) return;
         let timeout;
         if (!deleting && text === current) {
             timeout = setTimeout(() => setDeleting(true), pause);
@@ -61,7 +62,9 @@ function HeroStatus({ reaction, light }) {
     return (
         <p className='hero-status mono'>
             {typed}
-            <span className='cursor'>|</span>
+            <span className='cursor' aria-hidden='true'>
+                |
+            </span>
         </p>
     );
 }
