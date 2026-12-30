@@ -3,6 +3,8 @@ import { Link } from '../lib/router.jsx';
 import ActiveMarker from './ActiveMarker.jsx';
 import './Navbar.css';
 
+export const ACTIVE_SECTION_TOP = 140;
+
 const LINKS = [
     { id: 'about', label: 'About Me', short: 'About' },
     { id: 'experience', label: 'Journey' },
@@ -21,8 +23,6 @@ export default function Navbar({ scrollRef }) {
         const sections = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean);
         if (!sections.length) return;
 
-        const THRESHOLD = 140;
-
         const onScroll = () => {
             const rootScrolls = root.scrollHeight > root.clientHeight + 4;
             const atBottom = rootScrolls
@@ -36,7 +36,7 @@ export default function Navbar({ scrollRef }) {
             let current = sections[0].id;
             for (const sec of sections) {
                 const top = sec.getBoundingClientRect().top;
-                if (top <= THRESHOLD) current = sec.id;
+                if (top <= ACTIVE_SECTION_TOP) current = sec.id;
             }
             setActive(current);
         };
@@ -58,7 +58,11 @@ export default function Navbar({ scrollRef }) {
         const page = scrollRef.current;
         if (!target || !page) return;
 
-        turn.current?.skipTransition();
+        if (turn.current) {
+            turn.current.skipTransition();
+            turn.current = null;
+            page.style.viewTransitionName = '';
+        }
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const mobile = window.matchMedia('(max-width: 900px)').matches;
         const jump = (behavior) => {
@@ -72,7 +76,10 @@ export default function Navbar({ scrollRef }) {
 
         const index = (key) => LINKS.findIndex((link) => link.id === key);
         page.style.viewTransitionName = index(id) > index(active) ? 'page-next' : 'page-back';
-        const transition = document.startViewTransition(() => jump('instant'));
+        const transition = document.startViewTransition(() => {
+            // Skipping a transition still runs its pending update callback.
+            if (turn.current === transition) jump('instant');
+        });
         turn.current = transition;
         transition.finished.finally(() => {
             if (turn.current !== transition) return;
