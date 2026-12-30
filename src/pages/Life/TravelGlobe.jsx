@@ -9,7 +9,7 @@ import {
 } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import atlas from 'world-atlas/countries-110m.json';
-import { DREAM_TRIPS } from './content.js';
+import GlobeLayout, { MIN_ZOOM, MAX_ZOOM } from './GlobeLayout.jsx';
 import { VISITED_COUNTRIES } from './visitedCountries.js';
 
 const land = feature(atlas, atlas.objects.land);
@@ -19,13 +19,8 @@ const visits = VISITED_COUNTRIES.map((visit) => ({
     ...visit,
     shape: countries.find((country) => country.id === visit.id),
 }));
-const continents = new Set(visits.map(({ continent }) => continent)).size;
-const territoryCount = visits.filter((visit) => visit.territory).length;
-const countryCount = visits.length - territoryCount;
 const graticule = geoGraticule10();
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 2;
 const MAP_LABELS = [
     ['Africa', [20, 5]],
     ['Antarctica', [0, -82]],
@@ -45,38 +40,6 @@ const stamps = visits
     .slice()
     .sort((a, b) => Number(b === home) - Number(a === home) || a.name.localeCompare(b.name));
 const FLIGHT_DURATION = 1200;
-
-function DreamTrips() {
-    const [open, setOpen] = useState(false);
-    return (
-        <div className='lf-dreams'>
-            <button
-                type='button'
-                className='lf-dream-toggle'
-                aria-expanded={open}
-                aria-controls='lf-dream-list'
-                onClick={() => setOpen(!open)}
-            >
-                <span aria-hidden='true'>{open ? '▼' : '▶'}</span> My dream trips
-            </button>
-            <div id='lf-dream-list' hidden={!open}>
-                <div className='lf-dream-groups'>
-                    {DREAM_TRIPS.map(({ group, trips }) => (
-                        <div key={group}>
-                            <h3>{group}</h3>
-                            <ul>
-                                {trips.map((trip) => (
-                                    <li key={trip}>{trip}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-                <p className='lf-dream-note'>P.S. More places to come, once I pick them.</p>
-            </div>
-        </div>
-    );
-}
 
 export default function TravelGlobe() {
     const canvasRef = useRef(null);
@@ -347,103 +310,38 @@ export default function TravelGlobe() {
     }
 
     return (
-        <div className='lf-globe-layout'>
-            <div className='lf-globe-view'>
-                <canvas
-                    ref={canvasRef}
-                    className='lf-globe-canvas'
-                    aria-hidden='true'
-                    onPointerDown={startDrag}
-                    onPointerMove={move}
-                    onPointerUp={endDrag}
-                    onPointerCancel={endDrag}
-                    onLostPointerCapture={endDrag}
-                    onPointerEnter={(event) => {
-                        hovering.current = event.pointerType === 'mouse';
-                    }}
-                    onPointerLeave={() => {
-                        hovering.current = false;
-                        setHovered(null);
-                    }}
-                />
-                <div className='lf-globe-zoom' role='group' aria-label='Globe zoom'>
-                    <button
-                        type='button'
-                        onClick={() => changeZoom(-0.25)}
-                        disabled={zoom === MIN_ZOOM}
-                        aria-label='Zoom out'
-                    >
-                        −
-                    </button>
-                    <button
-                        type='button'
-                        onClick={() => changeZoom(0.25)}
-                        disabled={zoom === MAX_ZOOM}
-                        aria-label='Zoom in'
-                    >
-                        +
-                    </button>
-                </div>
-                <label className='lf-globe-labels'>
-                    <input
-                        type='checkbox'
-                        checked={labels}
-                        onChange={(event) => {
-                            showLabels.current = event.target.checked;
-                            setLabels(event.target.checked);
-                            redraw.current?.();
-                        }}
-                    />
-                    Map labels
-                </label>
-            </div>
-            <div className='lf-globe-details'>
-                <p className='lf-globe-totals'>
-                    <span>
-                        <strong>{countryCount}</strong>{' '}
-                        {countryCount === 1 ? 'country' : 'countries'}
-                    </span>
-                    {territoryCount > 0 && (
-                        <span>
-                            <strong>{territoryCount}</strong>{' '}
-                            {territoryCount === 1 ? 'territory' : 'territories'}
-                        </span>
-                    )}
-                    <span>
-                        <strong>{continents}</strong>{' '}
-                        {continents === 1 ? 'continent' : 'continents'}
-                    </span>
-                </p>
-                <ul className='lf-globe-countries' aria-label='Home and travel destinations'>
-                    {stamps.map((visit) => (
-                        <li key={visit.id}>
-                            <button
-                                type='button'
-                                aria-label={visit.name}
-                                title={visit.name}
-                                aria-pressed={selected === visit}
-                                onMouseEnter={() => setHovered(visit)}
-                                onMouseLeave={() => setHovered(null)}
-                                onBlur={() => setHovered(null)}
-                                onClick={() => focusVisit(visit)}
-                            >
-                                <img src={visit.flag} alt='' width='48' height='36' />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-                <p className='lf-globe-visit' aria-live='polite'>
-                    {current ? (
-                        <>
-                            <strong>{current.name}</strong>
-                            <span>{current.visitLabel ?? current.dates.join(' · ')}</span>
-                        </>
-                    ) : (
-                        <span>Drag the globe or pick a flag</span>
-                    )}
-                </p>
-                <DreamTrips />
-            </div>
-        </div>
+        <GlobeLayout
+            zoom={zoom}
+            changeZoom={changeZoom}
+            labels={labels}
+            onLabelsChange={(event) => {
+                showLabels.current = event.target.checked;
+                setLabels(event.target.checked);
+                redraw.current?.();
+            }}
+            stamps={stamps}
+            selected={selected}
+            current={current}
+            setHovered={setHovered}
+            focusVisit={focusVisit}
+        >
+            <canvas
+                ref={canvasRef}
+                className='lf-globe-canvas'
+                aria-hidden='true'
+                onPointerDown={startDrag}
+                onPointerMove={move}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                onLostPointerCapture={endDrag}
+                onPointerEnter={(event) => {
+                    hovering.current = event.pointerType === 'mouse';
+                }}
+                onPointerLeave={() => {
+                    hovering.current = false;
+                    setHovered(null);
+                }}
+            />
+        </GlobeLayout>
     );
 }

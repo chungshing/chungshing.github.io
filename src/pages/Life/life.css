@@ -428,6 +428,14 @@ html.life-route body {
     align-items: center;
     gap: clamp(1rem, 4vw, 3rem);
 }
+.life .lf-globe-layout[data-placeholder] {
+    visibility: hidden;
+}
+@media (width >= 600px) {
+    .life .lf-globe-layout[data-placeholder] {
+        display: none;
+    }
+}
 .life .lf-globe-view {
     position: relative;
     width: 100%;
