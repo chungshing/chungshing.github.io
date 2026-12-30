@@ -27,7 +27,7 @@ footer.site-footer--fixed {
 .site-footer .footer-copyright {
     margin: 0;
     max-width: none;
-    line-height: 1.6;
+    line-height: var(--sf-line-height, 1.6);
     color: var(--sf-text, var(--text-faint));
 }
 
@@ -40,4 +40,22 @@ footer.site-footer--fixed {
 }
 .site-footer .footer-copyright {
     font-size: 0.78rem;
+}
+
+/* Both routes share the same desktop footer and persistent radio. */
+@media (min-width: 901px) {
+    :root {
+        --footer-center: 44px;
+    }
+}
+
+@media (min-width: 901px) and (max-height: 745px) {
+    :root {
+        --footer-center: 34px;
+    }
+    footer.site-footer {
+        --sf-line-height: 1.5;
+        padding-block: 4px;
+        gap: 0;
+    }
 }

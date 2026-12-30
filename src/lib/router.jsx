@@ -1,4 +1,5 @@
 import { lazy, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 // Tiny client-side router for the two pages (no library needed).
 // Navigating this way never reloads the document, so anything mounted
@@ -28,9 +29,27 @@ export async function navigate(to) {
         window.location.assign(to); // chunk failed: fall back to a normal page load
         return;
     }
-    history.pushState(null, '', to);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    window.dispatchEvent(new Event('app:navigate'));
+    const changePage = () => {
+        history.pushState(null, '', to);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.dispatchEvent(new Event('app:navigate'));
+    };
+    if (
+        !document.startViewTransition ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        changePage();
+        return;
+    }
+
+    // Capture the new page after React has committed the route change.
+    document.documentElement.classList.add('route-fade');
+    try {
+        const transition = document.startViewTransition(() => flushSync(changePage));
+        await transition.finished;
+    } finally {
+        document.documentElement.classList.remove('route-fade');
+    }
 }
 
 // Drop-in <a> that navigates without reloading. Ctrl/Cmd-click and new-tab still work.

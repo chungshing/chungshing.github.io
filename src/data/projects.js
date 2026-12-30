@@ -81,7 +81,7 @@ export const PROJECTS = [
         stack: ['Hadoop', 'Spark', 'Python'],
         links: [
             {
-                type: 'github',
+                type: 'analysis',
                 label: 'View Analysis',
                 url: 'https://github.com/chungshing/yelp-data-pipeline/blob/main/Part%205%20Data%20Visualization/yelp_data_analysis.ipynb',
             },
