@@ -772,13 +772,13 @@
     margin: 14px 0 0;
 }
 
-.project-stack span {
+.project-stack > span:first-child {
     font: italic 600 0.95rem var(--font-body);
     margin-right: 5px;
 }
 
 @container (max-width: 380px) {
-    .project-stack span {
+    .project-stack > span:first-child {
         display: block;
     }
 }
@@ -1645,6 +1645,90 @@ html:has(dialog[open]) {
 }
 
 @media (width < 600px) {
+    .project-header h3,
+    .project-note {
+        text-wrap: balance;
+    }
+
+    @container (max-width: 380px) {
+        .project-tools {
+            --tool-gap: 2.75ch;
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: var(--tool-gap);
+            overflow: clip;
+        }
+
+        .project-tools > span {
+            position: relative;
+            white-space: nowrap;
+        }
+
+        /* Clip the separator before the first tool on each line. */
+        .project-tools > span > span {
+            position: absolute;
+            right: 100%;
+            width: var(--tool-gap);
+            text-align: center;
+        }
+    }
+
+    .project-entry .notebook-link:not(:active, :focus-visible) {
+        color: var(--ink-gold);
+        text-decoration: underline 1px color-mix(in srgb, currentColor 70%, transparent);
+    }
+
+    .project-entry .notebook-link:is(:active, :focus-visible) {
+        text-decoration-thickness: 2px;
+    }
+
+    .about-copy {
+        margin-top: 20px;
+    }
+
+    .section-divider {
+        margin-top: 28px;
+        background: linear-gradient(to right, var(--paper-border) 65%, transparent);
+    }
+
+    .section-divider + section {
+        padding-top: 28px;
+    }
+
+    .hero-col {
+        border-bottom-color: transparent;
+    }
+
+    .cafe .content-col {
+        border-radius: 12px 12px 0 0;
+        border-top-color: #f1cf955c;
+        box-shadow:
+            0 -4px 12px #1b0d0540,
+            2px 4px 5px #0c06045c,
+            12px 20px 38px #0c060485,
+            inset 12px 0 14px -11px #1b0d0559;
+    }
+
+    .hero-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+        gap: 8px;
+    }
+
+    .hero-link-row {
+        justify-content: center;
+        gap: 6px;
+        padding-inline: 6px;
+    }
+
+    .hero-link-row span {
+        flex: none;
+    }
+
+    .hero-link-arrow {
+        display: none;
+    }
+
     .hero-col .coder-card {
         display: none;
     }

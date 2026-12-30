@@ -481,7 +481,15 @@ export default function Home({ ready }) {
                                     <p className='project-description'>{p.description}</p>
                                     {p.note && <p className='project-note'>{p.note}</p>}
                                     <p className='project-stack mono'>
-                                        <span>Built with</span> {p.stack.join(' · ')}
+                                        <span>Built with</span>{' '}
+                                        <span className='project-tools'>
+                                            {p.stack.map((tool, index) => (
+                                                <span key={tool}>
+                                                    {index > 0 && <span> · </span>}
+                                                    {tool}
+                                                </span>
+                                            ))}
+                                        </span>
                                     </p>
                                 </article>
                             ))}
