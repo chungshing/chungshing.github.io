@@ -13,6 +13,55 @@ import './life.css';
 const PixelBattle = lazy(() => import('./PixelBattle.jsx'));
 const TravelGlobe = lazy(() => import('./TravelGlobe.jsx'));
 
+function TopBookmark() {
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const phone = window.matchMedia('(width < 600px)');
+        const intro = document.querySelector('.lf-hero');
+        let previous = window.scrollY;
+        let idleTimer;
+        function onScroll() {
+            const y = window.scrollY;
+            // Ignore small finger movements while reading.
+            if (Math.abs(y - previous) < 12 && y > 0) return;
+            const show = y < previous && intro.getBoundingClientRect().bottom <= 0;
+            previous = y;
+            setVisible(show);
+            clearTimeout(idleTimer);
+            if (show) idleTimer = setTimeout(() => setVisible(false), 3000);
+        }
+        function updateViewport() {
+            previous = window.scrollY;
+            setVisible(false);
+            if (phone.matches) window.addEventListener('scroll', onScroll, { passive: true });
+            else window.removeEventListener('scroll', onScroll);
+        }
+        updateViewport();
+        phone.addEventListener('change', updateViewport);
+        return () => {
+            clearTimeout(idleTimer);
+            phone.removeEventListener('change', updateViewport);
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, []);
+
+    return (
+        <button
+            type='button'
+            className='lf-hand lf-top'
+            aria-label='Back to top'
+            data-visible={visible}
+            onClick={() => {
+                document.querySelector('.lf-home a').focus({ preventScroll: true });
+                window.scrollTo({ top: 0 });
+            }}
+        >
+            ↑ top
+        </button>
+    );
+}
+
 function TravelSection() {
     const ref = useRef(null);
     const [nearby, setNearby] = useState(false);
@@ -648,6 +697,7 @@ export default function Life({ ready }) {
                     )}
 
                     <SiteFooter motto='wander · eat · listen · repeat' fixed />
+                    {!view && <TopBookmark />}
 
                     <Lightbox newStamp={newStamp} view={view} onClose={close} onNav={nav} />
                 </>

@@ -18,6 +18,7 @@
 .page.cafe {
     --paper-grain: url('./paper-grain.svg');
     --sheet-inset: clamp(32px, 10dvh - 44px, 52px);
+    --sheet-bottom: var(--sheet-inset);
     --column-gap: clamp(16px, 5vw - 34px, 36px);
     --ink-soft: #f1e3c8;
     --ink-gold: #efcb82;
@@ -95,13 +96,26 @@
     width: 100%;
 }
 
+@media (min-width: 901px) and (height < 800px) {
+    .page.cafe {
+        /* Keep the cat clear above the profile. Reclaim up to 16px below the sheet. */
+        --sheet-bottom: calc(var(--sheet-inset) - min(16px, 400px - 50dvh));
+    }
+}
+
+.hero-wrap,
+.spine,
+.nav-col,
+.content-wrap {
+    margin-block: var(--sheet-inset) var(--sheet-bottom);
+    height: calc(100% - var(--sheet-inset) - var(--sheet-bottom));
+}
+
 /* left: hero */
 .hero-wrap {
     position: relative;
     width: 260px;
     flex-shrink: 0;
-    margin-block: var(--sheet-inset);
-    height: calc(100% - 2 * var(--sheet-inset));
 }
 
 .hero-col {
@@ -358,8 +372,7 @@
     view-transition-name: notebook-binding;
     width: 28px;
     flex-shrink: 0;
-    margin: var(--sheet-inset) calc(-1 * var(--column-gap)) var(--sheet-inset) 0;
-    height: calc(100% - 2 * var(--sheet-inset));
+    margin-right: calc(-1 * var(--column-gap));
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -435,8 +448,6 @@
     order: 1;
     width: 150px;
     flex-shrink: 0;
-    margin-block: var(--sheet-inset);
-    height: calc(100% - 2 * var(--sheet-inset));
     display: flex;
     align-items: flex-start;
     padding-top: 8px;
@@ -448,8 +459,6 @@
     flex: 1;
     min-width: 0;
     max-width: 720px;
-    margin-block: var(--sheet-inset);
-    height: calc(100% - 2 * var(--sheet-inset));
 }
 
 .content-col {
@@ -693,19 +702,31 @@
 }
 
 .cafe .project-entry {
+    --project-ink: var(--ink-gold);
+    --project-edge: #d9a441;
     container-type: inline-size;
-    box-shadow: inset 3px 0 #c58a48;
+    box-shadow: inset 3px 0 var(--project-edge);
     padding-bottom: 14px;
     transition: box-shadow 180ms ease;
 }
 
+.project-entry:nth-child(3n + 2) {
+    --project-ink: #c2d7ad;
+    --project-edge: #93a77d;
+}
+
+.project-entry:nth-child(3n) {
+    --project-ink: #ffbda3;
+    --project-edge: #c87368;
+}
+
 .cafe .project-entry:focus-within {
-    box-shadow: inset 3px 0 var(--ink-gold);
+    box-shadow: inset 3px 0 var(--project-ink);
 }
 
 @media (hover: hover) {
     .cafe .project-entry:hover {
-        box-shadow: inset 3px 0 var(--ink-gold);
+        box-shadow: inset 3px 0 var(--project-ink);
     }
 }
 
@@ -714,6 +735,10 @@
 }
 
 @media (min-width: 901px) {
+    #projects .project-list {
+        gap: 18px;
+    }
+
     @container (min-width: 35rem) {
         .project-header {
             display: flex;
@@ -733,7 +758,7 @@
 }
 
 .project-note {
-    color: var(--ink-gold);
+    color: var(--project-ink);
     font: 600 1.2rem/1.3 var(--font-hand);
     margin: 0;
     text-wrap: pretty;
@@ -1633,6 +1658,32 @@ html:has(dialog[open]) {
         min-width: 44px;
     }
 
+    .nav-full {
+        display: none;
+    }
+
+    .nav-phone {
+        display: inline;
+    }
+
+    .nav-col .navbar-link.is-active {
+        border-bottom-color: transparent;
+    }
+
+    .navbar-link.is-active > span {
+        position: relative;
+    }
+
+    .navbar-link.is-active > span::after {
+        content: '';
+        position: absolute;
+        inset: calc(100% + 7px) 0 auto;
+        height: 4px;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        transform: rotate(-2deg);
+    }
+
     .video-modal-backdrop[open] {
         padding-inline: 12px;
     }
@@ -1734,7 +1785,7 @@ html:has(dialog[open]) {
     --cup: clamp(150px, 12vw, 245px);
     --edge: clamp(6px, 2vw, 60px);
     /* Align the visible rim with the cards, allowing for the SVG's lower inset. */
-    --base: calc(var(--sheet-inset) - var(--cup) * 0.082);
+    --base: calc(var(--sheet-bottom) - var(--cup) * 0.082);
 }
 .coffee {
     z-index: 2;
