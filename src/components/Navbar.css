@@ -1,4 +1,5 @@
 .navbar {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -53,12 +54,19 @@
 .navbar-bookmark {
     position: absolute;
     top: 0;
-    left: -4px;
+    left: -2px;
+    transform: translate(var(--marker-x), var(--marker-y));
     width: 6px;
     height: 11px;
     background: var(--accent-amber);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
     pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .navbar-bookmark {
+        transition: transform 220ms ease-out;
+    }
 }
 
 /* link to the other page (a real route, not a scroll target) */
@@ -74,14 +82,41 @@
     color: var(--accent-amber);
 }
 
-.nav-short {
+.nav-short,
+.nav-life-note {
     display: none;
+}
+
+@media (min-width: 901px) and (min-height: 700px) {
+    .nav-life-note {
+        display: block;
+        margin-top: 6px;
+        font: 600 1.05rem/1.1 var(--font-hand);
+        color: var(--text-dim);
+        text-wrap: balance;
+        transform: rotate(-2deg);
+    }
+}
+
+@media (min-width: 901px) {
+    .navbar-link:not(.is-active, .navbar-link--out, :hover, :focus-visible) {
+        color: color-mix(in srgb, var(--text-dim) 75%, var(--text-faint));
+    }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+    .navbar-link {
+        transition-property: color, border-color, transform;
+    }
+    .navbar-link:is(:hover, :focus-visible) {
+        transform: translateX(2px);
+    }
 }
 
 @media (max-width: 900px) {
     .navbar-bookmark {
-        top: 0;
-        left: calc(50% - 3px);
+        left: -3px;
+        transform: translate(calc(var(--marker-x) + var(--marker-width) / 2), var(--marker-y));
         height: 7px;
     }
 

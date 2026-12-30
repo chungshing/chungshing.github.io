@@ -59,14 +59,7 @@ function HeroStatus({ reaction, light }) {
                 {reaction}
             </p>
         );
-    return (
-        <p className='hero-status mono'>
-            {typed}
-            <span className='cursor' aria-hidden='true'>
-                |
-            </span>
-        </p>
-    );
+    return <p className='hero-status mono'>{typed}</p>;
 }
 
 export default function HeroCard({ ready, light }) {
@@ -115,7 +108,7 @@ export default function HeroCard({ ready, light }) {
                 <br />
                 chasing interests,
                 <br />
-                enjoying the ride.
+                <span>enjoying the ride.</span>
             </p>
             <HeroStatus key={light} reaction={reaction} light={light} />
             <div className='hero-links'>

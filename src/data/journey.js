@@ -1,6 +1,5 @@
 function formatTenure(elapsedMonths) {
-    if (elapsedMonths < 0) return 'Incoming';
-    if (elapsedMonths === 0) return 'Since Jan 2027';
+    if (elapsedMonths <= 0) return '0 months';
     const years = Math.floor(elapsedMonths / 12);
     const months = elapsedMonths % 12;
     return [
@@ -12,10 +11,9 @@ function formatTenure(elapsedMonths) {
 }
 
 export function getExperience(now = new Date()) {
-    // The role starts at midnight in Singapore (UTC+8), wherever the visitor lives.
+    // Count both the start month (January 2027) and the current month in Singapore.
     const local = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-    const elapsedMonths = (local.getUTCFullYear() - 2027) * 12 + local.getUTCMonth();
-    const incoming = elapsedMonths < 0;
+    const elapsedMonths = (local.getUTCFullYear() - 2027) * 12 + local.getUTCMonth() + 1;
     return [
         {
             company: 'Thoughtworks',
@@ -23,13 +21,13 @@ export function getExperience(now = new Date()) {
             roles: [
                 {
                     role: 'Associate Developer',
+                    status: 'current',
                     type: 'Full-time',
                     location: 'Singapore',
                     mode: 'Hybrid',
-                    period: incoming ? 'Starting Jan 2027' : 'Jan 2027 — Present',
-                    description: incoming
-                        ? null
-                        : 'Building software and solving problems alongside cross-functional teams.',
+                    period: 'Jan 2027 — Present',
+                    description:
+                        'Building software and solving problems alongside cross-functional teams.',
                 },
             ],
         },
@@ -44,6 +42,7 @@ const PAST_EXPERIENCE = [
         roles: [
             {
                 role: 'MES Software Engineer',
+                status: 'past',
                 type: 'Internship',
                 location: 'Singapore',
                 mode: 'Hybrid',
@@ -51,7 +50,7 @@ const PAST_EXPERIENCE = [
                 description:
                     'A year spent figuring out how semiconductors are made and making everyday tasks a little less manual.',
                 highlights: [
-                    'Automated **4 out of 5 approval steps**, saving roughly **8 hours a week**.',
+                    'Automated **4 out of 5 approval steps**, saving roughly ==8 hours a week==.',
                     'Shipped **2 manufacturing workflows** in the MES using Java and JavaScript.',
                     'Worked with process engineers to figure out what they needed, then built, tested and shipped the features.',
                 ],
@@ -64,6 +63,7 @@ const PAST_EXPERIENCE = [
         roles: [
             {
                 role: 'Software Developer / Tester',
+                status: 'past',
                 type: 'Internship',
                 location: 'Singapore',
                 mode: 'On-site',
@@ -73,7 +73,7 @@ const PAST_EXPERIENCE = [
                 highlights: [
                     'Built **Java APIs** for the backend.',
                     'Worked on the AGC Intelligent Workspace frontend with **HTML and JavaScript**.',
-                    'Ran **80+ test cases** to catch bugs in new features.',
+                    'Ran ==80+ test cases== to catch bugs in new features.',
                 ],
             },
         ],

@@ -28,6 +28,13 @@
     color-scheme: normal;
 }
 
+@media (min-width: 901px) {
+    .lofi-radio {
+        bottom: var(--footer-center);
+        translate: 0 50%;
+    }
+}
+
 @media (min-width: 1024px) {
     .lofi-radio {
         width: 290px;

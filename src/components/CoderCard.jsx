@@ -20,7 +20,7 @@ export default React.memo(function CoderCard() {
                 src='/coder.webp'
                 srcSet={coderSrcSet}
                 sizes={coderSizes}
-                fetchpriority='high'
+                loading='lazy'
                 alt='Illustration of a developer coding at a desk'
                 className='coder-card-img'
                 decoding='async'

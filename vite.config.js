@@ -10,8 +10,14 @@ import { defineConfig } from 'vite';
 
 const portfolioPages = {
     name: 'portfolio-pages',
-    apply: 'build',
     enforce: 'post',
+    configurePreviewServer(server) {
+        // Serve the same pre-rendered document for both supported Life URLs.
+        server.middlewares.use((req, _res, next) => {
+            req.url = req.url.replace(/^\/life(?=\?|$)/, '/life/');
+            next();
+        });
+    },
     generateBundle(_, bundle) {
         const index = bundle['index.html'];
         if (!index || index.type !== 'asset') throw new Error('Missing index.html for portfolio');
@@ -42,13 +48,13 @@ const portfolioPages = {
                 file +
                 '" as="font" type="font/woff2" crossorigin />'
         );
-        const preloadImage = (sources, sizes) =>
-            `<link rel="preload" as="image" imagesrcset="${sources}" imagesizes="${sizes}" fetchpriority="high" />`;
+        const preloadImage = (sources, sizes, media = '') =>
+            `<link rel="preload" as="image" imagesrcset="${sources}" imagesizes="${sizes}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`;
         // Mobile browsers need the viewport before choosing an image candidate.
         const viewport = /<meta name="viewport"[^>]*>/;
         index.source = html.replace(
             viewport,
-            '$&' + preloadImage(coderSrcSet, coderSizes) + preloads.join('\n')
+            '$&' + preloadImage(coderSrcSet, coderSizes, '(min-width: 600px)') + preloads.join('\n')
         );
         index.source = index.source.replace(
             /<div id="root">[\s\S]*?<\/div>/,

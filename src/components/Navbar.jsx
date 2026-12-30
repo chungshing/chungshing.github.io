@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '../lib/router.jsx';
+import ActiveMarker from './ActiveMarker.jsx';
 import './Navbar.css';
 
 const LINKS = [
@@ -90,7 +91,6 @@ export default function Navbar({ scrollRef }) {
                     onClick={(event) => goTo(l.id, event.detail === 0)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >
-                    {active === l.id && <span className='navbar-bookmark' aria-hidden='true' />}
                     {l.short ? (
                         <>
                             <span className='nav-wide'>{l.label}</span>
@@ -104,7 +104,11 @@ export default function Navbar({ scrollRef }) {
             <Link to='/life' className='mono navbar-link navbar-link--out'>
                 <span className='nav-wide'>Outside the Screen →</span>
                 <span className='nav-short'>Life ↗</span>
+                <span className='nav-life-note' aria-hidden='true'>
+                    when the laptop closes...
+                </span>
             </Link>
+            <ActiveMarker className='navbar-bookmark' active={active} />
         </nav>
     );
 }

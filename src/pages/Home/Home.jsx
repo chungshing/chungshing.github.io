@@ -2,16 +2,19 @@ import usePals from '../../lib/usePals.js';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import { ArrowUpRight, Images, Play } from 'lucide-react';
+import { ArrowUpRight, Github, Images, Linkedin, Play } from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
+import CoderCard from '../../components/CoderCard.jsx';
 import GalleryImage from '../../components/GalleryImage.jsx';
 import Navbar from '../../components/Navbar.jsx';
+import ActiveMarker from '../../components/ActiveMarker.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { EDUCATION, getExperience } from '../../data/journey.js';
 import { PROJECTS } from '../../data/projects.js';
 import { STACK } from '../../data/stack.js';
 import Coffee from './Coffee.jsx';
+import stamp from './shophouse-stamp.svg';
 import leaves from './leaves.svg';
 import './home.css';
 
@@ -87,9 +90,12 @@ export default function Home({ ready }) {
         setCurrentImage((index) => Math.max(0, Math.min(screenshotCount - 1, index + direction)));
     });
 
-    // **text** in the data files becomes <strong>
-    const renderBold = (s) =>
-        s.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+    const renderHighlight = (text) =>
+        text.split(/(\*\*.+?\*\*|==.+?==)/).map((part, i) => {
+            if (i % 2 === 0) return part;
+            const Tag = part.startsWith('==') ? 'mark' : 'strong';
+            return <Tag key={i}>{part.slice(2, -2)}</Tag>;
+        });
 
     useEffect(() => {
         if (media) dialog.current.showModal();
@@ -275,19 +281,27 @@ export default function Home({ ready }) {
                             </p>
                         </div>
                         <MarginNote>✎ most of my ideas start with “what if…”</MarginNote>
+                        <CoderCard />
                     </section>
 
                     <hr className='section-divider' />
 
                     <section id='experience'>
                         <p className='eyebrow'>learning by building</p>
-                        <h2 tabIndex={-1}>Journey</h2>
+                        <h2 id='journey-heading' tabIndex={-1}>
+                            Journey
+                        </h2>
                         <p className='subtitle'>A few stops along the way.</p>
 
-                        <div className='notebook-tabs mono'>
+                        <div
+                            className='notebook-tabs mono'
+                            role='group'
+                            aria-labelledby='journey-heading'
+                        >
                             <button
                                 className={`notebook-tab ${journeyTab === 'experience' ? 'active' : ''}`}
                                 aria-pressed={journeyTab === 'experience'}
+                                aria-controls='journey-entries'
                                 onClick={() => setJourneyTab('experience')}
                             >
                                 work
@@ -295,13 +309,20 @@ export default function Home({ ready }) {
                             <button
                                 className={`notebook-tab ${journeyTab === 'education' ? 'active' : ''}`}
                                 aria-pressed={journeyTab === 'education'}
+                                aria-controls='journey-entries'
                                 onClick={() => setJourneyTab('education')}
                             >
                                 studies
                             </button>
+                            <ActiveMarker className='journey-underline' active={journeyTab} />
                         </div>
 
-                        <div className='project-list' data-journey={journeyTab}>
+                        <div
+                            key={journeyTab}
+                            id='journey-entries'
+                            className='project-list'
+                            data-journey={journeyTab}
+                        >
                             {journeyTab === 'experience'
                                 ? getExperience().map(({ company, tenure, roles }) => (
                                       <article
@@ -314,7 +335,10 @@ export default function Home({ ready }) {
                                           </header>
                                           <ol className='journey-timeline'>
                                               {roles.map((e) => (
-                                                  <li key={e.role + e.period}>
+                                                  <li
+                                                      key={e.role + e.period}
+                                                      data-status={e.status}
+                                                  >
                                                       <h4 className='journey-role'>{e.role}</h4>
                                                       <p className='journey-period mono'>
                                                           {e.period}
@@ -342,7 +366,7 @@ export default function Home({ ready }) {
                                                           <ul className='journey-highlights'>
                                                               {e.highlights.map((highlight) => (
                                                                   <li key={highlight}>
-                                                                      {renderBold(highlight)}
+                                                                      {renderHighlight(highlight)}
                                                                   </li>
                                                               ))}
                                                           </ul>
@@ -362,7 +386,7 @@ export default function Home({ ready }) {
                                           <p className='journey-period mono'>{e.period}</p>
                                           <p className='project-description'>{e.description}</p>
                                           {e.link && (
-                                              <p className='project-note mono'>{e.link.title}</p>
+                                              <p className='journey-publication'>{e.link.title}</p>
                                           )}
                                           {e.link && (
                                               <div className='project-actions'>
@@ -391,53 +415,74 @@ export default function Home({ ready }) {
                         <div className='project-list'>
                             {PROJECTS.map((p) => (
                                 <article className='card project-card project-entry' key={p.title}>
-                                    <h3>{p.title}</h3>
-                                    <p className='project-description'>{p.description}</p>
-                                    {p.note && <p className='margin-note'>✎ {p.note}</p>}
-                                    <p className='project-stack mono'>{p.stack.join(' · ')}</p>
-                                    <div className='project-actions'>
-                                        {p.links.map((link, i) => {
-                                            if (
-                                                link.type === 'screenshots' ||
-                                                link.type === 'video'
-                                            ) {
+                                    <header className='project-header'>
+                                        <h3>{p.title}</h3>
+                                        <div className='project-actions'>
+                                            {p.links.map((link, i) => {
+                                                if (
+                                                    link.type === 'screenshots' ||
+                                                    link.type === 'video'
+                                                ) {
+                                                    return (
+                                                        <button
+                                                            key={i}
+                                                            className='notebook-link'
+                                                            aria-haspopup='dialog'
+                                                            aria-label={`${link.label} for ${p.title}`}
+                                                            onClick={() => {
+                                                                setCurrentImage(0);
+                                                                setMedia({
+                                                                    ...link,
+                                                                    title: p.title,
+                                                                });
+                                                            }}
+                                                        >
+                                                            {link.type === 'video' ? (
+                                                                <Play
+                                                                    size={16}
+                                                                    aria-hidden='true'
+                                                                />
+                                                            ) : (
+                                                                <Images
+                                                                    size={16}
+                                                                    aria-hidden='true'
+                                                                />
+                                                            )}
+                                                            {link.label}
+                                                        </button>
+                                                    );
+                                                }
+                                                const Icon =
+                                                    link.type === 'github' ? Github : ArrowUpRight;
                                                 return (
-                                                    <button
+                                                    <a
                                                         key={i}
                                                         className='notebook-link'
-                                                        aria-haspopup='dialog'
+                                                        href={link.url}
                                                         aria-label={`${link.label} for ${p.title}`}
-                                                        onClick={() => {
-                                                            setCurrentImage(0);
-                                                            setMedia({
-                                                                ...link,
-                                                                title: p.title,
-                                                            });
-                                                        }}
+                                                        target='_blank'
+                                                        rel='noreferrer'
                                                     >
-                                                        {link.label}{' '}
-                                                        {link.type === 'video' ? (
-                                                            <Play size={15} aria-hidden='true' />
-                                                        ) : (
-                                                            <Images size={16} aria-hidden='true' />
-                                                        )}
-                                                    </button>
+                                                        <Icon
+                                                            className={
+                                                                link.type === 'github'
+                                                                    ? undefined
+                                                                    : 'project-arrow'
+                                                            }
+                                                            size={16}
+                                                            aria-hidden='true'
+                                                        />
+                                                        {link.label}
+                                                    </a>
                                                 );
-                                            }
-                                            return (
-                                                <a
-                                                    key={i}
-                                                    className='notebook-link'
-                                                    href={link.url}
-                                                    target='_blank'
-                                                    rel='noreferrer'
-                                                >
-                                                    {link.label}{' '}
-                                                    <ArrowUpRight size={16} aria-hidden='true' />
-                                                </a>
-                                            );
-                                        })}
-                                    </div>
+                                            })}
+                                        </div>
+                                    </header>
+                                    <p className='project-description'>{p.description}</p>
+                                    {p.note && <p className='project-note'>{p.note}</p>}
+                                    <p className='project-stack mono'>
+                                        <span>Built with</span> {p.stack.join(' · ')}
+                                    </p>
                                 </article>
                             ))}
                         </div>
@@ -457,16 +502,16 @@ export default function Home({ ready }) {
                         <p className='subtitle'>Tools I reach for.</p>
                         <div className='stack-columns'>
                             {Object.entries(STACK).map(([group, tools]) => (
-                                <div className='card stack-group' key={group}>
-                                    <p className='stack-group-label mono'>{group}</p>
-                                    <div className='stack-grid'>
+                                <div className='stack-group' key={group}>
+                                    <h3 className='stack-group-label mono'>{group}</h3>
+                                    <ul className='stack-grid'>
                                         {tools.map((t) => (
-                                            <span className='tag' key={t.name}>
+                                            <li className='tag' key={t.name}>
                                                 <i aria-hidden='true' className={t.icon}></i>{' '}
                                                 {t.name}
-                                            </span>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
                                 </div>
                             ))}
                         </div>
@@ -483,21 +528,24 @@ export default function Home({ ready }) {
                         <p className='eyebrow'>over coffee</p>
                         <h2 tabIndex={-1}>Let's Connect</h2>
                         <p className='subtitle'>Always up for a good conversation.</p>
-                        <div className='about-copy'>
+                        <div className='contact-postcard'>
+                            <img src={stamp} alt='' width='144' height='128' />
                             <p>
                                 Got an opportunity in mind, something you're building or a coffee
-                                spot in Singapore I should try? I'd love to hear about it.
+                                spot in Singapore I should try?
                             </p>
+                            <p>I'd love to hear about it.</p>
+                            <a
+                                className='contact-link'
+                                href={LINKEDIN}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                            >
+                                <Linkedin size={16} aria-hidden='true' />
+                                Say hi on LinkedIn
+                                <ArrowUpRight size={16} aria-hidden='true' />
+                            </a>
                         </div>
-                        <a
-                            className='notebook-link'
-                            href={LINKEDIN}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                        >
-                            Say hi on LinkedIn
-                            <ArrowUpRight size={16} aria-hidden='true' />
-                        </a>
                     </section>
                 </main>
             </div>

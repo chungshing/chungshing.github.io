@@ -5,6 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import SiteFooter from '../../components/SiteFooter.jsx';
 import GalleryImage from '../../components/GalleryImage.jsx';
 import { Link } from '../../lib/router.jsx';
+import { playback } from '../../lib/playback.js';
 import { ASSETS } from '../../data/site.js';
 import { portraitSizes, portraitSrcSet } from '../../data/images.js';
 import { COLLECTIONS, HERO, LINKS, RECEIPT, TRACKS } from './content.js';
@@ -112,6 +113,7 @@ function Photo({ item, index, onOpen, hero = false, load = true, openLabel }) {
             style={{ aspectRatio: item.crop || natural || item.ratio || '3/4', '--a': a, '--b': b }}
             onClick={onOpen}
             aria-label={openLabel || `Enlarge: ${label(item)}`}
+            aria-haspopup='dialog'
             aria-description={item.alt}
         >
             {url && load && (
@@ -204,7 +206,7 @@ function Lightbox({ view, onClose, onNav, newStamp }) {
                             />
                         )}
                     </div>
-                    <p className='lf-lb-cap' role='status'>
+                    <p className='lf-lb-cap' role='status' aria-atomic='true'>
                         {view.title && view.list.length > 1 && (
                             <span className='lf-slide-count'>
                                 {view.i + 1} / {view.list.length}
@@ -347,6 +349,7 @@ function loadSpotify() {
         const script = document.createElement('script');
         script.src = 'https://open.spotify.com/embed/iframe-api/v1';
         script.onerror = () => {
+            script.remove();
             spotifyApi = null;
             reject(new Error('Spotify unavailable'));
         };
@@ -384,16 +387,20 @@ function Cassette() {
                             if (active) controller.play();
                         });
                         controller.addListener('playback_update', ({ data }) => {
-                            if (active) setPlaying(!data.isPaused && !data.isBuffering);
+                            if (active)
+                                setPlaying(playback.spotify(data, () => controller.pause()));
                         });
                     }
                 );
             })
             .catch(() => {
-                if (active) setFailed(true);
+                if (!active) return;
+                setEnabled(false);
+                setFailed(true);
             });
         return () => {
             active = false;
+            playback.clearSpotify();
             player.current?.destroy();
             player.current = null;
             node.replaceChildren();
@@ -404,8 +411,10 @@ function Cassette() {
         setIndex((i) => (i + step + TRACKS.length) % TRACKS.length);
     }
     function toggle() {
-        if (!enabled) setEnabled(true);
-        else player.current?.togglePlay();
+        if (!enabled) {
+            setFailed(false);
+            setEnabled(true);
+        } else player.current?.togglePlay();
     }
     return (
         <>
@@ -488,7 +497,7 @@ function Cassette() {
                 <button
                     type='button'
                     className='lf-tape-button'
-                    aria-label={`Side A — late nights: ${enabled ? 'Toggle playback' : 'Open Spotify player'}`}
+                    aria-label={`Side A — late nights: ${playing ? 'Pause' : 'Play'} on Spotify`}
                     aria-describedby='tape-tracks'
                     onClick={toggle}
                 />
@@ -513,7 +522,7 @@ function Cassette() {
             >
                 {track.song} · {track.artist} ↗
             </a>
-            <div ref={host} className='lf-player' />
+            <div ref={host} className='lf-player' inert='' />
             {failed && <span role='status'>Player unavailable. Open the song above.</span>}
         </>
     );
@@ -572,7 +581,6 @@ export default function Life({ ready }) {
 
     useLayoutEffect(() => {
         const html = document.documentElement;
-        const prevTitle = document.title;
         const meta = document.querySelector('meta[name="theme-color"]');
         const prevColor = meta?.content;
         html.classList.add('life-route');
@@ -580,7 +588,7 @@ export default function Life({ ready }) {
         if (meta) meta.content = '#e9ddc3';
         return () => {
             html.classList.remove('life-route');
-            document.title = prevTitle;
+            document.title = 'Chung Shing | Software Engineer';
             if (meta) meta.content = prevColor;
         };
     }, []);
@@ -626,7 +634,11 @@ export default function Life({ ready }) {
     if (!ready) return <LifeShell />;
     return (
         <LifeShell
-            homeLink={<Link to={LINKS.portfolio}>← café desk</Link>}
+            homeLink={
+                <Link to={LINKS.portfolio}>
+                    <span aria-hidden='true'>←</span> café desk
+                </Link>
+            }
             photos={<Polaroids onOpen={open} />}
             footer={
                 <>
