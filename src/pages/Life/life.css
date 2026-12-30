@@ -239,6 +239,40 @@ html.life-route body {
 .life :focus-visible {
     outline-color: var(--accent-text);
 }
+.life .lf-top {
+    display: none;
+}
+@media (width < 600px) {
+    .life .lf-top {
+        display: block;
+        position: fixed;
+        z-index: 8;
+        right: 0;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        min-height: 44px;
+        padding: 0 12px 0 9px;
+        border: 1px solid var(--tan);
+        border-right: 0;
+        border-radius: 7px 0 0 7px;
+        background-color: #faf2df;
+        background-image: inherit;
+        box-shadow: -2px 3px 6px #3a281929;
+        font-size: 1.25rem;
+        cursor: pointer;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            opacity 160ms ease,
+            visibility 160ms;
+    }
+    .life .lf-top[data-visible='true'],
+    .life .lf-top:focus-visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
 .life .lf-hero {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;

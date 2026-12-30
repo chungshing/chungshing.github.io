@@ -7,7 +7,7 @@ const LINKS = [
     { id: 'about', label: 'About Me', short: 'About' },
     { id: 'experience', label: 'Journey' },
     { id: 'projects', label: 'Side Projects', short: 'Projects' },
-    { id: 'skills', label: 'Toolbox' },
+    { id: 'skills', label: 'Toolbox', phone: 'Tools' },
     { id: 'contact', label: "Let's Connect", short: 'Connect' },
 ];
 
@@ -91,14 +91,11 @@ export default function Navbar({ scrollRef }) {
                     onClick={(event) => goTo(l.id, event.detail === 0)}
                     className={`mono navbar-link ${active === l.id ? 'is-active' : ''}`}
                 >
-                    {l.short ? (
-                        <>
-                            <span className='nav-wide'>{l.label}</span>
-                            <span className='nav-short'>{l.short}</span>
-                        </>
-                    ) : (
-                        l.label
-                    )}
+                    <span className={l.short ? 'nav-wide' : l.phone ? 'nav-full' : undefined}>
+                        {l.label}
+                    </span>
+                    {l.short && <span className='nav-short'>{l.short}</span>}
+                    {l.phone && <span className='nav-phone'>{l.phone}</span>}
                 </button>
             ))}
             <Link to='/life' className='mono navbar-link navbar-link--out'>
