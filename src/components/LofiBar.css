@@ -54,8 +54,9 @@
         padding-right: 52px;
     }
 
-    .cafe + .lofi-radio {
+    .lofi-radio {
         top: 8px;
+        bottom: auto;
         right: 8px;
         width: 44px;
         height: 44px;
@@ -65,7 +66,7 @@
         box-shadow: none;
     }
 
-    .cafe + .lofi-radio .lofi-radio__toggle {
+    .lofi-radio__toggle {
         display: grid;
         place-items: center;
         width: 100%;
@@ -76,7 +77,7 @@
         cursor: pointer;
     }
 
-    .cafe + .lofi-radio .lofi-radio__iframe {
+    .lofi-radio__iframe {
         position: absolute;
         top: 100%;
         right: 0;
@@ -86,8 +87,24 @@
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
     }
 
-    .cafe + .lofi-radio .lofi-radio__toggle[aria-expanded='false'] + .lofi-radio__iframe {
+    .lofi-radio__toggle[aria-expanded='false'] + .lofi-radio__iframe {
         visibility: hidden;
+    }
+
+    /* Keep both controls in the scrapbook's return-link row as it scrolls away. */
+    .life + .lofi-radio {
+        position: absolute;
+        top: calc(36px + env(safe-area-inset-top, 0px));
+        right: 1.25rem;
+    }
+
+    .life + .lofi-radio .lofi-radio__toggle {
+        color: #285f56;
+    }
+
+    .life + .lofi-radio .lofi-radio__iframe {
+        top: -4px;
+        right: 100%;
     }
 }
 

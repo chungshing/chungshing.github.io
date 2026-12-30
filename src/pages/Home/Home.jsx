@@ -133,10 +133,7 @@ export default function Home({ ready }) {
     function selectJourneyTab(event, tab) {
         // Centering a tab before activation can scroll the notebook back into About Me.
         const journey = event.currentTarget.closest('section');
-        if (
-            window.matchMedia('(min-width: 901px)').matches &&
-            journey.getBoundingClientRect().top > ACTIVE_SECTION_TOP
-        ) {
+        if (journey.getBoundingClientRect().top > ACTIVE_SECTION_TOP) {
             journey.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
         setJourneyTab(tab);
