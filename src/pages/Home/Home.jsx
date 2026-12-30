@@ -2,12 +2,12 @@ import usePals from '../../lib/usePals.js';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import { ArrowUpRight, Github, Images, Linkedin, Play } from 'lucide-react';
+import { ArrowUpRight, Github, Images, Linkedin, Play, ZoomIn, ZoomOut } from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
 import CoderCard from '../../components/CoderCard.jsx';
 import GalleryImage from '../../components/GalleryImage.jsx';
-import Navbar from '../../components/Navbar.jsx';
+import Navbar, { ACTIVE_SECTION_TOP } from '../../components/Navbar.jsx';
 import ActiveMarker from '../../components/ActiveMarker.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import { EDUCATION, getExperience } from '../../data/journey.js';
@@ -53,6 +53,28 @@ function useCafeClock() {
         };
     }, []);
     return clock;
+}
+
+function Screenshot({ image, swipe }) {
+    const [zoomed, setZoomed] = useState(false);
+    return (
+        <div className='screenshot' data-zoomed={zoomed || undefined}>
+            <GalleryImage
+                src={image.url}
+                alt={image.alt}
+                className='viewer-image'
+                {...(!zoomed && swipe)}
+            />
+            <button
+                type='button'
+                className='screenshot-zoom'
+                aria-label={zoomed ? 'Fit screenshot' : 'Enlarge screenshot'}
+                onClick={() => setZoomed(!zoomed)}
+            >
+                {zoomed ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
+            </button>
+        </div>
+    );
 }
 
 export default function Home({ ready }) {
@@ -107,6 +129,18 @@ export default function Home({ ready }) {
         if (event.key === 'ArrowRight')
             setCurrentImage((i) => Math.min(imageGallery.length - 1, i + 1));
     };
+
+    function selectJourneyTab(event, tab) {
+        // Centering a tab before activation can scroll the notebook back into About Me.
+        const journey = event.currentTarget.closest('section');
+        if (
+            window.matchMedia('(min-width: 901px)').matches &&
+            journey.getBoundingClientRect().top > ACTIVE_SECTION_TOP
+        ) {
+            journey.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+        setJourneyTab(tab);
+    }
 
     function scrollFromDesk(event) {
         const notebook = contentRef.current;
@@ -187,12 +221,10 @@ export default function Home({ ready }) {
 
                                 <h3 className='image-title'>{media.title}</h3>
 
-                                <GalleryImage
+                                <Screenshot
                                     key={imageGallery[currentImage].url}
-                                    src={imageGallery[currentImage].url}
-                                    alt={imageGallery[currentImage].alt}
-                                    className='viewer-image'
-                                    {...screenshotSwipe}
+                                    image={imageGallery[currentImage]}
+                                    swipe={screenshotSwipe}
                                 />
 
                                 <div className='viewer-controls'>
@@ -302,7 +334,7 @@ export default function Home({ ready }) {
                                 className={`notebook-tab ${journeyTab === 'experience' ? 'active' : ''}`}
                                 aria-pressed={journeyTab === 'experience'}
                                 aria-controls='journey-entries'
-                                onClick={() => setJourneyTab('experience')}
+                                onClick={(event) => selectJourneyTab(event, 'experience')}
                             >
                                 work
                             </button>
@@ -310,7 +342,7 @@ export default function Home({ ready }) {
                                 className={`notebook-tab ${journeyTab === 'education' ? 'active' : ''}`}
                                 aria-pressed={journeyTab === 'education'}
                                 aria-controls='journey-entries'
-                                onClick={() => setJourneyTab('education')}
+                                onClick={(event) => selectJourneyTab(event, 'education')}
                             >
                                 studies
                             </button>

@@ -1013,12 +1013,26 @@ html:has(dialog[open]) {
     line-height: 1.35;
 }
 
-.image-viewer .gallery-image-stage[data-swipeable] {
+.screenshot {
+    position: relative;
+    width: 100%;
+    height: min(56dvh, 560px);
+    min-height: 0;
+}
+
+.screenshot [data-swipeable] {
     touch-action: pan-y pinch-zoom;
 }
 
+.screenshot-zoom {
+    display: none;
+}
+
 .image-viewer .gallery-image-stage {
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
     background: var(--bg-soft);
     border-radius: 12px;
     border: 1px solid var(--border);
@@ -1031,7 +1045,7 @@ html:has(dialog[open]) {
     max-width: 100%;
     display: block;
     width: 100%;
-    height: min(56dvh, 560px);
+    height: 100%;
     object-fit: contain;
 }
 
@@ -1463,6 +1477,33 @@ html:has(dialog[open]) {
 
 /* responsive: stack vertically, page scrolls normally */
 @media (max-width: 900px) {
+    .screenshot:has([data-gallery-state='ready']) .screenshot-zoom {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--accent-amber);
+        cursor: pointer;
+    }
+
+    .screenshot[data-zoomed] .gallery-image-stage {
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .screenshot[data-zoomed] .viewer-image {
+        width: auto;
+        min-width: 100%;
+        max-width: none;
+        height: auto;
+    }
+
     html,
     body,
     #root {
@@ -2046,6 +2087,11 @@ html:has(dialog[open]) {
 /* Turn only the notebook sheet. Keep the desk, player and tabs stationary. */
 html:has(.page.cafe):not(.route-fade) {
     view-transition-name: none;
+}
+
+/* Let clicks reach the stationary navigation while a sheet is turning. */
+html:has(.page.cafe):not(.route-fade)::view-transition {
+    pointer-events: none;
 }
 
 ::view-transition-group(page-next),

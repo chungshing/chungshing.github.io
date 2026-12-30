@@ -45,6 +45,52 @@
     }
 }
 
+.lofi-radio__toggle {
+    display: none;
+}
+
+@media (601px <= width <= 900px) {
+    .cafe .nav-col {
+        padding-right: 52px;
+    }
+
+    .cafe + .lofi-radio {
+        top: 8px;
+        right: 8px;
+        width: 44px;
+        height: 44px;
+        overflow: visible;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+
+    .cafe + .lofi-radio .lofi-radio__toggle {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        border: none;
+        color: var(--accent-amber);
+        cursor: pointer;
+    }
+
+    .cafe + .lofi-radio .lofi-radio__iframe {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        transform-origin: top right;
+        background: #30251c;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+    }
+
+    .cafe + .lofi-radio .lofi-radio__toggle[aria-expanded='false'] + .lofi-radio__iframe {
+        visibility: hidden;
+    }
+}
+
 @media (max-width: 600px) {
     .lofi-radio {
         display: none;
