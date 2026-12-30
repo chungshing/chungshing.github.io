@@ -1,5 +1,6 @@
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { LifeShell, doodle } from './LifeIntro.jsx';
+import GlobeLayout from './GlobeLayout.jsx';
 import usePals from '../../lib/usePals.js';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SiteFooter from '../../components/SiteFooter.jsx';
@@ -84,11 +85,9 @@ function TravelSection() {
                 <h2 id='lf-travel-title'>travel globe</h2>
             </div>
             <div className='lf-globe-panel'>
-                {nearby && (
-                    <Suspense fallback={null}>
-                        <TravelGlobe />
-                    </Suspense>
-                )}
+                <Suspense fallback={<GlobeLayout />}>
+                    {nearby ? <TravelGlobe /> : <GlobeLayout />}
+                </Suspense>
             </div>
         </section>
     );
