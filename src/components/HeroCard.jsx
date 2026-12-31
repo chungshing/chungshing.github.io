@@ -50,7 +50,18 @@ const LINKS = [
     { icon: Github, label: 'github', href: 'https://github.com/chungshing' },
 ];
 
-const reactions = ['prrr…', 'you found my spot ♡', 'five more minutes…'];
+const reactions = [
+    <>
+        prrr…{' '}
+        <span className='mono' aria-hidden='true'>
+            (=^·^=)
+        </span>
+    </>,
+    <>
+        you found my spot <span aria-hidden='true'>♡</span>
+    </>,
+    'five more minutes…',
+];
 function HeroStatus({ reaction, light }) {
     const typed = useTypewriter(PHRASES[light] ?? PHRASES.day);
     if (reaction)
@@ -109,6 +120,7 @@ export default function HeroCard({ ready, light }) {
                 chasing interests,
                 <br />
                 <span>enjoying the ride.</span>
+                <span aria-hidden='true'>˚✧</span>
             </p>
             <HeroStatus key={light} reaction={reaction} light={light} />
             <div className='hero-links'>

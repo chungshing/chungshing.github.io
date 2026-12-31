@@ -11,7 +11,12 @@ export const doodle = {
 const LifeIntro = React.memo(function LifeIntro() {
     return (
         <div>
-            <span className='lf-hand lf-note'>oh, you found this page :)</span>
+            <span className='lf-hand lf-note'>
+                oh, you found this page
+                <span className='lf-mark' aria-hidden='true'>
+                    &nbsp;⋆｡˚
+                </span>
+            </span>
             <h1>
                 outside
                 <br />

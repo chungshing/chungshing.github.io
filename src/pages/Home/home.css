@@ -212,11 +212,17 @@
     line-height: 1.5;
 }
 
-.hero-tagline span {
+.hero-tagline [aria-hidden] {
+    margin-left: 0.45em;
+    color: var(--ink-gold);
+    white-space: nowrap;
+}
+
+.hero-tagline span:first-of-type {
     position: relative;
 }
 
-.hero-tagline span::after {
+.hero-tagline span:first-of-type::after {
     content: '';
     position: absolute;
     inset: 100% -3px auto 1px;
@@ -558,6 +564,16 @@
     font-size: 0.95rem;
     font-style: italic;
     margin: 0 0 20px;
+}
+
+.subtitle-mark {
+    color: var(--ink-gold);
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.subtitle-mark svg {
+    vertical-align: -0.1em;
 }
 
 .about-copy {
@@ -2055,6 +2071,9 @@ html:has(dialog[open]) {
 }
 .hero-status.pet-note {
     font: 600 1.08rem/1 var(--font-hand);
+}
+.pet-note .mono {
+    font-size: 0.75rem;
 }
 @media (max-width: 900px) {
     .page .cafe-table::before,
