@@ -114,6 +114,12 @@ html.life-route body {
     font-size: 1.55rem;
     color: var(--accent-text);
 }
+.life .lf-mark {
+    font-size: 0.7em;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
 .life .lf-sec {
     padding: clamp(2.6rem, 6vw, 4rem) 1.25rem;
 }
@@ -849,6 +855,17 @@ html.life-route body {
 }
 
 @media (max-width: 760px) {
+    .life .lf-doodles {
+        row-gap: 0.6rem;
+    }
+    .life .lf-doodles svg {
+        width: 36px;
+        height: 36px;
+    }
+    .life .lf-doodles .lf-hand {
+        order: 1;
+        flex-basis: 100%;
+    }
     .life .lf-hero {
         padding-bottom: 0;
         display: block;

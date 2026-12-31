@@ -1,3 +1,4 @@
+import { Cloud } from 'lucide-react';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { LifeShell, doodle } from './LifeIntro.jsx';
 import GlobeLayout from './GlobeLayout.jsx';
@@ -83,6 +84,13 @@ function TravelSection() {
         <section className='lf-wrap lf-sec' ref={ref} aria-labelledby='lf-travel-title'>
             <div className='lf-head'>
                 <h2 id='lf-travel-title'>travel globe</h2>
+                <span className='lf-hand'>
+                    somewhere new
+                    <span className='lf-mark' aria-hidden='true'>
+                        &nbsp;
+                        <Cloud size='1em' strokeWidth={1.8} />
+                    </span>
+                </span>
             </div>
             <div className='lf-globe-panel'>
                 <Suspense fallback={<GlobeLayout />}>
@@ -705,7 +713,12 @@ export default function Life({ ready }) {
             <div className='lf-wrap lf-sec'>
                 <div className='lf-head'>
                     <h2>postcards</h2>
-                    <span className='lf-hand'>proof i touch grass</span>
+                    <span className='lf-hand'>
+                        proof i touch grass
+                        <span className='lf-mark' aria-hidden='true'>
+                            &nbsp;✿
+                        </span>
+                    </span>
                     <div className='lf-passport'>
                         <span className='lf-hand'>
                             {stamps.length === countries.length
@@ -787,7 +800,9 @@ export default function Life({ ready }) {
             <div className='lf-wrap lf-sec'>
                 <div className='lf-head'>
                     <h2>analog hours</h2>
-                    <span className='lf-hand'>music and coffee</span>
+                    <span className='lf-hand'>
+                        music and coffee<span aria-hidden='true'>&nbsp;♪</span>
+                    </span>
                 </div>
                 <div className='lf-misc'>
                     <div className='lf-tapec'>
@@ -832,6 +847,9 @@ export default function Life({ ready }) {
                 <div>
                     <h2 className='lf-bye'>
                         that’s the tour.
+                        <span className='lf-mark' aria-hidden='true'>
+                            &nbsp;♡
+                        </span>
                         {palsReady && <piix-pal pal='capy' at={0.06} />}
                     </h2>
                     <div className='lf-doodles'>

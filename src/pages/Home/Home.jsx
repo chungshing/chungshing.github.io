@@ -2,7 +2,16 @@ import usePals from '../../lib/usePals.js';
 import useSwipeNavigation from '../../lib/useSwipeNavigation.js';
 import { useEffect, useRef, useState } from 'react';
 import HomeShell from './HomeShell.jsx';
-import { ArrowUpRight, Github, Images, Linkedin, Play, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+    ArrowUpRight,
+    Coffee as CoffeeIcon,
+    Github,
+    Images,
+    Linkedin,
+    Play,
+    ZoomIn,
+    ZoomOut,
+} from 'lucide-react';
 import { LINKEDIN } from '../../data/site.js';
 import MarginNote from '../../components/MarginNote.jsx';
 import CoderCard from '../../components/CoderCard.jsx';
@@ -293,7 +302,13 @@ export default function Home({ ready }) {
                     <section id='about'>
                         <p className='eyebrow'>behind the keyboard</p>
                         <h2 tabIndex={-1}>About Me</h2>
-                        <p className='subtitle'>Mostly curious. Occasionally caffeinated.</p>
+                        <p className='subtitle'>
+                            Mostly curious. Occasionally caffeinated.
+                            <span className='subtitle-mark' aria-hidden='true'>
+                                &nbsp;
+                                <CoffeeIcon size='1em' strokeWidth={1.6} />
+                            </span>
+                        </p>
                         <div className='about-copy'>
                             <p>
                                 I've always been curious about how things work, especially the bits
@@ -440,7 +455,12 @@ export default function Home({ ready }) {
                     <section id='projects' data-nosnippet=''>
                         <p className='eyebrow'>pages from the notebook</p>
                         <h2 tabIndex={-1}>Side Projects</h2>
-                        <p className='subtitle'>Things I built, broke, and fixed.</p>
+                        <p className='subtitle'>
+                            Things I built, broke, and fixed.
+                            <span className='subtitle-mark' aria-hidden='true'>
+                                &nbsp;✦
+                            </span>
+                        </p>
                         <div className='project-list'>
                             {PROJECTS.map((p) => (
                                 <article className='card project-card project-entry' key={p.title}>
